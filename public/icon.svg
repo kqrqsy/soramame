@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- そらまめのアイコン（オリジナル）：空と雲と、空飛ぶそらまめ -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb4e6"/>
+      <stop offset="1" stop-color="#c6e5f7"/>
+    </linearGradient>
+    <linearGradient id="bean" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a6d98a"/>
+      <stop offset="1" stop-color="#57983d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <g fill="#ffffff">
+    <circle cx="168" cy="372" r="44"/>
+    <circle cx="222" cy="350" r="58"/>
+    <circle cx="282" cy="374" r="40"/>
+    <rect x="124" y="372" width="196" height="44" rx="22"/>
+  </g>
+  <g transform="rotate(-24 284 226)">
+    <path d="M150 226c0-62 58-100 126-98 40 1 62 20 92 22 38 2 64 30 64 72 0 60-60 98-150 98-78 0-132-36-132-94z" fill="url(#bean)"/>
+    <ellipse cx="236" cy="190" rx="62" ry="20" fill="#ffffff" opacity="0.4"/>
+    <path d="M404 200c14 14 14 36 0 50" stroke="#2f4a22" stroke-width="12" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

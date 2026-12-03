@@ -17,3 +17,6 @@ coverage/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Claude Code のローカル設定
+.claude/*.local.json

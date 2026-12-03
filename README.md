@@ -1,0 +1,40 @@
+# そらまめ
+
+作業時間を記録すると、キャラクターが空を飛んで世界の首都をめぐる、自分専用のスマホアプリ（PWA）です。
+仕様は [SPEC.md](SPEC.md)、開発のルールは [CLAUDE.md](CLAUDE.md) にあります。
+
+## よく使うコマンド
+
+| やりたいこと | コマンド |
+|---|---|
+| 最初に1回だけ：必要なものを入れる | `npm install` |
+| 手元で動かす（PCとスマホで確認） | `npm run dev` |
+| テストを実行する | `npm test` |
+| 公開用にビルドする | `npm run build` |
+| アイコン（`public/icon.svg`）を変えたあと、PNGを作り直す | `npm run icons` |
+
+## 同じWi-Fiのスマホで確認する
+
+1. PCで `npm run dev` を実行する
+2. 表示される `Network: http://192.168.x.x:5173/` のアドレスを、スマホのブラウザで開く
+   - PCとスマホが同じWi-Fiにつながっている必要があります
+   - Windowsで「ファイアウォール」の確認が出たら、「プライベートネットワーク」を許可します
+3. この方法では、ホーム画面への追加（PWAのインストール）は試せません（HTTPSではないため）
+
+## GitHub Pages で公開する（最初の1回だけの設定）
+
+1. GitHub で新しいリポジトリを作る（例：`soramame`。無料プランで Pages を使うには Public にする）
+2. このフォルダをそのリポジトリにつなぎ、`main` ブランチを push する
+   ```
+   git remote add origin https://github.com/ユーザー名/soramame.git
+   git push -u origin main
+   ```
+3. GitHub のリポジトリ画面で「Settings」→「Pages」を開き、「Source」を **GitHub Actions** にする
+4. 「Actions」タブで「GitHub Pages に公開」が緑色のチェックになるまで待つ（数分）
+5. `https://ユーザー名.github.io/soramame/` をスマホで開く
+
+2回目からは、`main` に push するだけで自動で公開されます。
+
+## クレジット
+
+- 天気データ・地図データ・東方Projectのクレジットは、使い始めるフェーズで設定画面に表示します（SPEC.md §9、§12、§13）

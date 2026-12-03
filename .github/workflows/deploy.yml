@@ -1,0 +1,57 @@
+# main ブランチに push すると、テスト → ビルド → GitHub Pages へ公開 を自動で行う
+name: GitHub Pages に公開
+
+on:
+  push:
+    branches: [main]
+  # GitHub の画面（Actions タブ）から手動でも実行できる
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 公開が重なったときは、新しいほうだけを実行する
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: 依存パッケージを入れる
+        run: npm ci
+
+      - name: テスト
+        run: npm test
+
+      - name: ビルド
+        run: npm run build
+        env:
+          # https://ユーザー名.github.io/リポジトリ名/ で公開するためのパス
+          BASE_PATH: /${{ github.event.repository.name }}/
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
