@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../db/db';
 import { getLastCountdownMinutes } from '../db/settings';
 import { loadTravelState } from '../db/travelRepo';
+import { loadWallet } from '../db/walletRepo';
 import { ROUTE } from '../data/world';
 import type { StartOptions } from '../lib/session';
 import { activeMsForDistanceKm } from '../lib/travel';
@@ -269,5 +270,37 @@ describe('旅の移動（SPEC §5.3・§5.5）', () => {
     await db.activeSession.clear();
     await store().finish(T0 + 60 * MIN);
     expect((await loadTravelState()).totalKm).toBe(0);
+  });
+});
+
+describe('豆の獲得（SPEC §7.1）', () => {
+  it('作業を終えると、移動の分（50kmごとに1粒）と到着の分（5粒）の豆がもらえる', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN); // 1200km 進んで、ソウルに着く
+
+    const expected = { distance: 1200 / 50, arrival: 5, total: 1200 / 50 + 5 };
+    expect(await loadWallet()).toEqual({ beans: expected.total, fragments: 0 });
+    expect(store().result?.beans).toEqual(expected);
+  });
+
+  it('続けて作業すると、豆は足されていく', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 10 * MIN); // 200km
+    await store().start(stopwatchOptions, T0 + 60 * MIN);
+    await store().finish(T0 + 70 * MIN); // 400km
+    expect((await loadWallet()).beans).toBe(8);
+  });
+
+  it('豆を数え始める前に進んでいた距離の端数は、持ち越す', async () => {
+    await db.travel.put({ key: 'current', routeId: ROUTE.id, lap: 1, fromIndex: 0, progressKm: 1000, totalKm: 1040, lapStartIndex: 0 });
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 3 * MIN); // 60km 進んで 1100km → 1050km と 1100km を越える
+    expect((await loadWallet()).beans).toBe(2);
+  });
+
+  it('1分未満のセッションでは、豆はもらえない', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 59 * SEC);
+    expect((await loadWallet()).beans).toBe(0);
   });
 });

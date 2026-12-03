@@ -2,14 +2,16 @@
  * タイマーの状態（実行中のセッション）を管理する。
  * 開始・一時停止・再開・終了のたびに、必ずデータベースへ保存する。
  * そのため、アプリが強制終了されても、開き直したときに続きから復元できる（SPEC §4.2）。
- * セッションを終えたときに、実働時間の分だけ旅を進め、着いた首都を記録する（SPEC §5.3・§5.5）。
+ * セッションを終えたときに、実働時間の分だけ旅を進め、着いた首都を記録し、豆を渡す（SPEC §5.3・§5.5・§7.1）。
  */
 import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { ACTIVE_SESSION_KEY, db } from '../db/db';
 import { setLastCountdownMinutes } from '../db/settings';
 import { loadTravelState, saveTravelState } from '../db/travelRepo';
+import { loadWallet, saveWallet } from '../db/walletRepo';
 import { ROUTE } from '../data/world';
+import { sessionBeans, type SessionBeans } from '../lib/beans';
 import {
   countdownFinishAt,
   createActiveSession,
@@ -43,6 +45,8 @@ export interface FinishResult {
   arrivals: SessionArrival[];
   /** 周回を終えた周の番号 */
   completedLaps: number[];
+  /** もらった豆 */
+  beans: SessionBeans;
 }
 
 interface TimerState {
@@ -90,17 +94,19 @@ export const useTimerStore = create<TimerState>()((set, get) => {
       const finished = finishSession(session, endAt);
       const recorded = shouldRecord(finished.activeSec);
 
-      const outcome = await db.transaction('rw', db.sessions, db.activeSession, db.travel, async () => {
+      const outcome = await db.transaction('rw', [db.sessions, db.activeSession, db.travel, db.wallet], async () => {
         const current = await db.activeSession.get(ACTIVE_SESSION_KEY);
         // ほかの画面（別のタブなど）ですでに終わっていたら、何もしない
         if (!current || current.startAt !== session.startAt) return null;
 
         let record: SessionRecord = finished;
         let completedLaps: number[] = [];
-        // 1分未満のセッションは記録しないので、旅も進めない
+        let beans: SessionBeans = { distance: 0, arrival: 0, total: 0 };
+        // 1分未満のセッションは記録しないので、旅も進めず、豆も渡さない
         if (recorded) {
           const distanceKm = distanceKmForActiveSec(finished.activeSec);
-          const advanced = advanceTravel(await loadTravelState(), ROUTE, distanceKm);
+          const before = await loadTravelState();
+          const advanced = advanceTravel(before, ROUTE, distanceKm);
           const arrivals = advanced.arrivals.map((a) => ({
             capitalId: a.capitalId,
             at: timeAtActiveMs(finished, activeMsForDistanceKm(a.kmIntoAdvance)),
@@ -110,9 +116,17 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           completedLaps = advanced.completedLaps;
           await db.sessions.add(record);
           await saveTravelState(advanced.state);
+
+          beans = sessionBeans({
+            prevTotalKm: before.totalKm,
+            newTotalKm: advanced.state.totalKm,
+            arrivals: arrivals.length,
+          });
+          const wallet = await loadWallet();
+          await saveWallet({ ...wallet, beans: wallet.beans + beans.total });
         }
         await db.activeSession.delete(ACTIVE_SESSION_KEY);
-        return { record, completedLaps };
+        return { record, completedLaps, beans };
       });
 
       if (!outcome) {
@@ -133,6 +147,7 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           distanceKm: outcome.record.distanceKm ?? 0,
           arrivals: outcome.record.arrivals ?? [],
           completedLaps: outcome.completedLaps,
+          beans: outcome.beans,
         },
       });
     })().finally(() => {

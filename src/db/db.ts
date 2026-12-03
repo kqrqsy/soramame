@@ -23,6 +23,27 @@ export interface TravelRow extends TravelState {
   key: typeof TRAVEL_KEY;
 }
 
+/** 豆とかけら（財布）も1件だけなので、いつもこのキーで保存する */
+export const WALLET_KEY = 'current';
+
+export interface WalletRow {
+  key: typeof WALLET_KEY;
+  /** 持っている豆の数 */
+  beans: number;
+  /** 持っているかけらの数（全レア度共通。SPEC §7.3） */
+  fragments: number;
+}
+
+/** 持っているオーラ（SPEC §19 auras） */
+export interface OwnedAuraRow {
+  /** オーラのID（src/data/auras.ts） */
+  id: string;
+  /** 初めて手に入れた時刻 */
+  obtainedAt: number;
+  /** 手に入れた回数（かぶりも含む） */
+  count: number;
+}
+
 export interface SettingRow {
   key: string;
   value: unknown;
@@ -35,6 +56,8 @@ export class SoramameDB extends Dexie {
   activeSession!: EntityTable<ActiveSessionRow, 'key'>;
   settings!: EntityTable<SettingRow, 'key'>;
   travel!: EntityTable<TravelRow, 'key'>;
+  wallet!: EntityTable<WalletRow, 'key'>;
+  auras!: EntityTable<OwnedAuraRow, 'id'>;
 
   constructor() {
     super('soramame');
@@ -51,6 +74,12 @@ export class SoramameDB extends Dexie {
     // フェーズ2：旅の進み具合を追加（中身は、初めて進むときに東京・0kmで作る）
     this.version(2).stores({
       travel: 'key',
+    });
+
+    // フェーズ4：豆とかけら、持っているオーラを追加（豆は0粒から。SPEC §7）
+    this.version(3).stores({
+      wallet: 'key',
+      auras: 'id',
     });
 
     // データベースを初めて作ったときだけ、見本のタグとプリセットを入れる
