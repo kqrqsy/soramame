@@ -77,13 +77,20 @@ export const useTimerStore = create<TimerState>()((set, get) => {
       const record = finishSession(session, endAt);
       const recorded = shouldRecord(record.activeSec);
 
-      await db.transaction('rw', db.sessions, db.activeSession, async () => {
+      const ended = await db.transaction('rw', db.sessions, db.activeSession, async () => {
         const current = await db.activeSession.get(ACTIVE_SESSION_KEY);
         // ほかの画面（別のタブなど）ですでに終わっていたら、何もしない
-        if (!current || current.startAt !== session.startAt) return;
+        if (!current || current.startAt !== session.startAt) return false;
         if (recorded) await db.sessions.add(record);
         await db.activeSession.delete(ACTIVE_SESSION_KEY);
+        return true;
       });
+
+      if (!ended) {
+        // ここでは記録していないので、結果は出さずに画面だけ戻す
+        set({ active: null });
+        return;
+      }
 
       set({
         active: null,

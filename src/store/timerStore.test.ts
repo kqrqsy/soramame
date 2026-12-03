@@ -101,6 +101,17 @@ describe('セッションの終了と記録', () => {
     expect(store().result).toMatchObject({ recorded: true, activeSec: 35 * 60, countdownCompleted: false });
   });
 
+  it('ほかのタブですでに終わっていたら、記録せず、結果も出さない', async () => {
+    await store().start(stopwatchOptions, T0);
+    // 別のタブで終了された（保存データから実行中のセッションが消えた）ことにする
+    await db.activeSession.clear();
+    await store().finish(T0 + 30 * MIN);
+
+    expect(await db.sessions.count()).toBe(0);
+    expect(store().active).toBeNull();
+    expect(store().result).toBeNull();
+  });
+
   it('1分未満なら記録しない', async () => {
     await store().start(stopwatchOptions, T0);
     await store().finish(T0 + 59 * SEC);
