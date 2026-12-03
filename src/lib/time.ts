@@ -80,3 +80,16 @@ export function splitIntervalsByDay(intervals: ReadonlyArray<Interval>): DayAmou
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([dayKey, ms]) => ({ dayKey, ms }));
 }
+
+/**
+ * 日のキー（例：'2026-12-04'）を n 日進めたキー（n がマイナスなら戻す）。
+ * 時刻を使わず、カレンダーの日付だけで計算する（夏時間などの影響を受けないよう UTC で数える）。
+ */
+export function addDays(dayKey: string, n: number): string {
+  const [y, m, d] = dayKey.split('-').map(Number);
+  const date = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, (d ?? 1) + n));
+  const yy = date.getUTCFullYear();
+  const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(date.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKeyOf, dayStartOf, dayStartOfKey, nextDayStartOf, splitIntervalsByDay } from './time';
+import { addDays, dayKeyOf, dayStartOf, dayStartOfKey, nextDayStartOf, splitIntervalsByDay } from './time';
 
 /** 端末の時刻（ローカル時刻）でタイムスタンプを作る。month は 1〜12 */
 function at(year: number, month: number, day: number, hour = 0, minute = 0, second = 0): number {
@@ -114,5 +114,27 @@ describe('splitIntervalsByDay（区間を朝4:00で分ける）', () => {
       { start: at(2026, 12, 4, 10, 0), end: at(2026, 12, 4, 11, 0) },
     ]);
     expect(result.map((r) => r.dayKey)).toEqual(['2026-12-04', '2026-12-06']);
+  });
+});
+
+describe('addDays（日のキーを何日か進める・戻す）', () => {
+  it('1日進める', () => {
+    expect(addDays('2026-12-04', 1)).toBe('2026-12-05');
+  });
+
+  it('月末・年末をまたいで進める', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+
+  it('1日戻す（月の初めから前の月の末へ）', () => {
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('うるう年の2月29日も数える', () => {
+    expect(addDays('2028-03-01', -1)).toBe('2028-02-29');
+  });
+
+  it('0なら同じ日', () => {
+    expect(addDays('2026-12-04', 0)).toBe('2026-12-04');
   });
 });
