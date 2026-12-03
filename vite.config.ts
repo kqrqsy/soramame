@@ -42,8 +42,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // オフラインでも開けるように、画面の部品をすべて保存しておく
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // オフラインでも開けるように、画面の部品をすべて保存しておく（json は地図のデータ）
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'],
       },
     }),
   ],

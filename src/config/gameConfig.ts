@@ -64,6 +64,13 @@ export const GAME_CONFIG = {
     /** 履歴一覧で一度に読み込むセッションの数 */
     pageSize: 100,
   },
+  /** 作業中の2D地図（フェーズ3） */
+  map: {
+    /** 地図の端から、出発地・次の首都までの余白（地図の座標で。地図の幅は360） */
+    paddingPx: 36,
+    /** 短い区間でも、区間の真ん中からこの半径（度）の範囲は映す（拡大しすぎないため） */
+    minRadiusDeg: 3,
+  },
 
   // ---- ここから下は、フェーズ2以降で使う値（SPEC §20） ----
   beans: { perKm: 50, onArrival: 5, onDuplicateSouvenir: 10 },
