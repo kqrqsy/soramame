@@ -1,15 +1,20 @@
 import { geoGraticule, geoPath, type GeoProjection } from 'd3-geo';
 import { memo, useMemo } from 'react';
 import beanFlyingUrl from '../assets/bean-flying.svg';
+import type { Aura } from '../data/auras';
 import { capitalById, capitalName, ROUTE, segmentLabel } from '../data/world';
 import { useWorldShapes } from '../hooks/useWorldShapes';
 import { interpolateGreatCircle, type LatLon } from '../lib/geo';
 import { MAP_HEIGHT, MAP_WIDTH, segmentProjection, toLonLat } from '../lib/mapView';
 import type { TravelPosition } from '../lib/travel';
+import type { Emitter } from '../lib/particles';
 import type { WorldShapes } from '../lib/worldShapes';
+import { AuraCanvas } from './AuraCanvas';
 
 /** 地図の上のキャラの大きさ（地図の座標で） */
 const CHARACTER_SIZE = 44;
+/** キャラの進む向きを調べるときに、前後に見る幅（区間の割合） */
+const HEADING_PROBE = 0.005;
 
 interface Point {
   x: number;
@@ -27,10 +32,12 @@ function isInside({ x, y }: Point): boolean {
 
 interface Props {
   position: TravelPosition;
+  /** 装備中のオーラ。キャラの通った跡に描く（SPEC §13） */
+  aura?: Aura | null;
 }
 
 /** 作業中の2D地図：いまの区間と、飛んでいるキャラ（SPEC §13） */
-export function TravelMap({ position }: Props) {
+export function TravelMap({ position, aura = null }: Props) {
   const shapes = useWorldShapes();
   const from = capitalById(position.fromId);
   const to = capitalById(position.toId);
@@ -66,14 +73,73 @@ export function TravelMap({ position }: Props) {
   const traveled = view.path({ type: 'LineString', coordinates: [toLonLat(from), toLonLat(current)] }) ?? '';
   // 西へ向かうときは、キャラの向きを左右反対にする
   const headingWest = view.fromXY && view.toXY ? view.toXY.x < view.fromXY.x : false;
+  const emitter = currentXY ? { ...currentXY, ...headingAt(view.projection, from, to, position.fraction) } : null;
 
+  // 地図・オーラ・キャラの3枚を重ねる（オーラがキャラの後ろに見えるように）
   return (
-    <svg
-      className="travel-map"
-      viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-      role="img"
-      aria-label={`地図：${segmentLabel(position)}`}
-    >
+    <div className="travel-map" role="img" aria-label={`地図：${segmentLabel(position)}`}>
+      <svg className="travel-map-layer" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
+        <MapLayer view={view} shapes={shapes} from={from} to={to} traveled={traveled} />
+      </svg>
+      <AuraCanvas
+        className="travel-map-layer aura-canvas"
+        effect={aura?.effect ?? null}
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
+        emitter={emitter}
+      />
+      <svg className="travel-map-layer" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
+        {currentXY && (
+          <image
+            className="map-character"
+            href={beanFlyingUrl}
+            width={CHARACTER_SIZE}
+            height={CHARACTER_SIZE}
+            x={-CHARACTER_SIZE / 2}
+            y={-CHARACTER_SIZE / 2}
+            transform={`translate(${currentXY.x} ${currentXY.y}) scale(${headingWest ? -1 : 1} 1)`}
+          />
+        )}
+      </svg>
+    </div>
+  );
+}
+
+/** キャラがいまいる地点での、地図の上の進む向き（長さ1）。わからなければ東向き */
+function headingAt(projection: GeoProjection, from: LatLon, to: LatLon, fraction: number): Pick<Emitter, 'dirX' | 'dirY'> {
+  const behind = projectPoint(projection, interpolateGreatCircle(from, to, Math.max(0, fraction - HEADING_PROBE)));
+  const ahead = projectPoint(projection, interpolateGreatCircle(from, to, Math.min(1, fraction + HEADING_PROBE)));
+  if (!behind || !ahead) return { dirX: 1, dirY: 0 };
+  const dx = ahead.x - behind.x;
+  const dy = ahead.y - behind.y;
+  const length = Math.hypot(dx, dy);
+  return length > 0 ? { dirX: dx / length, dirY: dy / length } : { dirX: 1, dirY: 0 };
+}
+
+interface MapView {
+  projection: GeoProjection;
+  fromXY: Point | null;
+  toXY: Point | null;
+  others: Array<{ id: string } & Point>;
+  route: string;
+}
+
+/** 地図・航路・首都の印 */
+function MapLayer({
+  view,
+  shapes,
+  from,
+  to,
+  traveled,
+}: {
+  view: MapView;
+  shapes: WorldShapes | null;
+  from: { id: string };
+  to: { id: string };
+  traveled: string;
+}) {
+  return (
+    <>
       <rect className="map-ocean" width={MAP_WIDTH} height={MAP_HEIGHT} />
       <MapBackground shapes={shapes} projection={view.projection} />
 
@@ -85,19 +151,7 @@ export function TravelMap({ position }: Props) {
       ))}
       {view.fromXY && <CapitalMark point={view.fromXY} name={capitalName(from.id)} kind="from" />}
       {view.toXY && <CapitalMark point={view.toXY} name={capitalName(to.id)} kind="to" />}
-
-      {currentXY && (
-        <image
-          className="map-character"
-          href={beanFlyingUrl}
-          width={CHARACTER_SIZE}
-          height={CHARACTER_SIZE}
-          x={-CHARACTER_SIZE / 2}
-          y={-CHARACTER_SIZE / 2}
-          transform={`translate(${currentXY.x} ${currentXY.y}) scale(${headingWest ? -1 : 1} 1)`}
-        />
-      )}
-    </svg>
+    </>
   );
 }
 

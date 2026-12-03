@@ -596,9 +596,25 @@ button {
 }
 
 .travel-map {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 3 / 2;
+}
+
+/* 地図・オーラ・キャラの3枚を、同じ大きさで重ねる */
+.travel-map-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* オーラの粒：白っぽい粒も明るい地図の上で見えるよう、うっすら影をつける */
+.aura-canvas {
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px rgb(30 60 90 / 0.45));
 }
 
 .travel-map.is-empty {

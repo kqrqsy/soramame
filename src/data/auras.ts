@@ -109,6 +109,7 @@ export interface Aura {
   effect: AuraEffect;
 }
 
+/** 虹の色（外側から） */
 const RAINBOW = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#748ffc', '#da77f2'];
 
 export const AURAS: ReadonlyArray<Aura> = [
@@ -145,7 +146,7 @@ export const AURAS: ReadonlyArray<Aura> = [
 
   // ---------- SR（8種） ----------
   { id: 'shooting-stars', name: '流れ星', rarity: 'SR', effect: { shape: 'shootingStar', colors: ['#fff6b0', '#ffffff'], motion: 'trail', rate: 2, life: 1.2, size: [4, 6], speed: 30, glow: true } },
-  { id: 'rainbow', name: '虹', rarity: 'SR', effect: { shape: 'rainbow', colors: ['#ffffff'], motion: 'trail', rate: 1.5, life: 2.5, size: [8, 12], alpha: 0.85 } },
+  { id: 'rainbow', name: '虹', rarity: 'SR', effect: { shape: 'rainbow', colors: RAINBOW, motion: 'trail', rate: 1.5, life: 2.5, size: [8, 12], alpha: 0.85 } },
   { id: 'fireworks', name: '花火', rarity: 'SR', effect: { shape: 'dot', colors: ['#ff6b6b', '#ffd43b', '#69db7c', '#4dabf7', '#da77f2'], motion: 'burst', rate: 1.2, life: 1.4, size: [1.2, 2.2], burst: 14, speed: 26, glow: true } },
   { id: 'aurora', name: 'オーロラ', rarity: 'SR', effect: { shape: 'aurora', colors: ['#7cffc4', '#7ab8ff', '#c48bff'], motion: 'trail', rate: 2, life: 3, size: [10, 16], alpha: 0.55 } },
   { id: 'gold-dust', name: '金粉', rarity: 'SR', effect: { shape: 'sparkle', colors: ['#ffd54f', '#ffe082'], motion: 'fall', rate: 10, life: 2, size: [1.5, 3], speed: 6, glow: true } },

@@ -1,0 +1,615 @@
+/**
+ * オーラの粒の形を、キャンバスに描く（SPEC §8.3）。
+ * どれもこのアプリのコードで描く、簡単な図形。東方Projectのキャラクターは描かない（SPEC §8.4・§9.2）。
+ * 描く前に、キャンバスの原点を粒の中心に動かしておく。
+ */
+import type { AuraEffect, ShapeKind } from '../data/auras';
+
+const TAU = Math.PI * 2;
+
+/** 描くのに使う粒の情報 */
+export interface DrawParticle {
+  size: number;
+  color: string;
+  rotation: number;
+  vx: number;
+  vy: number;
+  age: number;
+  phase: number;
+}
+
+type Ctx = CanvasRenderingContext2D;
+type Drawer = (ctx: Ctx, p: DrawParticle, effect: AuraEffect) => void;
+
+function circlePath(ctx: Ctx, x: number, y: number, r: number) {
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(0, r), 0, TAU);
+}
+
+function fillCircle(ctx: Ctx, x: number, y: number, r: number, color: string) {
+  circlePath(ctx, x, y, r);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** とがった星（points 個のとがり。inner は内側の半径の割合） */
+function starPath(ctx: Ctx, r: number, points: number, inner: number) {
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const radius = i % 2 === 0 ? r : r * inner;
+    const a = (i / (points * 2)) * TAU - Math.PI / 2;
+    if (i === 0) ctx.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+    else ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+  }
+  ctx.closePath();
+}
+
+/** 葉っぱの形（上下にとがる） */
+function leafPath(ctx: Ctx, length: number, width: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, -length / 2);
+  ctx.quadraticCurveTo(width, 0, 0, length / 2);
+  ctx.quadraticCurveTo(-width, 0, 0, -length / 2);
+  ctx.closePath();
+}
+
+/** 動いている向き（ラジアン）。止まっていれば粒の向き */
+function headingOf(p: DrawParticle): number {
+  return p.vx !== 0 || p.vy !== 0 ? Math.atan2(p.vy, p.vx) : p.rotation;
+}
+
+const DRAWERS: Record<ShapeKind, Drawer> = {
+  dot: (ctx, p) => fillCircle(ctx, 0, 0, p.size / 2, p.color),
+
+  fluff: (ctx, p) => {
+    // タンポポの綿毛：真ん中の点から細い毛が広がる
+    const r = p.size / 2;
+    ctx.rotate(p.rotation);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.stroke();
+    fillCircle(ctx, 0, 0, r * 0.22, p.color);
+  },
+
+  bubble: (ctx, p) => {
+    const r = p.size / 2;
+    circlePath(ctx, 0, 0, r);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha *= 0.35;
+    ctx.fill();
+    ctx.globalAlpha /= 0.35;
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.65, Math.PI * 1.1, Math.PI * 1.45);
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+  },
+
+  cloud: (ctx, p) => {
+    const r = p.size / 2;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(-r * 0.45, r * 0.1, r * 0.45, 0, TAU);
+    ctx.arc(r * 0.05, -r * 0.15, r * 0.55, 0, TAU);
+    ctx.arc(r * 0.55, r * 0.15, r * 0.4, 0, TAU);
+    ctx.fill();
+  },
+
+  steam: (ctx, p) => {
+    // ゆらゆら上る湯気
+    const h = p.size;
+    const sway = Math.sin(p.age * 4 + p.phase) * h * 0.15;
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = Math.max(0.8, h * 0.14);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, h / 2);
+    ctx.bezierCurveTo(h * 0.3 + sway, h * 0.15, -h * 0.3 + sway, -h * 0.15, sway, -h / 2);
+    ctx.stroke();
+  },
+
+  confetti: (ctx, p) => {
+    ctx.rotate(p.rotation);
+    // くるくる回って見えるよう、横幅を変える
+    ctx.scale(Math.cos(p.age * 6 + p.phase), 1);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+  },
+
+  leaf: (ctx, p) => {
+    ctx.rotate(p.rotation);
+    leafPath(ctx, p.size, p.size * 0.45);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+    ctx.lineWidth = 0.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.size / 2);
+    ctx.lineTo(0, p.size / 2);
+    ctx.stroke();
+  },
+
+  drop: (ctx, p) => {
+    // しずく：動く向きの反対にとがる（落ちる雨粒は上がとがる）
+    const r = p.size / 2;
+    ctx.rotate(headingOf(p) - Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.4);
+    ctx.bezierCurveTo(r, -r * 0.2, r, r, 0, r);
+    ctx.bezierCurveTo(-r, r, -r, -r * 0.2, 0, -r * 1.4);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  },
+
+  feather: (ctx, p) => {
+    ctx.rotate(p.rotation * 0.3 + Math.sin(p.age * 2 + p.phase) * 0.5);
+    leafPath(ctx, p.size, p.size * 0.32);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.strokeStyle = '#c9d6df';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.size / 2);
+    ctx.lineTo(0, p.size / 2 + p.size * 0.12);
+    ctx.stroke();
+  },
+
+  star: (ctx, p) => {
+    ctx.rotate(p.rotation);
+    starPath(ctx, p.size / 2, 5, 0.45);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  },
+
+  breeze: (ctx, p) => {
+    // 風のすじ：ゆるい曲線
+    const r = p.size / 2;
+    ctx.rotate(headingOf(p));
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r, 0);
+    ctx.bezierCurveTo(-r * 0.3, -r * 0.5, r * 0.3, r * 0.5, r, -r * 0.1);
+    ctx.stroke();
+  },
+
+  ring: (ctx, p) => {
+    circlePath(ctx, 0, 0, p.size / 2);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  },
+
+  petal: (ctx, p) => {
+    // 花びら：先に小さな切れこみ
+    const r = p.size / 2;
+    ctx.rotate(p.rotation);
+    ctx.beginPath();
+    ctx.moveTo(0, r);
+    ctx.bezierCurveTo(r * 0.95, r * 0.35, r * 0.65, -r * 0.8, r * 0.18, -r);
+    ctx.lineTo(0, -r * 0.72);
+    ctx.lineTo(-r * 0.18, -r);
+    ctx.bezierCurveTo(-r * 0.65, -r * 0.8, -r * 0.95, r * 0.35, 0, r);
+    ctx.closePath();
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  },
+
+  maple: (ctx, p) => {
+    ctx.rotate(p.rotation);
+    starPath(ctx, p.size / 2, 5, 0.5);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, p.size * 0.55);
+    ctx.stroke();
+  },
+
+  snowflake: (ctx, p) => {
+    const r = p.size / 2;
+    ctx.rotate(p.rotation);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU;
+      const cos = Math.cos(a);
+      const sin = Math.sin(a);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(cos * r, sin * r);
+      // 枝
+      const bx = cos * r * 0.55;
+      const by = sin * r * 0.55;
+      for (const side of [-1, 1]) {
+        const b = a + side * 0.7;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(b) * r * 0.3, by + Math.sin(b) * r * 0.3);
+      }
+    }
+    ctx.stroke();
+  },
+
+  bean: (ctx, p) => {
+    // コーヒー豆
+    ctx.rotate(p.rotation);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size * 0.36, p.size * 0.5, 0, 0, TAU);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(40,20,10,0.6)';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.size * 0.45);
+    ctx.bezierCurveTo(-p.size * 0.12, -p.size * 0.15, p.size * 0.12, p.size * 0.15, 0, p.size * 0.45);
+    ctx.stroke();
+  },
+
+  flower: (ctx, p) => {
+    // ひまわり：黄色い花びらと茶色の真ん中
+    const r = p.size / 2;
+    ctx.rotate(p.rotation);
+    ctx.fillStyle = p.color;
+    for (let i = 0; i < 10; i++) {
+      ctx.save();
+      ctx.rotate((i / 10) * TAU);
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.62, r * 0.2, r * 0.38, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    fillCircle(ctx, 0, 0, r * 0.38, '#7a4a22');
+  },
+
+  note: (ctx, p) => {
+    // 音符（8分音符）
+    const s = p.size;
+    ctx.rotate(Math.sin(p.age * 3 + p.phase) * 0.25);
+    ctx.fillStyle = p.color;
+    ctx.strokeStyle = p.color;
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.15, s * 0.3, s * 0.2, s * 0.14, -0.4, 0, TAU);
+    ctx.fill();
+    ctx.lineWidth = Math.max(0.6, s * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(s * 0.03, s * 0.28);
+    ctx.lineTo(s * 0.03, -s * 0.45);
+    ctx.quadraticCurveTo(s * 0.35, -s * 0.3, s * 0.3, -s * 0.05);
+    ctx.stroke();
+  },
+
+  ginkgo: (ctx, p) => {
+    // 銀杏の葉：扇の形
+    const r = p.size / 2;
+    ctx.rotate(p.rotation);
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.5);
+    ctx.arc(0, r * 0.5, r * 1.1, -Math.PI * 0.82, -Math.PI * 0.18);
+    ctx.closePath();
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.5);
+    ctx.lineTo(0, r);
+    ctx.stroke();
+  },
+
+  butterfly: (ctx, p) => {
+    const r = p.size / 2;
+    // 羽ばたき
+    const flap = 0.35 + 0.65 * Math.abs(Math.sin(p.age * 9 + p.phase));
+    ctx.rotate(Math.sin(p.phase) * 0.4);
+    ctx.fillStyle = p.color;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side * flap, 1);
+      ctx.beginPath();
+      ctx.ellipse(r * 0.45, -r * 0.25, r * 0.5, r * 0.4, -0.5, 0, TAU);
+      ctx.ellipse(r * 0.35, r * 0.35, r * 0.32, r * 0.28, 0.5, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#5a4636';
+    ctx.fillRect(-r * 0.06, -r * 0.5, r * 0.12, r);
+  },
+
+  clover: (ctx, p) => {
+    const r = p.size / 2;
+    ctx.rotate(p.rotation);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU + Math.PI / 4;
+      fillCircle(ctx, Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, r * 0.36, p.color);
+    }
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(r * 0.2, r * 0.7, r * 0.1, r);
+    ctx.stroke();
+  },
+
+  goldfish: (ctx, p) => {
+    const r = p.size / 2;
+    // 泳ぐ向きに頭を向ける
+    ctx.rotate(headingOf(p));
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.ellipse(r * 0.15, 0, r * 0.55, r * 0.35, 0, 0, TAU);
+    ctx.fill();
+    const wag = Math.sin(p.age * 8 + p.phase) * r * 0.15;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.3, 0);
+    ctx.lineTo(-r, -r * 0.45 + wag);
+    ctx.lineTo(-r * 0.8, wag);
+    ctx.lineTo(-r, r * 0.45 + wag);
+    ctx.closePath();
+    ctx.fill();
+    fillCircle(ctx, r * 0.45, -r * 0.08, Math.max(0.4, r * 0.07), '#2b1a10');
+  },
+
+  shootingStar: (ctx, p) => {
+    // 流れ星：動く向きの後ろに尾を引く
+    const r = p.size / 2;
+    ctx.rotate(headingOf(p));
+    const tail = ctx.createLinearGradient(0, 0, -r * 5, 0);
+    tail.addColorStop(0, p.color);
+    tail.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = tail;
+    ctx.lineWidth = Math.max(0.8, r * 0.45);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-r * 5, 0);
+    ctx.stroke();
+    starPath(ctx, r * 0.8, 4, 0.4);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  },
+
+  rainbow: (ctx, p, effect) => {
+    // 虹：小さな半円を重ねる
+    const r = p.size / 2;
+    const colors = effect.colors;
+    const band = r / (colors.length + 2);
+    ctx.lineWidth = band;
+    colors.forEach((color, i) => {
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, r * 0.3, r - i * band, Math.PI, TAU);
+      ctx.stroke();
+    });
+  },
+
+  aurora: (ctx, p) => {
+    // オーロラ：上から下へ薄くなる、ゆらめくカーテン
+    const w = p.size * 0.6;
+    const h = p.size;
+    const sway = Math.sin(p.age * 1.5 + p.phase) * w * 0.25;
+    const fill = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+    fill.addColorStop(0, p.color);
+    fill.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2 + sway, -h / 2);
+    ctx.quadraticCurveTo(sway * 2, -h / 2 - h * 0.1, w / 2 + sway, -h / 2);
+    ctx.lineTo(w / 2, h / 2);
+    ctx.lineTo(-w / 2, h / 2);
+    ctx.closePath();
+    ctx.fill();
+  },
+
+  sparkle: (ctx, p) => {
+    // きらめき：4つのとがり
+    const r = p.size / 2;
+    const twinkle = 0.7 + 0.3 * Math.sin(p.age * 10 + p.phase);
+    ctx.rotate(p.rotation * 0.2);
+    ctx.scale(twinkle, twinkle);
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, r);
+    ctx.quadraticCurveTo(0, 0, -r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -r);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  },
+
+  bolt: (ctx, p) => {
+    // 稲妻：ぎざぎざの線（ちらつく）
+    const h = p.size;
+    if (Math.sin(p.age * 40 + p.phase) < -0.3) return;
+    ctx.rotate(Math.sin(p.phase) * 0.4);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1.4;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(h * 0.1, -h / 2);
+    ctx.lineTo(-h * 0.15, -h * 0.05);
+    ctx.lineTo(h * 0.12, -h * 0.02);
+    ctx.lineTo(-h * 0.1, h / 2);
+    ctx.stroke();
+  },
+
+  lantern: (ctx, p) => {
+    // 灯籠：やわらかく光る四角い灯り
+    const w = p.size * 0.6;
+    const h = p.size * 0.8;
+    ctx.rotate(Math.sin(p.age * 1.2 + p.phase) * 0.12);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, w * 0.25);
+    ctx.fill();
+    ctx.fillStyle = '#fff6dc';
+    ctx.globalAlpha *= 0.7;
+    ctx.fillRect(-w * 0.25, -h * 0.3, w * 0.5, h * 0.6);
+    ctx.globalAlpha /= 0.7;
+    ctx.fillStyle = '#8a4b1f';
+    ctx.fillRect(-w * 0.55, -h / 2 - h * 0.08, w * 1.1, h * 0.12);
+    ctx.fillRect(-w * 0.55, h / 2 - h * 0.04, w * 1.1, h * 0.12);
+  },
+
+  magicCircle: (ctx, p) => {
+    // 光の魔法陣：二重の円と六芒星。ゆっくり回る
+    const r = p.size / 2;
+    ctx.scale(1, 0.55); // 足もとに寝かせて見せる
+    ctx.rotate(p.age * 0.8);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.8;
+    circlePath(ctx, 0, 0, r);
+    ctx.stroke();
+    circlePath(ctx, 0, 0, r * 0.8);
+    ctx.stroke();
+    for (const offset of [0, Math.PI]) {
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = offset + (i / 3) * TAU - Math.PI / 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8);
+        else ctx.lineTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      fillCircle(ctx, Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9, 0.5, p.color);
+    }
+  },
+
+  rice: (ctx, p) => {
+    // 米粒弾：白い芯と色のふち。飛ぶ向きに細長い
+    ctx.rotate(headingOf(p) + Math.PI / 2);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, p.size * 0.28, p.size * 0.55, 0, 0, TAU);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = Math.max(0.8, p.size * 0.2);
+    ctx.stroke();
+  },
+
+  ofuda: (ctx, p) => {
+    // お札：白い紙に赤いふちと模様（文字は書かない）
+    const w = p.size * 0.42;
+    const h = p.size;
+    ctx.rotate(p.rotation);
+    ctx.fillStyle = '#fffaf0';
+    ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.strokeStyle = '#d0312d';
+    ctx.lineWidth = 0.6;
+    ctx.strokeRect(-w / 2, -h / 2, w, h);
+    ctx.beginPath();
+    ctx.moveTo(0, -h * 0.35);
+    ctx.lineTo(0, h * 0.35);
+    ctx.moveTo(-w * 0.25, -h * 0.15);
+    ctx.lineTo(w * 0.25, -h * 0.15);
+    ctx.moveTo(-w * 0.25, h * 0.1);
+    ctx.lineTo(w * 0.25, h * 0.1);
+    ctx.stroke();
+  },
+
+  yinYang: (ctx, p) => {
+    // 陰陽玉：紅白の太極図
+    const r = p.size / 2;
+    ctx.rotate(p.age * 3);
+    fillCircle(ctx, 0, 0, r, '#ffffff');
+    ctx.beginPath();
+    ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+    ctx.arc(0, r / 2, r / 2, Math.PI / 2, -Math.PI / 2, true);
+    ctx.arc(0, -r / 2, r / 2, Math.PI / 2, (Math.PI * 3) / 2);
+    ctx.closePath();
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    fillCircle(ctx, 0, -r / 2, r * 0.15, '#ffffff');
+    fillCircle(ctx, 0, r / 2, r * 0.15, p.color);
+    circlePath(ctx, 0, 0, r);
+    ctx.strokeStyle = 'rgba(90,20,20,0.6)';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  },
+
+  wisp: (ctx, p) => {
+    // 人魂：丸い頭と、ゆらめく尾
+    const r = p.size / 2;
+    const sway = Math.sin(p.age * 5 + p.phase) * r * 0.35;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.3, r * 0.55, Math.PI * 0.95, Math.PI * 0.05, false);
+    ctx.quadraticCurveTo(r * 0.4, r * 0.4, sway, r * 1.2);
+    ctx.quadraticCurveTo(-r * 0.2, r * 0.4, -r * 0.55, -r * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    fillCircle(ctx, 0, -r * 0.35, r * 0.25, '#ffffff');
+  },
+
+  starBullet: (ctx, p) => {
+    // 星弾：色の星に白い芯
+    ctx.rotate(p.rotation + p.age * 4);
+    starPath(ctx, p.size / 2, 5, 0.48);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    starPath(ctx, p.size * 0.25, 5, 0.48);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  },
+
+  mist: (ctx, p) => {
+    // 紅い霧：ふちがぼやけた円
+    const r = p.size / 2;
+    const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    fill.addColorStop(0, p.color);
+    fill.addColorStop(1, 'rgba(255,255,255,0)');
+    circlePath(ctx, 0, 0, r);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  },
+
+  barrier: (ctx, p) => {
+    // 結界の光：重なった2つの四角と円。ゆっくり回る
+    const r = p.size / 2;
+    ctx.rotate(p.age * 0.9 + p.phase);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 0.9;
+    for (const a of [0, Math.PI / 4]) {
+      ctx.save();
+      ctx.rotate(a);
+      ctx.strokeRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+      ctx.restore();
+    }
+    circlePath(ctx, 0, 0, r);
+    ctx.stroke();
+  },
+};
+
+/** 光らせるオーラの、粒の後ろのぼんやりした光 */
+function drawGlow(ctx: Ctx, p: DrawParticle) {
+  ctx.globalAlpha *= 0.3;
+  fillCircle(ctx, 0, 0, p.size * 0.9, p.color);
+  ctx.globalAlpha /= 0.3;
+}
+
+/**
+ * 粒を1つ描く。x・y は粒の中心、alpha は濃さ（0〜1）
+ */
+export function drawParticle(ctx: Ctx, effect: AuraEffect, p: DrawParticle, x: number, y: number, alpha: number) {
+  if (alpha <= 0 || p.size <= 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = alpha;
+  if (effect.glow) drawGlow(ctx, p);
+  DRAWERS[effect.shape](ctx, p, effect);
+  ctx.restore();
+}

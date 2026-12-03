@@ -72,6 +72,31 @@ export const GAME_CONFIG = {
     minRadiusDeg: 3,
   },
 
+  /** オーラの粒（フェーズ4。SPEC §8.3） */
+  aura: {
+    /** 一度に出しておける粒の数の上限（スマホの負荷を抑えるため） */
+    maxParticles: 80,
+    /** 1回の計算で進める時間の上限（秒）。画面を離れて戻ったときに、粒が一気に出ないようにする */
+    maxStepSec: 0.1,
+    /** 動きごとの速さ（地図の座標/秒）。オーラの設定に speed がなければ、これを使う */
+    defaultSpeed: { trail: 12, fall: 10, rise: 10, float: 5, burst: 20, radial: 28, orbit: 0, stay: 0, follow: 0 },
+    /** 粒が出る場所：キャラの中心から、進む向きの反対へこれだけ下がったところ（地図の座標） */
+    spawnBehind: 10,
+    /** 粒が出る場所のばらつき（地図の座標） */
+    spawnJitter: 3,
+    /** orbit：キャラのまわりを回る半径（地図の座標）と、1秒に回る角度（ラジアン） */
+    orbitRadius: 16,
+    orbitAngularSpeed: 2.2,
+    /** fall・rise・float：左右にゆれる幅（地図の座標/秒）と、1秒にゆれる回数 */
+    wobbleSpeed: 6,
+    wobbleHz: 0.6,
+    /** 寿命のうち、出てから濃くなるまでの割合と、消え始めてから消えるまでの割合 */
+    fadeInRatio: 0.15,
+    fadeOutRatio: 0.35,
+    /** burst：広がる勢いが1秒でどれだけ残るか（0〜1） */
+    burstDrag: 0.15,
+  },
+
   // ---- ここから下は、フェーズ2以降で使う値（SPEC §20） ----
   beans: { perKm: 50, onArrival: 5, onDuplicateSouvenir: 10 },
   gacha: {
