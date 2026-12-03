@@ -10,7 +10,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "pwa-assets-generator",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "data:countries": "node scripts/build-countries.ts",
+    "data:route": "node scripts/build-route.ts"
   },
   "dependencies": {
     "dexie": "^4.4.7",
