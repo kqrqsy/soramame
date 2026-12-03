@@ -55,6 +55,13 @@ function Credits() {
           </a>
           ）のデータを使用
         </li>
+        <li>
+          地図：
+          <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">
+            Natural Earth
+          </a>
+          （パブリックドメイン）のデータを使用
+        </li>
       </ul>
     </section>
   );

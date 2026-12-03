@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- そらまめのオリジナルの仮キャラ「羽の生えたコーヒー豆」（飛行中）。東方Projectとは関係のない絵 -->
+  <!-- 羽（左右） -->
+  <g fill="#ffffff" stroke="#9fcbe8" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M19 31 C14 22 6 18 3 21 C2 25 5 27 7 28 C4 30 5 33 9 33 C8 36 12 38 19 37 Z" />
+    <path d="M19 31 C14 22 6 18 3 21 C2 25 5 27 7 28 C4 30 5 33 9 33 C8 36 12 38 19 37 Z" transform="matrix(-1 0 0 1 64 0)" />
+  </g>
+  <!-- 豆の体 -->
+  <ellipse cx="32" cy="36" rx="15" ry="19" fill="#8b5a3c" stroke="#5f3b25" stroke-width="2" />
+  <!-- 豆のすじ -->
+  <path d="M32 18.5 C28.5 23 35 27 32 32" fill="none" stroke="#5f3b25" stroke-width="2" stroke-linecap="round" />
+  <!-- つや -->
+  <ellipse cx="24.5" cy="29" rx="2.5" ry="5" fill="#ffffff" opacity="0.2" transform="rotate(20 24.5 29)" />
+  <!-- 目 -->
+  <ellipse cx="26.5" cy="40" rx="2.2" ry="2.8" fill="#2b1a10" />
+  <ellipse cx="37.5" cy="40" rx="2.2" ry="2.8" fill="#2b1a10" />
+  <circle cx="27.3" cy="39" r="0.8" fill="#ffffff" />
+  <circle cx="38.3" cy="39" r="0.8" fill="#ffffff" />
+  <!-- ほお -->
+  <ellipse cx="22.8" cy="45" rx="2.6" ry="1.6" fill="#f29a8a" opacity="0.85" />
+  <ellipse cx="41.2" cy="45" rx="2.6" ry="1.6" fill="#f29a8a" opacity="0.85" />
+  <!-- 口 -->
+  <path d="M30 45 Q32 47.2 34 45" fill="none" stroke="#2b1a10" stroke-width="1.4" stroke-linecap="round" />
+</svg>

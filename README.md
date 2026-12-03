@@ -51,4 +51,6 @@
 
 - 国名・首都名：外務省ホームページ「国・地域」の各国の基礎データ
 - 首都の座標：[GeoNames](https://www.geonames.org/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
-- 天気データ・地図データ・東方Projectのクレジットは、使い始めるフェーズで設定画面に表示します（SPEC.md §9、§12、§13）
+- 地図：[Natural Earth](https://www.naturalearthdata.com/)（パブリックドメイン。[world-atlas](https://github.com/topojson/world-atlas) パッケージの TopoJSON を使用）
+- 作業中の画面の仮キャラ「羽の生えたコーヒー豆」とカフェの絵（`src/assets/`）は、このアプリのオリジナルです
+- 天気データ・東方Projectのクレジットは、使い始めるフェーズで設定画面に表示します（SPEC.md §9、§12）

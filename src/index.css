@@ -536,7 +536,7 @@ button {
 }
 
 .timer-card {
-  padding: 28px 16px 20px;
+  padding: 14px 16px 12px;
   border-radius: 24px;
   background: linear-gradient(160deg, var(--sky-500), var(--sky-700));
   color: #fff;
@@ -554,7 +554,7 @@ button {
 }
 
 .timer-display {
-  font-size: clamp(3.2rem, 18vw, 4.6rem);
+  font-size: clamp(2.6rem, 14vw, 3.6rem);
   font-weight: 700;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -589,10 +589,180 @@ button {
   gap: 10px;
 }
 
-.today-line {
-  text-align: center;
-  font-size: 0.88rem;
+/* 地図（または休憩中のカフェ）と現在地 */
+.map-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.travel-map {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.travel-map.is-empty {
+  display: grid;
+  place-items: center;
+  background: #d6ecf8;
   color: var(--text-sub);
+  font-size: 0.85rem;
+}
+
+.map-ocean {
+  fill: #cfe7f6;
+}
+
+.map-graticule {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 0.6;
+  opacity: 0.7;
+}
+
+.map-land {
+  fill: #eef2d9;
+  stroke: none;
+}
+
+.map-borders {
+  fill: none;
+  stroke: #b9b493;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.map-route-rest {
+  fill: none;
+  stroke: var(--sky-700);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.map-route-done {
+  fill: none;
+  stroke: var(--bean-600);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.map-capital-other {
+  fill: #ffffff;
+  stroke: var(--sky-700);
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+.map-capital circle {
+  fill: #ffffff;
+  stroke-width: 2.5;
+}
+
+.map-capital-from circle {
+  stroke: var(--bean-600);
+}
+
+.map-capital-to circle {
+  stroke: #e8735a;
+}
+
+.map-capital text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--text);
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.map-character {
+  filter: drop-shadow(0 2px 2px rgb(20 40 60 / 0.3));
+}
+
+.travel-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px 12px;
+}
+
+.travel-now {
+  font-weight: 700;
+}
+
+.travel-eta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+
+.travel-eta strong {
+  font-size: 1.25rem;
+  color: var(--sky-700);
+}
+
+.travel-eta-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 休憩中のカフェ */
+.rest-scene {
+  position: relative;
+}
+
+.rest-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: #fbefdc;
+}
+
+.rest-caption {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #7a5236;
+}
+
+.rest-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 今日の作業・移動、累計の移動 */
+.today-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.today-stats dt {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
+
+.today-stats dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ========== 記録 ========== */

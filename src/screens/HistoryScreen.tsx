@@ -7,7 +7,7 @@ import { formatDayLabel, formatDuration, formatTime } from '../lib/format';
 import { groupByDay, type DayEntry } from '../lib/history';
 import { tagDisplay, type Tag } from '../lib/tags';
 
-/** 一時停止の時間は、1分以上のときだけ表示する（「一時停止 0分」と出ないように） */
+/** 休憩（一時停止）の時間は、1分以上のときだけ表示する（「休憩 0分」と出ないように） */
 const MINUTE_MS = 60 * 1000;
 
 /** 履歴一覧（日ごと＝朝4:00区切り、新しい順） */
@@ -84,7 +84,7 @@ function HistoryEntry({ entry, tagsById }: { entry: DayEntry; tagsById: Readonly
       <div className="entry-main">
         <span className="entry-duration">{formatDuration(ms)}</span>
         {split && <span className="entry-note">朝4:00で分けて計上</span>}
-        {pausedMs >= MINUTE_MS && <span className="entry-note">一時停止 {formatDuration(pausedMs)}</span>}
+        {pausedMs >= MINUTE_MS && <span className="entry-note">休憩 {formatDuration(pausedMs)}</span>}
       </div>
       {(tag || record.memo) && (
         <div className="entry-bottom">

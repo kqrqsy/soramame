@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150">
+  <!-- 休憩中のカフェ。そらまめのオリジナルの仮キャラ「羽の生えたコーヒー豆」がひと休みしている絵。東方Projectとは関係のない絵 -->
+  <!-- 壁と床 -->
+  <rect width="240" height="150" fill="#fbefdc" />
+  <rect y="124" width="240" height="26" fill="#e6cfae" />
+  <!-- 窓（外は空） -->
+  <rect x="152" y="16" width="70" height="56" rx="6" fill="#cfe9f8" stroke="#c99b6d" stroke-width="4" />
+  <ellipse cx="172" cy="32" rx="10" ry="5" fill="#ffffff" />
+  <ellipse cx="203" cy="55" rx="8" ry="4" fill="#ffffff" />
+  <line x1="187" y1="16" x2="187" y2="72" stroke="#c99b6d" stroke-width="3" />
+  <line x1="152" y1="44" x2="222" y2="44" stroke="#c99b6d" stroke-width="3" />
+  <!-- 吊り下げランプ -->
+  <line x1="58" y1="0" x2="58" y2="20" stroke="#7a5236" stroke-width="2" />
+  <path d="M44 32 Q58 12 72 32 Z" fill="#f0a83c" />
+  <ellipse cx="58" cy="33" rx="5" ry="2.5" fill="#fff6c9" />
+  <!-- いす -->
+  <rect x="56" y="76" width="7" height="48" rx="3" fill="#8a5d3e" />
+  <rect x="58" y="111" width="50" height="7" rx="3" fill="#a8744f" />
+  <rect x="64" y="118" width="5" height="12" fill="#8a5d3e" />
+  <rect x="98" y="118" width="5" height="12" fill="#8a5d3e" />
+  <!-- 豆（いすに座って休んでいる） -->
+  <g transform="translate(63 55)">
+    <path d="M6 34 C2 28 -6 26 -8 30 C-8 34 -4 36 -2 36 C-4 39 0 41 6 40 Z" fill="#ffffff" stroke="#9fcbe8" stroke-width="1.5" stroke-linejoin="round" />
+    <ellipse cx="22" cy="36" rx="17" ry="21" fill="#8b5a3c" stroke="#5f3b25" stroke-width="2" />
+    <path d="M22 16.5 C18 21 25 26 22 31" fill="none" stroke="#5f3b25" stroke-width="2" stroke-linecap="round" />
+    <!-- 目を閉じて、ほっとしている -->
+    <path d="M13 39 Q16 36 19 39" fill="none" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M26 39 Q29 36 32 39" fill="none" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round" />
+    <ellipse cx="11.5" cy="44" rx="2.6" ry="1.6" fill="#f29a8a" opacity="0.85" />
+    <ellipse cx="33.5" cy="44" rx="2.6" ry="1.6" fill="#f29a8a" opacity="0.85" />
+    <path d="M20 44 Q22 46 24 44" fill="none" stroke="#2b1a10" stroke-width="1.4" stroke-linecap="round" />
+  </g>
+  <!-- テーブル -->
+  <rect x="112" y="98" width="112" height="9" rx="4" fill="#a8744f" />
+  <rect x="164" y="107" width="9" height="22" fill="#8a5d3e" />
+  <rect x="146" y="127" width="46" height="5" rx="2.5" fill="#8a5d3e" />
+  <!-- カップと湯気 -->
+  <ellipse cx="140" cy="97" rx="15" ry="3" fill="#ffffff" stroke="#d9c3a5" stroke-width="1.5" />
+  <path d="M129 80 H151 V88 C151 94 146 96 140 96 C134 96 129 94 129 88 Z" fill="#ffffff" stroke="#d9c3a5" stroke-width="1.5" />
+  <path d="M151 83 C157 83 157 91 151 91" fill="none" stroke="#d9c3a5" stroke-width="2" />
+  <ellipse cx="140" cy="81" rx="10" ry="2" fill="#7a4b2e" />
+  <g fill="none" stroke="#c9b9a6" stroke-width="2" stroke-linecap="round" opacity="0.8">
+    <path d="M135 74 C132 69 138 66 135 61" />
+    <path d="M144 74 C141 69 147 66 144 61" />
+  </g>
+</svg>

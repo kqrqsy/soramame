@@ -2,30 +2,40 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { Icon } from '../components/Icon';
+import { RestScene } from '../components/RestScene';
 import { TagChip } from '../components/TagChip';
+import { TravelMap } from '../components/TravelMap';
+import { ROUTE, segmentLabel } from '../data/world';
 import { db } from '../db/db';
 import { useNow } from '../hooks/useNow';
-import { useTodayTotalMs } from '../hooks/useTodayTotalMs';
-import { formatClock, formatDuration, formatTime } from '../lib/format';
+import { useTodaySessions } from '../hooks/useTodaySessions';
+import { useTravelState } from '../hooks/useTravelState';
+import { formatClock, formatDuration, formatKm, formatTime } from '../lib/format';
+import { distanceKmOfDay, totalMsOfDay } from '../lib/history';
 import { safely } from '../lib/safely';
 import {
   activeMsAt,
   countdownFinishAt,
+  currentPauseMs,
+  finishSession,
   isPaused,
   remainingMsAt,
   type ActiveSession,
 } from '../lib/session';
 import { prepareSound } from '../lib/sound';
 import { tagDisplay } from '../lib/tags';
+import { dayKeyOf } from '../lib/time';
+import { arrivalEtaAt, liveTravel, minutesToArrival } from '../lib/travel';
 import { useTimerStore } from '../store/timerStore';
 
-/** 表示を描き直す間隔。秒の表示がなめらかに切り替わるよう、1秒より短くする */
+/** 表示を描き直す間隔。秒の表示がなめらかに切り替わるよう、1秒より短くする（計算は毎回時刻の差から行う） */
 const DISPLAY_REFRESH_MS = 250;
 
-/** 作業中の画面（フェーズ1では時間の表示と操作だけ。地図はフェーズ3） */
+/** 作業中の画面：地図・現在地・到着まであと何分・タイマー（SPEC §13）。休憩中はカフェの画面（SPEC §4.3） */
 export function WorkingScreen({ session }: { session: ActiveSession }) {
   const now = useNow(DISPLAY_REFRESH_MS);
-  const todayMs = useTodayTotalMs(now, session);
+  const saved = useTravelState();
+  const todayRecords = useTodaySessions(now);
   const tags = useLiveQuery(() => db.tags.toArray(), []);
   const tagsById = useMemo(() => new Map((tags ?? []).map((t) => [t.id!, t])), [tags]);
 
@@ -37,7 +47,21 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
   const isCountdown = session.mode === 'countdown';
   const plannedMin = session.plannedSec !== null ? session.plannedSec / 60 : null;
 
-  async function handlePauseOrResume() {
+  // 旅の様子：保存してある進み具合に、このセッションの分を足したもの（保存は終了したときだけ）
+  const live = saved ? liveTravel(saved, ROUTE, activeMs) : undefined;
+
+  // 今日の作業時間と移動距離（このセッションの分も含める）
+  let todayMs: number | undefined;
+  let todayKm: number | undefined;
+  if (todayRecords && live) {
+    const current = { ...finishSession(session, now), distanceKm: live.sessionKm };
+    const all = [...todayRecords, current];
+    const todayKey = dayKeyOf(now);
+    todayMs = totalMsOfDay(all, todayKey);
+    todayKm = distanceKmOfDay(all, todayKey);
+  }
+
+  async function handleRestOrResume() {
     prepareSound();
     await safely(() => (paused ? useTimerStore.getState().resume() : useTimerStore.getState().pause()));
   }
@@ -55,7 +79,32 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
     <section className="screen working">
       <div className="working-header">
         <span className="mode-label">{isCountdown ? `カウントダウン ${plannedMin}分` : '計時モード'}</span>
-        {paused && <span className="status-badge">一時停止中</span>}
+        {paused && <span className="status-badge">休憩中</span>}
+      </div>
+
+      <div className="card map-card">
+        {paused ? (
+          <RestScene restMs={currentPauseMs(session, now)} />
+        ) : live ? (
+          <TravelMap position={live.position} />
+        ) : (
+          <div className="travel-map is-empty">…</div>
+        )}
+
+        <div className="travel-status">
+          <div className="travel-now">{live ? segmentLabel(live.position) : '…'}</div>
+          {live &&
+            (paused ? (
+              <div className="travel-eta">休憩中は進みません</div>
+            ) : (
+              <div className="travel-eta">
+                <span>
+                  到着まで <strong>あと{minutesToArrival(live.position.remainingKm)}分</strong>
+                </span>
+                <span className="travel-eta-time">到着予想 {formatTime(arrivalEtaAt(now, live.position.remainingKm))}</span>
+              </div>
+            ))}
+        </div>
       </div>
 
       <div className={paused ? 'timer-card is-paused' : 'timer-card'}>
@@ -83,9 +132,9 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
       )}
 
       <div className="working-buttons">
-        <button type="button" className="btn btn-primary btn-large btn-block" onClick={handlePauseOrResume}>
+        <button type="button" className="btn btn-primary btn-large btn-block" onClick={handleRestOrResume}>
           <Icon name={paused ? 'play' : 'pause'} />
-          {paused ? '再開' : '一時停止'}
+          {paused ? '再開' : '休憩'}
         </button>
         <button type="button" className="btn btn-secondary btn-block" onClick={handleFinish}>
           <Icon name="stop" size={18} />
@@ -93,7 +142,20 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
         </button>
       </div>
 
-      <p className="today-line">今日の作業時間：{todayMs === undefined ? '…' : formatDuration(todayMs)}</p>
+      <dl className="today-stats">
+        <div>
+          <dt>今日の作業</dt>
+          <dd>{todayMs === undefined ? '…' : formatDuration(todayMs)}</dd>
+        </div>
+        <div>
+          <dt>今日の移動</dt>
+          <dd>{todayKm === undefined ? '…' : formatKm(todayKm)}</dd>
+        </div>
+        <div>
+          <dt>累計の移動</dt>
+          <dd>{live ? formatKm(live.state.totalKm) : '…'}</dd>
+        </div>
+      </dl>
     </section>
   );
 }
