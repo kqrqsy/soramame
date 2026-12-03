@@ -2,11 +2,14 @@
  * タイマーの状態（実行中のセッション）を管理する。
  * 開始・一時停止・再開・終了のたびに、必ずデータベースへ保存する。
  * そのため、アプリが強制終了されても、開き直したときに続きから復元できる（SPEC §4.2）。
+ * セッションを終えたときに、実働時間の分だけ旅を進め、着いた首都を記録する（SPEC §5.3・§5.5）。
  */
 import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { ACTIVE_SESSION_KEY, db } from '../db/db';
 import { setLastCountdownMinutes } from '../db/settings';
+import { loadTravelState, saveTravelState } from '../db/travelRepo';
+import { ROUTE } from '../data/world';
 import {
   countdownFinishAt,
   createActiveSession,
@@ -14,10 +17,14 @@ import {
   pauseSession,
   resumeSession,
   shouldRecord,
+  timeAtActiveMs,
   type ActiveSession,
+  type SessionArrival,
+  type SessionRecord,
   type StartOptions,
   type TimerMode,
 } from '../lib/session';
+import { activeMsForDistanceKm, advanceTravel, distanceKmForActiveSec } from '../lib/travel';
 
 /** セッションを終えたときの結果（結果の画面に出す） */
 export interface FinishResult {
@@ -30,6 +37,12 @@ export interface FinishResult {
   countdownCompleted: boolean;
   /** アプリを閉じている間に0になっていたか（「○時○分に終了しました」と出す） */
   finishedWhileAway: boolean;
+  /** 旅で進んだ距離（km）。記録しなかったときは0 */
+  distanceKm: number;
+  /** 着いた首都（着いた順） */
+  arrivals: SessionArrival[];
+  /** 周回を終えた周の番号 */
+  completedLaps: number[];
 }
 
 interface TimerState {
@@ -74,19 +87,35 @@ export const useTimerStore = create<TimerState>()((set, get) => {
     if (!session) return Promise.resolve();
 
     finishing = (async () => {
-      const record = finishSession(session, endAt);
-      const recorded = shouldRecord(record.activeSec);
+      const finished = finishSession(session, endAt);
+      const recorded = shouldRecord(finished.activeSec);
 
-      const ended = await db.transaction('rw', db.sessions, db.activeSession, async () => {
+      const outcome = await db.transaction('rw', db.sessions, db.activeSession, db.travel, async () => {
         const current = await db.activeSession.get(ACTIVE_SESSION_KEY);
         // ほかの画面（別のタブなど）ですでに終わっていたら、何もしない
-        if (!current || current.startAt !== session.startAt) return false;
-        if (recorded) await db.sessions.add(record);
+        if (!current || current.startAt !== session.startAt) return null;
+
+        let record: SessionRecord = finished;
+        let completedLaps: number[] = [];
+        // 1分未満のセッションは記録しないので、旅も進めない
+        if (recorded) {
+          const distanceKm = distanceKmForActiveSec(finished.activeSec);
+          const advanced = advanceTravel(await loadTravelState(), ROUTE, distanceKm);
+          const arrivals = advanced.arrivals.map((a) => ({
+            capitalId: a.capitalId,
+            at: timeAtActiveMs(finished, activeMsForDistanceKm(a.kmIntoAdvance)),
+            lap: a.lap,
+          }));
+          record = { ...finished, distanceKm, arrivals };
+          completedLaps = advanced.completedLaps;
+          await db.sessions.add(record);
+          await saveTravelState(advanced.state);
+        }
         await db.activeSession.delete(ACTIVE_SESSION_KEY);
-        return true;
+        return { record, completedLaps };
       });
 
-      if (!ended) {
+      if (!outcome) {
         // ここでは記録していないので、結果は出さずに画面だけ戻す
         set({ active: null });
         return;
@@ -96,11 +125,14 @@ export const useTimerStore = create<TimerState>()((set, get) => {
         active: null,
         result: {
           recorded,
-          activeSec: record.activeSec,
+          activeSec: finished.activeSec,
           endAt,
           mode: session.mode,
           countdownCompleted,
           finishedWhileAway,
+          distanceKm: outcome.record.distanceKm ?? 0,
+          arrivals: outcome.record.arrivals ?? [],
+          completedLaps: outcome.completedLaps,
         },
       });
     })().finally(() => {

@@ -1,0 +1,49 @@
+/**
+ * アプリで使う国・首都データとルート。
+ * 出典を確認できていない（verified: false の）国・首都は、ここで取り除き、アプリには出さない（SPEC §18.1）。
+ * データそのものは scripts/build-countries.ts・scripts/build-route.ts で作る。
+ */
+import countriesJson from './countries.json';
+import routeJson from './route.json';
+import type { CapitalData, CountriesFile, CountryData, RouteFile } from './types';
+
+const countriesFile = countriesJson as CountriesFile;
+
+/** 確認済みの国（首都も確認済みのものだけ） */
+export const COUNTRIES: ReadonlyArray<CountryData> = countriesFile.countries
+  .filter((country) => country.verified)
+  .map((country) => ({ ...country, capitals: country.capitals.filter((capital) => capital.verified) }));
+
+/** 周回ルート */
+export const ROUTE: RouteFile = routeJson as RouteFile;
+
+/** データの出典（設定画面のクレジットに出す） */
+export const WORLD_SOURCES = countriesFile.sources;
+
+const capitals = new Map<string, { capital: CapitalData; country: CountryData }>();
+for (const country of COUNTRIES) {
+  for (const capital of country.capitals) capitals.set(capital.id, { capital, country });
+}
+
+/** 首都のIDから首都を探す */
+export function capitalById(id: string): CapitalData | undefined {
+  return capitals.get(id)?.capital;
+}
+
+/** 首都のIDから、その国を探す */
+export function countryOfCapital(id: string): CountryData | undefined {
+  return capitals.get(id)?.country;
+}
+
+/** 首都の表示名（例：「ソウル（韓国）」）。首都名と国名が同じなら1つだけ（例：「シンガポール」） */
+export function capitalLabel(id: string): string {
+  const found = capitals.get(id);
+  if (!found) return '不明な地点';
+  const { capital, country } = found;
+  return capital.nameJa === country.nameJa ? capital.nameJa : `${capital.nameJa}（${country.nameJa}）`;
+}
+
+/** 首都名だけ（見つからなければ「不明な地点」） */
+export function capitalName(id: string): string {
+  return capitals.get(id)?.capital.nameJa ?? '不明な地点';
+}

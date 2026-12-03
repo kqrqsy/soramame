@@ -50,6 +50,11 @@ export function distanceKmForActiveSec(activeSec: number): number {
   return (activeSec / 60) * GAME_CONFIG.speedKmPerMin;
 }
 
+/** km 進むのにかかる実働時間（ミリ秒）。到着した時刻を求めるのに使う */
+export function activeMsForDistanceKm(km: number): number {
+  return (km / GAME_CONFIG.speedKmPerMin) * 60 * 1000;
+}
+
 /** 旅の始まり（ルートの先頭＝東京から、1周目） */
 export function initialTravelState(route: RouteFile): TravelState {
   return { routeId: route.id, lap: 1, fromIndex: 0, progressKm: 0, totalKm: 0, lapStartIndex: 0 };

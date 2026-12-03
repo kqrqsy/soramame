@@ -7,12 +7,20 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import type { CountdownPreset } from '../lib/presets';
 import type { ActiveSession, SessionRecord } from '../lib/session';
 import type { Tag } from '../lib/tags';
+import type { TravelState } from '../lib/travel';
 
 /** 実行中のセッションは1件だけなので、いつもこのキーで保存する */
 export const ACTIVE_SESSION_KEY = 'current';
 
 export interface ActiveSessionRow extends ActiveSession {
   key: typeof ACTIVE_SESSION_KEY;
+}
+
+/** 旅の進み具合も1件だけなので、いつもこのキーで保存する */
+export const TRAVEL_KEY = 'current';
+
+export interface TravelRow extends TravelState {
+  key: typeof TRAVEL_KEY;
 }
 
 export interface SettingRow {
@@ -26,6 +34,7 @@ export class SoramameDB extends Dexie {
   countdownPresets!: EntityTable<CountdownPreset, 'id'>;
   activeSession!: EntityTable<ActiveSessionRow, 'key'>;
   settings!: EntityTable<SettingRow, 'key'>;
+  travel!: EntityTable<TravelRow, 'key'>;
 
   constructor() {
     super('soramame');
@@ -37,6 +46,11 @@ export class SoramameDB extends Dexie {
       countdownPresets: '++id, order',
       activeSession: 'key',
       settings: 'key',
+    });
+
+    // フェーズ2：旅の進み具合を追加（中身は、初めて進むときに東京・0kmで作る）
+    this.version(2).stores({
+      travel: 'key',
     });
 
     // データベースを初めて作ったときだけ、見本のタグとプリセットを入れる

@@ -2,7 +2,10 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../db/db';
 import { getLastCountdownMinutes } from '../db/settings';
+import { loadTravelState } from '../db/travelRepo';
+import { ROUTE } from '../data/world';
 import type { StartOptions } from '../lib/session';
+import { activeMsForDistanceKm } from '../lib/travel';
 import { useTimerStore } from './timerStore';
 
 const SEC = 1000;
@@ -178,5 +181,93 @@ describe('カウントダウンの終了', () => {
     await store().start(countdownOptions(25), T0);
     await Promise.all([store().checkCountdown(T0 + 25 * MIN), store().finish(T0 + 25 * MIN)]);
     expect(await db.sessions.count()).toBe(1);
+  });
+});
+
+describe('旅の移動（SPEC §5.3・§5.5）', () => {
+  /** 東京→ソウルの距離 */
+  const firstKm = ROUTE.segments[0]!.km;
+
+  it('初めて使うときは、東京で0km', async () => {
+    expect(await loadTravelState()).toEqual({
+      routeId: ROUTE.id,
+      lap: 1,
+      fromIndex: 0,
+      progressKm: 0,
+      totalKm: 0,
+      lapStartIndex: 0,
+    });
+  });
+
+  it('1時間作業すると1200km進み、着いた首都と時刻が記録に残る', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN);
+
+    const arrival = { capitalId: 'kr-seoul', at: T0 + activeMsForDistanceKm(firstKm), lap: 1 };
+    const [record] = await db.sessions.toArray();
+    expect(record).toMatchObject({ distanceKm: 1200, arrivals: [arrival] });
+    expect(await loadTravelState()).toMatchObject({ fromIndex: 1, totalKm: 1200 });
+    expect((await loadTravelState()).progressKm).toBeCloseTo(1200 - firstKm, 6);
+    expect(store().result).toMatchObject({ distanceKm: 1200, arrivals: [arrival], completedLaps: [] });
+  });
+
+  it('一時停止をはさむと、着いた時刻はその分だけ遅くなる', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().pause(T0 + 10 * MIN);
+    await store().resume(T0 + 40 * MIN);
+    await store().finish(T0 + 90 * MIN);
+
+    const [record] = await db.sessions.toArray();
+    expect(record!.arrivals![0]!.at).toBe(T0 + 30 * MIN + activeMsForDistanceKm(firstKm));
+  });
+
+  it('前回の続きから進む', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 30 * MIN);
+    expect(await loadTravelState()).toMatchObject({ fromIndex: 0, progressKm: 600, totalKm: 600 });
+
+    await store().start(stopwatchOptions, T0 + 2 * 60 * MIN);
+    await store().finish(T0 + 2 * 60 * MIN + 30 * MIN);
+    expect(await loadTravelState()).toMatchObject({ fromIndex: 1, totalKm: 1200 });
+    const sessions = await db.sessions.orderBy('startAt').toArray();
+    expect(sessions[0]!.arrivals).toEqual([]);
+    expect(sessions[1]!.arrivals!.map((a) => a.capitalId)).toEqual(['kr-seoul']);
+  });
+
+  it('閉じている間に複数の首都を通過していたら、開いたときに通った順にすべて到着する', async () => {
+    await store().start(countdownOptions(480), T0);
+    await restartApp(T0 + 10 * 60 * MIN);
+
+    const distanceKm = 480 * 20;
+    // ルートの距離を先頭から足していき、480分（9600km）で着ける首都を求める
+    const expected: string[] = [];
+    let sum = 0;
+    for (const segment of ROUTE.segments) {
+      sum += segment.km;
+      if (sum > distanceKm) break;
+      expected.push(segment.to);
+    }
+    expect(expected.length).toBeGreaterThan(1);
+
+    const [record] = await db.sessions.toArray();
+    expect(record!.distanceKm).toBe(distanceKm);
+    expect(record!.arrivals!.map((a) => a.capitalId)).toEqual(expected);
+    const times = record!.arrivals!.map((a) => a.at);
+    expect([...times].sort((a, b) => a - b)).toEqual(times);
+    expect(times.every((t) => t > T0 && t <= T0 + 480 * MIN)).toBe(true);
+    expect(store().result?.arrivals.map((a) => a.capitalId)).toEqual(expected);
+  });
+
+  it('1分未満のセッションでは進まない', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 59 * SEC);
+    expect((await loadTravelState()).totalKm).toBe(0);
+  });
+
+  it('ほかのタブですでに終わっていたら、進まない', async () => {
+    await store().start(stopwatchOptions, T0);
+    await db.activeSession.clear();
+    await store().finish(T0 + 60 * MIN);
+    expect((await loadTravelState()).totalKm).toBe(0);
   });
 });

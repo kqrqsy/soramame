@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { RouteFile } from '../data/types';
-import { advanceTravel, distanceKmForActiveSec, initialTravelState, travelPosition, type TravelState } from './travel';
+import {
+  activeMsForDistanceKm,
+  advanceTravel,
+  distanceKmForActiveSec,
+  initialTravelState,
+  travelPosition,
+  type TravelState,
+} from './travel';
 
 /** テスト用のルート：a →(100km)→ b →(50km)→ c →(200km)→ a（1周350km） */
 const route: RouteFile = {
@@ -25,6 +32,16 @@ describe('distanceKmForActiveSec（実働時間から進む距離）', () => {
 
   it('実働30秒なら半分', () => {
     expect(distanceKmForActiveSec(30)).toBe(GAME_CONFIG.speedKmPerMin / 2);
+  });
+});
+
+describe('activeMsForDistanceKm（その距離を進むのにかかる実働時間）', () => {
+  it('分速の分だけ進むのに、実働1分', () => {
+    expect(activeMsForDistanceKm(GAME_CONFIG.speedKmPerMin)).toBe(60 * 1000);
+  });
+
+  it('distanceKmForActiveSec の逆になる', () => {
+    expect(activeMsForDistanceKm(distanceKmForActiveSec(90))).toBe(90 * 1000);
   });
 });
 
