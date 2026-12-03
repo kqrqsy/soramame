@@ -176,3 +176,10 @@ export function timeAtActiveMs(record: Pick<SessionRecord, 'startAt' | 'endAt' |
   }
   return record.endAt;
 }
+
+/** いまの休憩（一時停止）の長さ（ミリ秒）。休憩中でなければ0 */
+export function currentPauseMs(session: ActiveSession, now: number): number {
+  const last = session.pauses[session.pauses.length - 1];
+  if (!last || last.endAt !== null) return 0;
+  return Math.max(0, now - last.startAt);
+}

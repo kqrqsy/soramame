@@ -58,3 +58,25 @@ export function totalMsOfDay(records: ReadonlyArray<Pick<SessionRecord, 'startAt
   }
   return total;
 }
+
+/**
+ * ある日の旅の移動距離（km）。
+ * 旅の距離がない記録（フェーズ1の記録）は数えない。
+ * 朝4:00をまたぐ記録の距離は、それぞれの日の実働時間の割合で分ける。
+ */
+export function distanceKmOfDay(
+  records: ReadonlyArray<Pick<SessionRecord, 'startAt' | 'endAt' | 'pauses' | 'distanceKm'>>,
+  dayKey: string,
+): number {
+  let total = 0;
+  for (const record of records) {
+    if (!record.distanceKm) continue;
+    const parts = activeMsByDay(record);
+    const allMs = parts.reduce((sum, part) => sum + part.ms, 0);
+    if (allMs <= 0) continue;
+    for (const part of parts) {
+      if (part.dayKey === dayKey) total += (record.distanceKm * part.ms) / allMs;
+    }
+  }
+  return total;
+}

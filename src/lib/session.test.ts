@@ -10,6 +10,7 @@ import {
   pauseSession,
   remainingMsAt,
   resumeSession,
+  currentPauseMs,
   shouldRecord,
   timeAtActiveMs,
   type ActiveSession,
@@ -304,5 +305,17 @@ describe('timeAtActiveMs（実働時間が指定の長さになった時刻。�
 
   it('実働時間の合計をこえたら、終了時刻', () => {
     expect(timeAtActiveMs(record, 99 * MIN)).toBe(T0 + 30 * MIN);
+  });
+});
+
+describe('currentPauseMs（いまの休憩の長さ）', () => {
+  it('休憩中なら、休憩を始めてからの時間', () => {
+    const s = stopwatch({ pauses: [{ startAt: T0 + 10 * MIN, endAt: null }] });
+    expect(currentPauseMs(s, T0 + 25 * MIN)).toBe(15 * MIN);
+  });
+
+  it('休憩中でなければ0（前に休憩した分は数えない）', () => {
+    const s = stopwatch({ pauses: [{ startAt: T0 + 10 * MIN, endAt: T0 + 12 * MIN }] });
+    expect(currentPauseMs(s, T0 + 25 * MIN)).toBe(0);
   });
 });

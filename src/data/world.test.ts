@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { greatCircleKm } from '../lib/geo';
-import { capitalById, capitalLabel, COUNTRIES, countryOfCapital, ROUTE } from './world';
+import { capitalById, capitalLabel, COUNTRIES, countryOfCapital, ROUTE, segmentLabel } from './world';
 
 describe('国・首都データ（countries.json）', () => {
   it('アプリに出す国は、出典URLか出典メモがあり、確認日が入っている', () => {
@@ -63,5 +63,25 @@ describe('首都の表示名', () => {
   it('見つからない首都は「不明な地点」', () => {
     expect(capitalById('xx-unknown')).toBeUndefined();
     expect(capitalLabel('xx-unknown')).toBe('不明な地点');
+  });
+});
+
+describe('segmentLabel（作業中の現在地の表示）', () => {
+  const position = {
+    segmentIndex: 0,
+    fromId: 'jp-tokyo',
+    toId: 'kr-seoul',
+    segmentKm: 1153,
+    progressKm: 722.8,
+    remainingKm: 430.2,
+    fraction: 0.6269,
+  };
+
+  it('「出発地 → 次の首都（進んだ割合・残りの距離）」の形', () => {
+    expect(segmentLabel(position)).toBe('東京 → ソウル（62%・残り431km）');
+  });
+
+  it('割合は切り捨てて、着く前に100%と出さない', () => {
+    expect(segmentLabel({ ...position, fraction: 0.9999, remainingKm: 0.1 })).toBe('東京 → ソウル（99%・残り1km）');
   });
 });

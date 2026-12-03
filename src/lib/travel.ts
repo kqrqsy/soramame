@@ -129,3 +129,35 @@ export function travelPosition(state: TravelState, route: RouteFile): TravelPosi
     fraction: segmentKm > 0 ? Math.min(1, state.progressKm / segmentKm) : 0,
   };
 }
+
+/** 作業中の旅の様子（画面に出すだけで、保存はしない） */
+export interface LiveTravel {
+  /** いまの状態（保存してある状態から、このセッションの分だけ進めたもの） */
+  state: TravelState;
+  position: TravelPosition;
+  /** このセッションで進んだ距離（km） */
+  sessionKm: number;
+  /** このセッション中に着いた首都 */
+  arrivals: Arrival[];
+}
+
+/**
+ * 作業中の旅の様子。保存してある状態から、このセッションの実働時間の分だけ進める。
+ * 距離は、終了したときの記録と同じく「実働時間を秒で切り捨てたもの」から求める
+ * （画面では着いたのに、記録では着いていない、というずれを防ぐため）。
+ */
+export function liveTravel(saved: TravelState, route: RouteFile, activeMs: number): LiveTravel {
+  const sessionKm = distanceKmForActiveSec(Math.floor(activeMs / 1000));
+  const { state, arrivals } = advanceTravel(saved, route, sessionKm);
+  return { state, position: travelPosition(state, route), sessionKm, arrivals };
+}
+
+/** 次の首都まで、作業あと何分か（切り上げ） */
+export function minutesToArrival(remainingKm: number): number {
+  return Math.max(0, Math.ceil(activeMsForDistanceKm(remainingKm) / 60000 - 1e-9));
+}
+
+/** このまま作業を続けたときの、到着予想時刻 */
+export function arrivalEtaAt(now: number, remainingKm: number): number {
+  return now + activeMsForDistanceKm(remainingKm);
+}

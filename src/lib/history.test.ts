@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupByDay, totalMsOfDay } from './history';
+import { distanceKmOfDay, groupByDay, totalMsOfDay } from './history';
 import type { SessionRecord } from './session';
 
 const MIN = 60 * 1000;
@@ -68,5 +68,26 @@ describe('totalMsOfDay（ある日の作業時間の合計）', () => {
 
   it('記録のない日は0', () => {
     expect(totalMsOfDay([morning], '2026-12-10')).toBe(0);
+  });
+});
+
+describe('distanceKmOfDay（ある日の旅の移動距離）', () => {
+  const at = (day: number, hour: number) => new Date(2026, 11, day, hour, 0).getTime();
+  const travelRecord = (startAt: number, endAt: number, distanceKm?: number) => ({ startAt, endAt, pauses: [], distanceKm });
+
+  it('その日の記録の距離を合計する', () => {
+    const records = [travelRecord(at(4, 9), at(4, 10), 1200), travelRecord(at(4, 13), at(4, 14), 600)];
+    expect(distanceKmOfDay(records, '2026-12-04')).toBe(1800);
+  });
+
+  it('旅の距離がない記録（フェーズ1の記録）は数えない', () => {
+    const records = [travelRecord(at(4, 9), at(4, 10))];
+    expect(distanceKmOfDay(records, '2026-12-04')).toBe(0);
+  });
+
+  it('朝4:00をまたぐ記録は、それぞれの日の実働時間の割合で分ける', () => {
+    const records = [travelRecord(at(5, 3), at(5, 5), 2400)];
+    expect(distanceKmOfDay(records, '2026-12-04')).toBe(1200);
+    expect(distanceKmOfDay(records, '2026-12-05')).toBe(1200);
   });
 });

@@ -5,6 +5,8 @@
  */
 import countriesJson from './countries.json';
 import routeJson from './route.json';
+import { formatKm } from '../lib/format';
+import type { TravelPosition } from '../lib/travel';
 import type { CapitalData, CountriesFile, CountryData, RouteFile } from './types';
 
 const countriesFile = countriesJson as CountriesFile;
@@ -46,4 +48,10 @@ export function capitalLabel(id: string): string {
 /** 首都名だけ（見つからなければ「不明な地点」） */
 export function capitalName(id: string): string {
   return capitals.get(id)?.capital.nameJa ?? '不明な地点';
+}
+
+/** 作業中の現在地の表示（例：「東京 → ソウル（62%・残り431km）」）。割合は切り捨て、残りは切り上げ */
+export function segmentLabel(position: TravelPosition): string {
+  const percent = Math.floor(position.fraction * 100);
+  return `${capitalName(position.fromId)} → ${capitalName(position.toId)}（${percent}%・残り${formatKm(position.remainingKm, 'ceil')}）`;
 }

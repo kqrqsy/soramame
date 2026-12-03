@@ -4,8 +4,11 @@ import type { RouteFile } from '../data/types';
 import {
   activeMsForDistanceKm,
   advanceTravel,
+  arrivalEtaAt,
   distanceKmForActiveSec,
   initialTravelState,
+  liveTravel,
+  minutesToArrival,
   travelPosition,
   type TravelState,
 } from './travel';
@@ -156,5 +159,58 @@ describe('travelPosition（いまどこにいるか）', () => {
   it('最後の区間は、出発地へ戻る区間', () => {
     const state = advanceTravel(start, route, 150).state;
     expect(travelPosition(state, route)).toMatchObject({ fromId: 'c', toId: 'a', remainingKm: 200 });
+  });
+});
+
+describe('liveTravel（作業中の旅の様子。保存はしない）', () => {
+  const MIN = 60 * 1000;
+  const speed = GAME_CONFIG.speedKmPerMin;
+
+  it('実働時間の分だけ進んだ位置を返す', () => {
+    const live = liveTravel(start, route, MIN);
+    expect(live.sessionKm).toBe(speed);
+    expect(live.position).toMatchObject({ fromId: 'a', toId: 'b', progressKm: speed, remainingKm: 100 - speed });
+    expect(live.arrivals).toEqual([]);
+  });
+
+  it('距離は記録と同じく、実働時間を秒で切り捨てて求める', () => {
+    expect(liveTravel(start, route, 1999).sessionKm).toBe(distanceKmForActiveSec(1));
+  });
+
+  it('作業中に首都を通ったら、次の区間になり、着いた首都も返す', () => {
+    const live = liveTravel(start, route, activeMsForDistanceKm(120));
+    expect(live.position).toMatchObject({ fromId: 'b', toId: 'c' });
+    expect(live.position.progressKm).toBeCloseTo(20, 9);
+    expect(live.arrivals.map((a) => a.capitalId)).toEqual(['b']);
+  });
+
+  it('保存してある続きから進む', () => {
+    const saved = advanceTravel(start, route, 90).state;
+    const live = liveTravel(saved, route, activeMsForDistanceKm(20));
+    expect(live.position).toMatchObject({ fromId: 'b', toId: 'c' });
+    expect(live.position.progressKm).toBeCloseTo(10, 9);
+  });
+});
+
+describe('minutesToArrival（到着まであと何分）', () => {
+  const speed = GAME_CONFIG.speedKmPerMin;
+
+  it('残りの距離を分速で割り、切り上げる', () => {
+    expect(minutesToArrival(speed * 21.5)).toBe(22);
+  });
+
+  it('ちょうど割り切れるときは、そのまま', () => {
+    expect(minutesToArrival(speed * 3)).toBe(3);
+  });
+
+  it('残り0なら0', () => {
+    expect(minutesToArrival(0)).toBe(0);
+  });
+});
+
+describe('arrivalEtaAt（到着予想時刻）', () => {
+  it('今の時刻に、残りの距離を進むのにかかる実働時間を足す', () => {
+    const now = new Date(2026, 11, 4, 14, 0).getTime();
+    expect(arrivalEtaAt(now, GAME_CONFIG.speedKmPerMin * 30)).toBe(now + 30 * 60 * 1000);
   });
 });
