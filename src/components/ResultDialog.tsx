@@ -31,6 +31,14 @@ export function ResultDialog({ result, onClose }: Props) {
         {result.recorded && (
           <div className="result-travel">
             <p>旅：{formatKm(result.distanceKm)} 進みました</p>
+            {result.beans.total > 0 && (
+              <p className="result-beans">
+                豆 +{result.beans.total}粒
+                <span className="result-beans-detail">
+                  （移動 {result.beans.distance}粒{result.beans.arrival > 0 && `・到着 ${result.beans.arrival}粒`}）
+                </span>
+              </p>
+            )}
             {result.arrivals.length > 0 && (
               <>
                 <p className="result-travel-title">着いた首都</p>

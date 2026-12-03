@@ -11,6 +11,8 @@ const PATHS = {
   play: 'M8 5v14l11-7L8 5Z',
   pause: 'M8 5v14M16 5v14',
   stop: 'M6 6h12v12H6z',
+  sparkle: 'M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9L11 3ZM18.5 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z',
+  bean: 'M12 3c3.9 0 6.5 4 6.5 9s-2.6 9-6.5 9-6.5-4-6.5-9 2.6-9 6.5-9ZM12 4.5c-1.8 2.4 1.8 4.6 0 7.5s1.8 5.1 0 7.5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

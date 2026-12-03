@@ -781,6 +781,406 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* 作業中の、持っている豆 */
+.bean-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f3e9df;
+  color: #6f4630;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bean-pending {
+  color: var(--bean-700);
+  font-size: 0.78rem;
+}
+
+/* ========== オーラ ========== */
+/* ホームの「持っている豆」 */
+.bean-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  text-align: left;
+}
+
+.bean-card-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f3e9df;
+  color: #6f4630;
+}
+
+.bean-card-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bean-card-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bean-card-hint {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sky-700);
+}
+
+/* 豆とかけら */
+.wallet-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.wallet-item .card-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wallet-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gacha-card,
+.equipped-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gacha-head,
+.equipped-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.equipped-head .btn-text {
+  align-self: auto;
+}
+
+.rate-details summary {
+  cursor: pointer;
+  color: var(--sky-700);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.rate-list {
+  list-style: none;
+  padding: 6px 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.rate-list li {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* オーラの見本（動く）と、一覧の小さな絵 */
+.aura-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #a9d3ee 0%, #d8ecf9 100%);
+}
+
+.aura-stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.aura-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #a9d3ee 0%, #d8ecf9 100%);
+}
+
+.aura-icon-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 1px rgb(30 60 90 / 0.45));
+}
+
+/* レア度の札 */
+.rarity-badge {
+  display: inline-block;
+  min-width: 2.4em;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rarity-n {
+  background: #8d9aa5;
+}
+
+.rarity-r {
+  background: #4a9fd8;
+}
+
+.rarity-sr {
+  background: #a77bd0;
+}
+
+.rarity-ssr {
+  background: linear-gradient(135deg, #f2b632, #f7d774);
+  color: #5c4100;
+}
+
+.rarity-secret {
+  background: linear-gradient(135deg, #7a3cc4, #d8457a);
+}
+
+/* 持っているオーラ */
+.owned-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.owned-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.owned-series {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #7a3cc4;
+}
+
+.owned-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.owned-grid {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.owned-tile {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.owned-tile.is-equipped {
+  border-color: var(--bean-500);
+  outline: 2px solid var(--bean-500);
+  outline-offset: -1px;
+}
+
+.owned-name {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.owned-equipped {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--bean-500);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.owned-group.is-secret .aura-icon {
+  background: linear-gradient(180deg, #2a1a52 0%, #4a2f7d 100%);
+}
+
+/* かけらで交換 */
+.exchange-card summary {
+  cursor: pointer;
+}
+
+.exchange-card[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exchange-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.exchange-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.exchange-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.exchange-cost {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.exchange-button {
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+/* ガチャ・交換の結果、オーラの詳しい画面 */
+.aura-result {
+  animation: aura-pop 0.35s ease-out;
+}
+
+.aura-result-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.aura-detail-title {
+  font-size: 1.15rem;
+}
+
+.aura-result-note {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+
+.aura-result-series {
+  margin-top: -8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.rarity-frame-sr {
+  border: 2px solid #c9a8e8;
+}
+
+.rarity-frame-ssr {
+  border: 2px solid #f2c94c;
+}
+
+/* シークレットを手に入れたときの専用の演出（SPEC §8.4） */
+.aura-result.is-secret {
+  background: radial-gradient(circle at 50% 25%, #43246e 0%, #1b0f33 70%);
+  color: #f6eaff;
+  border: 2px solid #d8a6ff;
+  animation:
+    aura-pop 0.35s ease-out,
+    secret-glow 1.6s ease-in-out infinite alternate;
+}
+
+.is-secret .dialog-title {
+  color: #ffd2f0;
+  text-shadow: 0 0 12px rgb(255 111 207 / 0.9);
+}
+
+.is-secret .aura-result-series {
+  color: #e9c6ff;
+}
+
+.is-secret .aura-result-note {
+  color: #e2d3f0;
+}
+
+.is-secret .aura-stage {
+  background: linear-gradient(180deg, #24164a 0%, #4a2f7d 100%);
+}
+
+.is-secret .btn-secondary {
+  background: transparent;
+  border-color: #8a6bb8;
+  color: #f6eaff;
+}
+
+@keyframes aura-pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes secret-glow {
+  from {
+    box-shadow: 0 0 20px rgb(216 166 255 / 0.35), 0 12px 40px rgb(20 40 60 / 0.3);
+  }
+  to {
+    box-shadow: 0 0 44px rgb(255 111 207 / 0.7), 0 12px 40px rgb(20 40 60 / 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-result,
+  .aura-result.is-secret {
+    animation: none;
+  }
+}
+
 /* ========== 記録 ========== */
 .empty {
   text-align: center;
@@ -978,6 +1378,17 @@ button {
   min-width: 3.2em;
   color: var(--text-sub);
   font-variant-numeric: tabular-nums;
+}
+
+.result-beans {
+  font-weight: 700;
+  color: #6f4630;
+}
+
+.result-beans-detail {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-sub);
 }
 
 .result-lap {

@@ -7,9 +7,12 @@ import { TagChip } from '../components/TagChip';
 import { TravelMap } from '../components/TravelMap';
 import { ROUTE, segmentLabel } from '../data/world';
 import { db } from '../db/db';
+import { useEquippedAura } from '../hooks/useAuras';
 import { useNow } from '../hooks/useNow';
 import { useTodaySessions } from '../hooks/useTodaySessions';
 import { useTravelState } from '../hooks/useTravelState';
+import { useWallet } from '../hooks/useWallet';
+import { sessionBeans } from '../lib/beans';
 import { formatClock, formatDuration, formatKm, formatTime } from '../lib/format';
 import { distanceKmOfDay, totalMsOfDay } from '../lib/history';
 import { safely } from '../lib/safely';
@@ -20,6 +23,7 @@ import {
   finishSession,
   isPaused,
   remainingMsAt,
+  shouldRecord,
   type ActiveSession,
 } from '../lib/session';
 import { prepareSound } from '../lib/sound';
@@ -37,6 +41,8 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
   const saved = useTravelState();
   const todayRecords = useTodaySessions(now);
   const tags = useLiveQuery(() => db.tags.toArray(), []);
+  const wallet = useWallet();
+  const aura = useEquippedAura();
   const tagsById = useMemo(() => new Map((tags ?? []).map((t) => [t.id!, t])), [tags]);
 
   const paused = isPaused(session);
@@ -49,6 +55,12 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
 
   // 旅の様子：保存してある進み具合に、このセッションの分を足したもの（保存は終了したときだけ）
   const live = saved ? liveTravel(saved, ROUTE, activeMs) : undefined;
+
+  // この作業でたまっている豆（終了したときに入る。1分未満で終えると記録しないので、豆も入らない）
+  const pendingBeans =
+    live && saved && shouldRecord(Math.floor(activeMs / 1000))
+      ? sessionBeans({ prevTotalKm: saved.totalKm, newTotalKm: live.state.totalKm, arrivals: live.arrivals.length }).total
+      : 0;
 
   // 今日の作業時間と移動距離（このセッションの分も含める）
   let todayMs: number | undefined;
@@ -80,13 +92,19 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
       <div className="working-header">
         <span className="mode-label">{isCountdown ? `カウントダウン ${plannedMin}分` : '計時モード'}</span>
         {paused && <span className="status-badge">休憩中</span>}
+        <span className="spacer" />
+        <span className="bean-chip" aria-label="持っている豆">
+          <Icon name="bean" size={16} />
+          {wallet ? `${wallet.beans.toLocaleString()}粒` : '…'}
+          {pendingBeans > 0 && <span className="bean-pending">+{pendingBeans}</span>}
+        </span>
       </div>
 
       <div className="card map-card">
         {paused ? (
           <RestScene restMs={currentPauseMs(session, now)} />
         ) : live ? (
-          <TravelMap position={live.position} />
+          <TravelMap position={live.position} aura={aura ?? null} />
         ) : (
           <div className="travel-map is-empty">…</div>
         )}

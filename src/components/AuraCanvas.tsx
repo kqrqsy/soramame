@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
-import type { Aura, AuraEffect } from '../data/auras';
+import type { Aura, AuraEffect, ShapeKind } from '../data/auras';
 import { createParticleSystem, particleAlpha, stepParticles, type Emitter } from '../lib/particles';
 import { drawParticle } from './auraShapes';
 
@@ -99,21 +99,23 @@ export function AuraCanvas({ effect, width, height, emitter, className }: Props)
 }
 
 /** 見本の大きさ（座標の範囲） */
-const PREVIEW_WIDTH = 120;
-const PREVIEW_HEIGHT = 80;
+const PREVIEW_WIDTH = 210;
+const PREVIEW_HEIGHT = 140;
 /** 見本で、キャラのかわりに粒を出す場所（右へ進んでいることにする） */
 const PREVIEW_EMITTER: Emitter = { x: PREVIEW_WIDTH * 0.62, y: PREVIEW_HEIGHT * 0.45, dirX: 1, dirY: 0 };
 
-/** オーラの見本（動く）。ガチャの結果やオーラの画面で使う */
+/** オーラの見本（動く）。ガチャの結果やオーラの画面で使う。背景は外側の枠に付ける（粒の影が背景に付かないように） */
 export function AuraPreview({ aura, className }: { aura: Aura; className?: string }) {
   return (
-    <AuraCanvas
-      className={className ? `aura-canvas ${className}` : 'aura-canvas'}
-      effect={aura.effect}
-      width={PREVIEW_WIDTH}
-      height={PREVIEW_HEIGHT}
-      emitter={PREVIEW_EMITTER}
-    />
+    <div className={className ? `aura-stage ${className}` : 'aura-stage'}>
+      <AuraCanvas
+        className="aura-canvas aura-stage-canvas"
+        effect={aura.effect}
+        width={PREVIEW_WIDTH}
+        height={PREVIEW_HEIGHT}
+        emitter={PREVIEW_EMITTER}
+      />
+    </div>
   );
 }
 
@@ -121,6 +123,18 @@ export function AuraPreview({ aura, className }: { aura: Aura; className?: strin
 const ICON_VIEW = 40;
 /** 一覧の絵の、いちばん薄いときの濃さ */
 const ICON_MIN_ALPHA = 0.75;
+/** 広がる・弾幕のオーラを、輪に並べる数 */
+const ICON_RING_COUNT = 8;
+/** 散らして描く小さな粒の形 */
+const ICON_CLUSTER_SHAPES: ReadonlySet<ShapeKind> = new Set(['dot', 'sparkle', 'star', 'confetti']);
+/** 散らして描くときの位置（真ん中からのずれ。絵の幅に対する割合）と大きさの倍率 */
+const ICON_CLUSTER: ReadonlyArray<readonly [number, number, number]> = [
+  [0, 0, 1],
+  [-0.27, -0.2, 0.6],
+  [0.26, -0.18, 0.7],
+  [-0.2, 0.26, 0.55],
+  [0.24, 0.24, 0.65],
+];
 
 /** オーラの粒を1つだけ描いた、止まった小さな絵（一覧用） */
 export function AuraIcon({ aura, className }: { aura: Aura; className?: string }) {
@@ -134,21 +148,35 @@ export function AuraIcon({ aura, className }: { aura: Aura; className?: string }
     ctx.setTransform(canvas.width / ICON_VIEW, 0, 0, canvas.height / ICON_VIEW, 0, 0);
     ctx.clearRect(0, 0, ICON_VIEW, ICON_VIEW);
     const effect = aura.effect;
-    const particle = {
-      size: ICON_VIEW * 0.55,
-      color: effect.colors[0] ?? '#ffffff',
-      rotation: 0.35,
-      // 右上へ飛んでいることにする（流れ星の尾や、米粒弾の向き）
-      vx: 1,
-      vy: -1,
-      age: 0,
-      phase: 0,
-    };
     // 薄いオーラ（霧など）も、一覧では見分けられるよう濃いめに描く
-    drawParticle(ctx, effect, particle, ICON_VIEW / 2, ICON_VIEW / 2, Math.max(effect.alpha ?? 1, ICON_MIN_ALPHA));
+    const alpha = Math.max(effect.alpha ?? 1, ICON_MIN_ALPHA);
+    const base = { rotation: 0.35, age: 0, phase: 0 };
+    const color = (i: number) => effect.colors[i % effect.colors.length] ?? '#ffffff';
+    const center = ICON_VIEW / 2;
+
+    if (effect.motion === 'burst' || effect.motion === 'radial') {
+      // 広がる・弾幕のオーラは、輪のように並べる
+      for (let i = 0; i < ICON_RING_COUNT; i++) {
+        const a = (i / ICON_RING_COUNT) * Math.PI * 2;
+        const p = { ...base, size: ICON_VIEW * 0.2, color: color(i), vx: Math.cos(a), vy: Math.sin(a) };
+        drawParticle(ctx, effect, p, center + p.vx * ICON_VIEW * 0.3, center + p.vy * ICON_VIEW * 0.3, alpha);
+      }
+    } else if (ICON_CLUSTER_SHAPES.has(effect.shape)) {
+      // 小さな粒のオーラは、いくつか散らして描く
+      ICON_CLUSTER.forEach(([dx, dy, scale], i) => {
+        const p = { ...base, size: ICON_VIEW * 0.3 * scale, color: color(i), vx: 1, vy: -1 };
+        drawParticle(ctx, effect, p, center + dx * ICON_VIEW, center + dy * ICON_VIEW, alpha);
+      });
+    } else {
+      // 右上へ飛んでいることにする（流れ星の尾の向き）
+      const p = { ...base, size: ICON_VIEW * 0.55, color: color(0), vx: 1, vy: -1 };
+      drawParticle(ctx, effect, p, center, center, alpha);
+    }
   }, [aura]);
 
   return (
-    <canvas ref={canvasRef} className={className ? `aura-icon ${className}` : 'aura-icon'} aria-hidden="true" />
+    <span className={className ? `aura-icon ${className}` : 'aura-icon'} aria-hidden="true">
+      <canvas ref={canvasRef} className="aura-icon-canvas" />
+    </span>
   );
 }

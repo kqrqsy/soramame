@@ -4,6 +4,7 @@ import { ResultDialog } from './components/ResultDialog';
 import { requestPersistentStorage } from './db/db';
 import { useCountdownWatcher } from './hooks/useCountdownWatcher';
 import { playChime } from './lib/sound';
+import { AuraScreen } from './screens/AuraScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -64,13 +65,14 @@ export function App() {
   } else if (showStart) {
     homeContent = <StartScreen onCancel={() => setShowStart(false)} onStarted={() => setShowStart(false)} />;
   } else {
-    homeContent = <HomeScreen onStart={() => setShowStart(true)} />;
+    homeContent = <HomeScreen onStart={() => setShowStart(true)} onOpenAura={() => setTab('aura')} />;
   }
 
   return (
     <div className="app">
       <main className="app-main">
         {tab === 'home' && homeContent}
+        {tab === 'aura' && <AuraScreen />}
         {tab === 'history' && <HistoryScreen />}
         {tab === 'settings' && <SettingsScreen />}
       </main>

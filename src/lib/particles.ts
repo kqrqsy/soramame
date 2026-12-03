@@ -84,11 +84,11 @@ function spawn(effect: AuraEffect, emitter: Emitter, rng: Rng, index: number, co
       break;
     }
     case 'fall':
-      vx = -dirX * speed * 0.3;
+      vx = -dirX * speed * CONFIG.driftBack;
       vy = speed * between(rng, 0.7, 1.1);
       break;
     case 'rise':
-      vx = -dirX * speed * 0.3;
+      vx = -dirX * speed * CONFIG.driftBack;
       vy = -speed * between(rng, 0.7, 1.1);
       break;
     case 'float': {

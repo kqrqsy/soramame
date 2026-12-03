@@ -79,20 +79,22 @@ export const GAME_CONFIG = {
     /** 1回の計算で進める時間の上限（秒）。画面を離れて戻ったときに、粒が一気に出ないようにする */
     maxStepSec: 0.1,
     /** 動きごとの速さ（地図の座標/秒）。オーラの設定に speed がなければ、これを使う */
-    defaultSpeed: { trail: 12, fall: 10, rise: 10, float: 5, burst: 20, radial: 28, orbit: 0, stay: 0, follow: 0 },
+    defaultSpeed: { trail: 28, fall: 16, rise: 16, float: 9, burst: 30, radial: 40, orbit: 0, stay: 0, follow: 0 },
+    /** fall・rise：落ちる（上る）あいだに、進む向きの反対へ流れる強さ（速さに対する割合） */
+    driftBack: 1,
     /** 粒が出る場所：キャラの中心から、進む向きの反対へこれだけ下がったところ（地図の座標） */
-    spawnBehind: 10,
+    spawnBehind: 12,
     /** 粒が出る場所のばらつき（地図の座標） */
-    spawnJitter: 3,
+    spawnJitter: 7,
     /** orbit：キャラのまわりを回る半径（地図の座標）と、1秒に回る角度（ラジアン） */
-    orbitRadius: 16,
+    orbitRadius: 24,
     orbitAngularSpeed: 2.2,
     /** fall・rise・float：左右にゆれる幅（地図の座標/秒）と、1秒にゆれる回数 */
     wobbleSpeed: 6,
     wobbleHz: 0.6,
     /** 寿命のうち、出てから濃くなるまでの割合と、消え始めてから消えるまでの割合 */
-    fadeInRatio: 0.15,
-    fadeOutRatio: 0.35,
+    fadeInRatio: 0.1,
+    fadeOutRatio: 0.3,
     /** burst：広がる勢いが1秒でどれだけ残るか（0〜1） */
     burstDrag: 0.15,
   },

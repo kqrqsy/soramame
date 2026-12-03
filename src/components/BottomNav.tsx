@@ -1,9 +1,10 @@
 import { Icon, type IconName } from './Icon';
 
-export type Tab = 'home' | 'history' | 'settings';
+export type Tab = 'home' | 'aura' | 'history' | 'settings';
 
 const TABS: Array<{ id: Tab; label: string; icon: IconName }> = [
   { id: 'home', label: 'ホーム', icon: 'home' },
+  { id: 'aura', label: 'オーラ', icon: 'sparkle' },
   { id: 'history', label: '記録', icon: 'list' },
   { id: 'settings', label: '設定', icon: 'gear' },
 ];

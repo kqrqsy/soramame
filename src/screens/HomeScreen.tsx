@@ -1,9 +1,12 @@
+import { GAME_CONFIG } from '../config/gameConfig';
+import { Icon } from '../components/Icon';
 import { LoginCard } from '../components/LoginCard';
 import { TravelCard } from '../components/TravelCard';
 import { useLoginStreaks } from '../hooks/useLoginStreaks';
 import { useNow } from '../hooks/useNow';
 import { useTodayTotalMs } from '../hooks/useTodayTotalMs';
 import { useTravelState } from '../hooks/useTravelState';
+import { useWallet } from '../hooks/useWallet';
 import { formatDuration } from '../lib/format';
 
 /** 日付が変わったことに気づくための、描き直しの間隔 */
@@ -11,14 +14,18 @@ const REFRESH_MS = 60 * 1000;
 
 interface Props {
   onStart: () => void;
+  /** オーラの画面を開く */
+  onOpenAura: () => void;
 }
 
 /** ホーム画面（作業していないとき） */
-export function HomeScreen({ onStart }: Props) {
+export function HomeScreen({ onStart, onOpenAura }: Props) {
   const now = useNow(REFRESH_MS);
   const todayMs = useTodayTotalMs(now, null);
   const travel = useTravelState();
   const streaks = useLoginStreaks(now);
+  const wallet = useWallet();
+  const cost = GAME_CONFIG.gacha.cost;
 
   return (
     <section className="screen home">
@@ -37,6 +44,19 @@ export function HomeScreen({ onStart }: Props) {
         </div>
         <LoginCard streaks={streaks} />
       </div>
+
+      <button type="button" className="card bean-card" onClick={onOpenAura}>
+        <span className="bean-card-icon">
+          <Icon name="bean" />
+        </span>
+        <span className="bean-card-main">
+          <span className="card-label">持っている豆</span>
+          <span className="bean-card-value">{wallet ? `${wallet.beans.toLocaleString()}粒` : '…'}</span>
+        </span>
+        <span className="bean-card-hint">
+          {wallet && (wallet.beans >= cost ? 'ガチャが引けます' : `ガチャまであと${cost - wallet.beans}粒`)}
+        </span>
+      </button>
 
       <button type="button" className="btn btn-primary btn-large btn-block" onClick={onStart}>
         作業開始
