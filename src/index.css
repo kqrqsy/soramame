@@ -39,7 +39,9 @@ body {
 
 h1,
 h2,
-p {
+p,
+ul,
+ol {
   margin: 0;
 }
 
@@ -430,6 +432,87 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* ホームの現在地（旅） */
+.travel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.travel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.travel-lap {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bean-700);
+  background: var(--bean-100);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.travel-place {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.travel-arrow {
+  color: var(--sky-500);
+  margin: 0 2px;
+}
+
+.travel-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sky-100);
+  overflow: hidden;
+}
+
+.travel-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sky-500), var(--bean-500));
+}
+
+/* ホームの「今日の作業時間」と「連続ログイン」を横に並べる */
+.home-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.home-grid .today-value,
+.login-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.login-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.login-today {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.login-today.done {
+  color: var(--bean-700);
+}
+
+.login-rule {
+  margin-top: 4px;
+  font-size: 0.7rem;
+}
+
 /* ========== 作業中 ========== */
 .working-header {
   display: flex;
@@ -674,4 +757,58 @@ button {
 
 .dialog-message {
   margin-bottom: 8px;
+}
+
+/* 結果のお知らせ：旅 */
+.result-travel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--sky-50);
+  margin-bottom: 8px;
+}
+
+.result-travel-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sky-700);
+}
+
+.arrival-list {
+  list-style: none;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.arrival-time {
+  display: inline-block;
+  min-width: 3.2em;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.result-lap {
+  font-weight: 700;
+  color: var(--bean-700);
+}
+
+/* 設定：出典 */
+.credit-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.credit-list a {
+  color: var(--sky-700);
 }

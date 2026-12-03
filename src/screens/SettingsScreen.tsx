@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { ColorPicker } from '../components/ColorPicker';
 import { Icon } from '../components/Icon';
+import { WORLD_SOURCES } from '../data/world';
 import { db } from '../db/db';
 import { addPreset, deletePreset, movePreset } from '../db/presetsRepo';
 import { addTag, deleteTag, moveTag, renameTag, setTagColor } from '../db/tagsRepo';
@@ -10,7 +11,7 @@ import { MINUTES_ERROR_MESSAGES, parseMinutes, sortedPresets } from '../lib/pres
 import { safely } from '../lib/safely';
 import { TAG_NAME_ERROR_MESSAGES, visibleTags, type Tag } from '../lib/tags';
 
-/** 設定画面：タグの管理、カウントダウンのプリセットの管理（SPEC §3-12） */
+/** 設定画面：タグの管理、カウントダウンのプリセットの管理、データの出典（SPEC §3-12） */
 export function SettingsScreen() {
   return (
     <section className="screen settings">
@@ -23,6 +24,38 @@ export function SettingsScreen() {
           記録はこのスマホの中だけに保存されます。ブラウザのデータを消すと、記録も消えるので注意してください。
         </p>
       </section>
+      <Credits />
+    </section>
+  );
+}
+
+// ---------------- 出典（クレジット） ----------------
+
+function Credits() {
+  const { coordinates } = WORLD_SOURCES;
+  return (
+    <section className="card settings-section">
+      <h2 className="section-title">出典（クレジット）</h2>
+      <ul className="credit-list">
+        <li>
+          国名・首都名：
+          <a href={WORLD_SOURCES.regionList.url} target="_blank" rel="noreferrer">
+            外務省ホームページ「国・地域」
+          </a>
+          の各国の基礎データ
+        </li>
+        <li>
+          首都の座標：
+          <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
+            {coordinates.name}
+          </a>
+          （
+          <a href={coordinates.licenseUrl} target="_blank" rel="noreferrer">
+            {coordinates.license}
+          </a>
+          ）のデータを使用
+        </li>
+      </ul>
     </section>
   );
 }

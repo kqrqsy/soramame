@@ -45,3 +45,12 @@ export function formatDayLabel(dayKey: string): string {
   const d = new Date(dayStartOfKey(dayKey));
   return `${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}）`;
 }
+
+/**
+ * 距離の表示（例：1,158km）
+ * rounding：「あと○km」では 'ceil'（切り上げ）にすると、着くまで 0km と出ない
+ */
+export function formatKm(km: number, rounding: 'round' | 'ceil' = 'round'): string {
+  const value = Math.max(0, rounding === 'ceil' ? Math.ceil(km) : Math.round(km));
+  return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}km`;
+}

@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from '../config/gameConfig';
-import { formatDuration, formatTimeJa } from '../lib/format';
+import { capitalLabel } from '../data/world';
+import { formatDuration, formatKm, formatTime, formatTimeJa } from '../lib/format';
 import type { FinishResult } from '../store/timerStore';
 
 interface Props {
@@ -26,6 +27,31 @@ export function ResultDialog({ result, onClose }: Props) {
           {title}
         </h2>
         <p className="dialog-message">{message}</p>
+
+        {result.recorded && (
+          <div className="result-travel">
+            <p>旅：{formatKm(result.distanceKm)} 進みました</p>
+            {result.arrivals.length > 0 && (
+              <>
+                <p className="result-travel-title">着いた首都</p>
+                <ol className="arrival-list">
+                  {result.arrivals.map((arrival) => (
+                    <li key={`${arrival.capitalId}-${arrival.at}`}>
+                      <span className="arrival-time">{formatTime(arrival.at)}</span>
+                      {capitalLabel(arrival.capitalId)}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {result.completedLaps.map((lap) => (
+              <p key={lap} className="result-lap">
+                {lap}周目を回りきりました！
+              </p>
+            ))}
+          </div>
+        )}
+
         <button type="button" className="btn btn-primary btn-block" onClick={onClose} autoFocus>
           OK
         </button>

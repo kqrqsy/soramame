@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDayLabel, formatDuration, formatTime, formatTimeJa } from './format';
+import { formatClock, formatDayLabel, formatDuration, formatKm, formatTime, formatTimeJa } from './format';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -54,5 +54,21 @@ describe('formatTime / formatTimeJa（時刻の表示）', () => {
 describe('formatDayLabel（日付の見出し）', () => {
   it('月・日・曜日', () => {
     expect(formatDayLabel('2026-12-04')).toBe('12月4日（金）');
+  });
+});
+
+describe('formatKm（距離の表示）', () => {
+  it('四捨五入して、3けたごとにカンマを入れる', () => {
+    expect(formatKm(1158.4)).toBe('1,158km');
+    expect(formatKm(30447)).toBe('30,447km');
+    expect(formatKm(999.6)).toBe('1,000km');
+  });
+
+  it('0km', () => {
+    expect(formatKm(0)).toBe('0km');
+  });
+
+  it('「あと○km」では切り上げにして、着くまで0kmと出さない', () => {
+    expect(formatKm(0.4, 'ceil')).toBe('1km');
   });
 });
