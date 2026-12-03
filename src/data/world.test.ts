@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { greatCircleKm } from '../lib/geo';
-import { capitalById, capitalLabel, COUNTRIES, countryOfCapital, ROUTE, segmentLabel } from './world';
+import { capitalById, capitalLabel, COUNTRIES, countryOfCapital, positionLatLon, ROUTE, segmentLabel } from './world';
 
 describe('国・首都データ（countries.json）', () => {
   it('アプリに出す国は、出典URLか出典メモがあり、確認日が入っている', () => {
@@ -83,5 +83,28 @@ describe('segmentLabel（作業中の現在地の表示）', () => {
 
   it('割合は切り捨てて、着く前に100%と出さない', () => {
     expect(segmentLabel({ ...position, fraction: 0.9999, remainingKm: 0.1 })).toBe('東京 → ソウル（99%・残り1km）');
+  });
+});
+
+describe('positionLatLon（いまいる地点の緯度・経度）', () => {
+  const tokyo = capitalById('jp-tokyo')!;
+  const seoul = capitalById('kr-seoul')!;
+  const base = { segmentIndex: 0, fromId: 'jp-tokyo', toId: 'kr-seoul', segmentKm: 1153, progressKm: 0, remainingKm: 1153 };
+
+  it('出発したばかりなら出発地、着く直前なら次の首都', () => {
+    expect(positionLatLon({ ...base, fraction: 0 })).toEqual({ lat: tokyo.lat, lon: tokyo.lon });
+    const end = positionLatLon({ ...base, fraction: 1 })!;
+    expect(end.lat).toBeCloseTo(seoul.lat, 6);
+    expect(end.lon).toBeCloseTo(seoul.lon, 6);
+  });
+
+  it('途中なら、2つの首都の間', () => {
+    const mid = positionLatLon({ ...base, fraction: 0.5 })!;
+    expect(mid.lon).toBeGreaterThan(seoul.lon);
+    expect(mid.lon).toBeLessThan(tokyo.lon);
+  });
+
+  it('首都が見つからなければ undefined', () => {
+    expect(positionLatLon({ ...base, fromId: 'xx-unknown', fraction: 0.5 })).toBeUndefined();
   });
 });

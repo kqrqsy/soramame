@@ -6,6 +6,7 @@
 import countriesJson from './countries.json';
 import routeJson from './route.json';
 import { formatKm } from '../lib/format';
+import { interpolateGreatCircle, type LatLon } from '../lib/geo';
 import type { TravelPosition } from '../lib/travel';
 import type { CapitalData, CountriesFile, CountryData, RouteFile } from './types';
 
@@ -54,4 +55,12 @@ export function capitalName(id: string): string {
 export function segmentLabel(position: TravelPosition): string {
   const percent = Math.floor(position.fraction * 100);
   return `${capitalName(position.fromId)} → ${capitalName(position.toId)}（${percent}%・残り${formatKm(position.remainingKm, 'ceil')}）`;
+}
+
+/** いまいる地点の緯度・経度（区間の出発地と次の首都の間を、大圏航路で進んだところ）。首都が見つからなければ undefined */
+export function positionLatLon(position: TravelPosition): LatLon | undefined {
+  const from = capitalById(position.fromId);
+  const to = capitalById(position.toId);
+  if (!from || !to) return undefined;
+  return interpolateGreatCircle(from, to, position.fraction);
 }
