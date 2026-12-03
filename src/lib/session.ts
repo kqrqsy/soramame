@@ -39,6 +39,15 @@ export interface ActiveSession extends StartOptions {
   pauses: Pause[];
 }
 
+/** セッション中に着いた首都 */
+export interface SessionArrival {
+  capitalId: string;
+  /** 着いた時刻 */
+  at: number;
+  /** 何周目の途中で着いたか */
+  lap: number;
+}
+
 /** 保存されたセッションの記録（SPEC §19 sessions） */
 export interface SessionRecord extends StartOptions {
   id?: number;
@@ -47,6 +56,10 @@ export interface SessionRecord extends StartOptions {
   pauses: ClosedPause[];
   /** 実働時間（秒、切り捨て） */
   activeSec: number;
+  /** 旅で進んだ距離（km）。旅を始める前（フェーズ1）の記録にはない */
+  distanceKm?: number;
+  /** 着いた首都（着いた順）。旅を始める前（フェーズ1）の記録にはない */
+  arrivals?: SessionArrival[];
 }
 
 /** セッションを始める */
@@ -148,4 +161,18 @@ export function activeIntervals(record: Pick<SessionRecord, 'startAt' | 'endAt' 
  */
 export function activeMsByDay(record: Pick<SessionRecord, 'startAt' | 'endAt' | 'pauses'>): DayAmount[] {
   return splitIntervalsByDay(activeIntervals(record));
+}
+
+/**
+ * 実働時間が activeMs になった時刻（一時停止の時間は飛ばして数える）。
+ * 首都に着いた時刻を求めるのに使う。実働時間の合計をこえるときは終了時刻を返す。
+ */
+export function timeAtActiveMs(record: Pick<SessionRecord, 'startAt' | 'endAt' | 'pauses'>, activeMs: number): number {
+  let left = Math.max(0, activeMs);
+  for (const interval of activeIntervals(record)) {
+    const length = interval.end - interval.start;
+    if (left <= length) return interval.start + left;
+    left -= length;
+  }
+  return record.endAt;
 }

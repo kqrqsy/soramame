@@ -11,6 +11,7 @@ import {
   remainingMsAt,
   resumeSession,
   shouldRecord,
+  timeAtActiveMs,
   type ActiveSession,
 } from './session';
 
@@ -280,5 +281,28 @@ describe('activeMsByDay（朝4:00をまたぐセッションの分割）', () =>
     };
     const record = finishSession(s, at(2026, 12, 5, 4, 30));
     expect(activeMsByDay(record)).toEqual([{ dayKey: '2026-12-04', ms: 30 * MIN }]);
+  });
+});
+
+describe('timeAtActiveMs（実働時間が指定の長さになった時刻。到着時刻に使う）', () => {
+  const record = finishSession(
+    stopwatch({ pauses: [{ startAt: T0 + 10 * MIN, endAt: T0 + 15 * MIN }] }),
+    T0 + 30 * MIN,
+  );
+
+  it('一時停止の前なら、開始時刻＋実働時間', () => {
+    expect(timeAtActiveMs(record, 4 * MIN)).toBe(T0 + 4 * MIN);
+  });
+
+  it('一時停止の後なら、一時停止の時間だけ遅くなる', () => {
+    expect(timeAtActiveMs(record, 12 * MIN)).toBe(T0 + 17 * MIN);
+  });
+
+  it('一時停止が始まった瞬間にちょうど達したら、その時刻', () => {
+    expect(timeAtActiveMs(record, 10 * MIN)).toBe(T0 + 10 * MIN);
+  });
+
+  it('実働時間の合計をこえたら、終了時刻', () => {
+    expect(timeAtActiveMs(record, 99 * MIN)).toBe(T0 + 30 * MIN);
   });
 });
