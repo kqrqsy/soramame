@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { formatClock, formatDayLabel, formatDuration, formatTime, formatTimeJa } from './format';
+
+const SEC = 1000;
+const MIN = 60 * SEC;
+const HOUR = 60 * MIN;
+
+describe('formatClock（タイマーの表示）', () => {
+  it('1時間未満は 分:秒', () => {
+    expect(formatClock(0)).toBe('00:00');
+    expect(formatClock(5 * MIN + 7 * SEC)).toBe('05:07');
+  });
+
+  it('1時間以上は 時:分:秒', () => {
+    expect(formatClock(2 * HOUR + 3 * MIN + 4 * SEC)).toBe('2:03:04');
+  });
+
+  it('ふつうは秒未満を切り捨てる', () => {
+    expect(formatClock(59 * SEC + 999)).toBe('00:59');
+  });
+
+  it('残り時間の表示では秒未満を切り上げる（0になる瞬間まで 00:01 と出す）', () => {
+    expect(formatClock(25 * MIN, 'ceil')).toBe('25:00');
+    expect(formatClock(1, 'ceil')).toBe('00:01');
+  });
+});
+
+describe('formatDuration（作業時間の表示）', () => {
+  it('1時間未満は「○分」', () => {
+    expect(formatDuration(45 * MIN + 59 * SEC)).toBe('45分');
+  });
+
+  it('1時間以上は「○時間○分」', () => {
+    expect(formatDuration(3 * HOUR + 5 * MIN)).toBe('3時間5分');
+  });
+
+  it('0は「0分」', () => {
+    expect(formatDuration(0)).toBe('0分');
+  });
+});
+
+describe('formatTime / formatTimeJa（時刻の表示）', () => {
+  const t = new Date(2026, 11, 4, 9, 5).getTime();
+
+  it('時:分', () => {
+    expect(formatTime(t)).toBe('9:05');
+  });
+
+  it('○時○分', () => {
+    expect(formatTimeJa(t)).toBe('9時5分');
+  });
+});
+
+describe('formatDayLabel（日付の見出し）', () => {
+  it('月・日・曜日', () => {
+    expect(formatDayLabel('2026-12-04')).toBe('12月4日（金）');
+  });
+});
