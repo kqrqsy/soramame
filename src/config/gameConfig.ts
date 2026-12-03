@@ -1,0 +1,85 @@
+/**
+ * ゲームの数値をまとめた設定ファイル（SPEC.md §20）。
+ * 調整したい数値は、ここだけを書き換える。コードの中に数値を直接書かないこと。
+ */
+export const GAME_CONFIG = {
+  /** 分速（実働1分あたりに進むkm） */
+  speedKmPerMin: 20,
+  /** 1日の区切りの時刻（朝4:00） */
+  dayBoundaryHour: 4,
+  /** 週の始まり（月曜4:00） */
+  weekStartsOn: 'monday',
+  /** ログイン判定に必要な、1日の実働時間の合計（分） */
+  loginMinActiveMin: 30,
+  /** これより短いセッションは記録しない（秒） */
+  minSessionSec: 60,
+
+  countdown: {
+    /** 初めて使うときに用意しておくプリセット（分） */
+    defaultPresetsMin: [25, 50],
+    /** 設定できる時間の範囲（分） */
+    minMin: 1,
+    maxMin: 480,
+    /**
+     * 0になってから、この秒数以内に気づいたら「アプリを開いていた」とみなして音を鳴らす。
+     * それより遅いときは「○時○分に終了しました」と表示する（SPEC §4.5）
+     */
+    onTimeToleranceSec: 5,
+    /** 終了音（ド・ミ・ソのような3音）。周波数（Hz） */
+    chimeFrequenciesHz: [880, 1109, 1319],
+    /** 終了音の1音の長さ（秒） */
+    chimeNoteSec: 0.22,
+    /** 終了音の大きさ（0〜1） */
+    chimeVolume: 0.3,
+    /** 終了音を何回くり返すか */
+    chimeRepeat: 2,
+  },
+
+  /** 初めて使うときに用意しておくタグ（削除できる） */
+  defaultTags: [
+    { name: '勉強', color: '#4a9fd8' },
+    { name: '研究', color: '#7cb85c' },
+    { name: '読書', color: '#f0a83c' },
+  ],
+  tag: {
+    /** タグ名の最大文字数 */
+    nameMaxLength: 20,
+    /** タグに選べる色 */
+    colors: [
+      '#e8735a',
+      '#f0a83c',
+      '#e0b92e',
+      '#7cb85c',
+      '#3fae9a',
+      '#4a9fd8',
+      '#6c7fd8',
+      '#a77bd0',
+      '#d773a8',
+      '#8d8d8d',
+    ],
+  },
+  /** 一言メモの最大文字数 */
+  memoMaxLength: 100,
+  history: {
+    /** 履歴一覧で一度に読み込むセッションの数 */
+    pageSize: 100,
+  },
+
+  // ---- ここから下は、フェーズ2以降で使う値（SPEC §20） ----
+  beans: { perKm: 50, onArrival: 5, onDuplicateSouvenir: 10 },
+  gacha: {
+    cost: 30,
+    rates: { N: 0.59, R: 0.3, SR: 0.08, SSR: 0.02, SECRET: 0.01 },
+    seasonalPickupWeight: 3,
+  },
+  fragments: {
+    onDuplicate: { N: 1, R: 3, SR: 10, SSR: 30, SECRET: 30 },
+    exchangeCost: { N: 5, R: 15, SR: 50, SSR: 150, SECRET: 300 },
+  },
+  characterUnlock: { firstFree: true, baseCost: 300, step: 100 },
+  souvenirRates: { 1: 0.5, 2: 0.3, 3: 0.2 },
+  weeklyRankHours: { silver: 14, gold: 21, platinum: 28, diamond: 35 },
+  weather: { refreshMin: 15 },
+  sky: { twilightMin: 30 },
+  tropicLatitude: 23.4,
+} as const;
