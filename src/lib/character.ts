@@ -20,20 +20,34 @@ export interface CharacterImages<T> {
 
 /** 登録する画像の一覧（登録の画面に、この順に出す） */
 export const CHARACTER_IMAGE_SLOTS: ReadonlyArray<{ kind: CharacterImageKind; label: string; required: boolean; usage: string }> = [
-  { kind: 'flying', label: '飛行中', required: true, usage: '作業中の地図と、到着のハガキに出ます' },
+  { kind: 'flying', label: '飛行中', required: true, usage: '作業中の地図に出ます。到着ポーズがないときは、到着のハガキにも小さく出ます' },
   {
     kind: 'resting',
     label: '休憩中',
     required: false,
     usage: '休憩中（カフェ）の画面いっぱいに出ます。横長（3:2）の画像がおすすめです。正方形の画像は、上と下が切れます。',
   },
-  { kind: 'arrival', label: '到着ポーズ', required: false, usage: '首都に着いたときのお知らせに出ます' },
+  {
+    kind: 'arrival',
+    label: '到着ポーズ',
+    required: false,
+    usage: '到着のハガキいっぱいに出ます。横長（3:2）の画像がおすすめです。正方形の画像は、上と下が切れます。',
+  },
   { kind: 'icon', label: 'アイコン', required: false, usage: 'ホームと、キャラの一覧に出ます' },
 ];
 
 /** その場面で使う画像。登録していなければ、飛行中の画像を代わりに使う */
 export function characterImage<T>(images: CharacterImages<T>, kind: CharacterImageKind): T {
   return images[kind] ?? images.flying;
+}
+
+/**
+ * ハガキの絵にする到着ポーズ（SPEC §14.4）。登録したキャラ（id がある）で、到着ポーズを登録しているときだけ、その画像。
+ * それ以外（仮キャラ・到着ポーズのないキャラ）は null で、いままでの風景のハガキにする（飛行中の画像では代えない）
+ */
+export function postcardPose<T>(id: number | null, images: CharacterImages<T>): T | null {
+  if (id === null) return null;
+  return images.arrival ?? null;
 }
 
 /**
@@ -75,8 +89,10 @@ export function fitWithin(width: number, height: number, maxPx: number): { width
   };
 }
 
-/** 画像を保存するときの、長いほうの辺の上限（px）。「休憩中」だけは部屋いっぱいに横長で出すので大きめ（SPEC §13.4） */
+/** 画像を保存するときの、長いほうの辺の上限（px）。「休憩中」と「到着ポーズ」は横長でいっぱいに出すので大きめ（SPEC §13.4・§14.4） */
 export function imageMaxPxFor(kind: CharacterImageKind): number {
-  const { imageMaxPx, restImageMaxPx } = GAME_CONFIG.character;
-  return kind === 'resting' ? restImageMaxPx : imageMaxPx;
+  const { imageMaxPx, restImageMaxPx, arrivalImageMaxPx } = GAME_CONFIG.character;
+  if (kind === 'resting') return restImageMaxPx;
+  if (kind === 'arrival') return arrivalImageMaxPx;
+  return imageMaxPx;
 }

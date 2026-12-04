@@ -3,6 +3,7 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import { capitalLabel, countryOfCapital } from '../data/world';
 import type { PendingArrivalRow } from '../db/db';
 import { characterArtUrl, useCharacterArt } from '../hooks/useCharacters';
+import { postcardPose } from '../lib/character';
 import { flagEmoji } from '../lib/flag';
 import { postcardWeatherAt } from '../lib/postcard';
 import type { ArrivalSouvenir } from '../lib/souvenir';
@@ -28,12 +29,15 @@ interface Props {
  * 上の赤い帯に国旗（端末の国旗の絵文字）と「○○に到着！」、その下に少し傾けたハガキと消印、
  * おみやげの切手とスタンプを出す（SPEC §14.1）。
  * 天気を取り終えてから数え始め、決めた秒数がたつと自動で閉じる（閉じるボタンでも閉じられる）。
- * 登録したキャラで着いたときは、「到着ポーズ」の画像（なければ飛行中の画像）も出す（SPEC §9.3）。
+ * 登録したキャラで着いたときは、帯に「到着ポーズ」の画像（なければ飛行中の画像）も出す（SPEC §9.3）。
+ * ただし、ハガキが到着ポーズの絵のときは、同じ絵が2つ並ばないよう帯には出さない（SPEC §14.3・§14.4）。
  */
 export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, onCloseAll }: Props) {
   const loading = arrival.status === 'loading';
   const weather = arrival.status === 'ok' && arrival.weather ? postcardWeatherAt(arrival.at, arrival.weather) : null;
   const character = useCharacterArt(arrival.characterId);
+  // 帯の小さなポーズ：登録したキャラで、ハガキが到着ポーズの絵でないときだけ
+  const showBandPose = character.id !== null && postcardPose(character.id, character.urls) === null;
   const country = countryOfCapital(arrival.capitalId);
   const flag = country ? flagEmoji(country.code) : '';
 
@@ -53,7 +57,7 @@ export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, 
     <div className="arrival-overlay" role="status" aria-live="polite">
       <div className="entry-card theme-paper">
         <div className="entry-card-band">
-          {character.id !== null && (
+          {showBandPose && (
             <img className="arrival-pose" src={characterArtUrl(character, 'arrival')} alt={`${character.name}の到着ポーズ`} />
           )}
           {flag && (

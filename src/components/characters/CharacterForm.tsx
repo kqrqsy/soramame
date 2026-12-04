@@ -146,7 +146,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
                   label={slot.label}
                   usage={slot.usage}
                   required={slot.required}
-                  wide={slot.kind === 'resting'}
+                  wide={slot.kind === 'resting' || slot.kind === 'arrival'}
                   image={images[slot.kind]}
                   disabled={busy}
                   failed={imageError === slot.kind}
@@ -156,7 +156,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
               ))}
             </ul>
             <p className="field-note">
-              背景が透明なPNGで、正方形（512×512px くらい）がおすすめです（休憩中だけは横長）。選んだ画像は小さくしてから保存します。
+              背景が透明なPNGで、正方形（512×512px くらい）がおすすめです（休憩中と到着ポーズは横長）。選んだ画像は小さくしてから保存します。
               入れていない画像のところには、飛行中の画像が出ます。飛行中の画像は右向きがおすすめです（西へ飛ぶときは、左右を反対にして出します）。
             </p>
 
@@ -196,7 +196,7 @@ interface SlotProps {
   label: string;
   usage: string;
   required: boolean;
-  /** 横長（3:2）の見本にするか（休憩中の画像。休憩の画面と同じ切り方で見せる） */
+  /** 横長（3:2）の見本にするか（休憩中と到着ポーズの画像。休憩の画面・ハガキと同じ切り方で見せる） */
   wide: boolean;
   image: Blob | null;
   disabled: boolean;

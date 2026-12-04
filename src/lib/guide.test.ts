@@ -202,3 +202,18 @@ describe('使い方の、画面の操作（DESIGN.md §3・§4・§6）', () => 
     expect(text).toContain('影だけ');
   });
 });
+
+describe('使い方の、ハガキの絵（SPEC §14.4）', () => {
+  const text = allText(false);
+
+  it('登録したキャラは到着ポーズの絵、仮キャラは空と天気の絵、どちらにも「そらまめ便」の消印', () => {
+    expect(text).toContain('登録したキャラは到着ポーズの絵');
+    expect(text).toContain('到着ポーズを登録していないキャラと、仮キャラ「そらまめ」のハガキは');
+    expect(text).toContain('「そらまめ便」の消印');
+  });
+
+  it('到着ポーズは横長（3:2）がおすすめで、保存する大きさは gameConfig から出す', () => {
+    expect(text).toContain('到着ポーズの画像は、首都に着いたときのハガキいっぱいに横長で出す');
+    expect(text).toContain(`到着ポーズの画像は${GAME_CONFIG.character.arrivalImageMaxPx}px`);
+  });
+});

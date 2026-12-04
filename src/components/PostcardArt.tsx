@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { capitalLabel } from '../data/world';
 import { characterArtUrl, useCharacterArt } from '../hooks/useCharacters';
+import { postcardPose } from '../lib/character';
 import { formatLocalDate, formatLocalTime } from '../lib/format';
 import type { PostcardWeather } from '../lib/postcard';
 import { WEATHER_LABELS, type SkyPhase, type WeatherCategory } from '../lib/weather';
@@ -109,11 +110,16 @@ interface Props {
 
 /**
  * 到着ポストカードの絵（SPEC §14.2）。保存した「首都・日時・天気・空の色・気温」から、そのつど描く。
- * キャラは、着いたときに飛んでいたキャラの「飛行中」の画像（SPEC §9.3）。仮キャラは「羽の生えたコーヒー豆」。
+ * - 登録したキャラで、到着ポーズの画像があるとき：風景は描かず、到着ポーズをハガキいっぱいに横長で出す（SPEC §14.4）
+ * - それ以外（仮キャラ・到着ポーズのないキャラ）：空・天気・丘・町の風景に、「飛行中」の画像を小さく出す（SPEC §9.3）。
+ *   仮キャラは「羽の生えたコーヒー豆」
+ * どちらにも、左上の「そらまめ便」の消印と、下の文字の帯（首都名・現地の日時・天気・気温）を出す
  */
 export function PostcardArt({ capitalId, at, weather, loading = false, characterId = null, className }: Props) {
   const id = useId().replace(/:/g, '');
   const character = useCharacterArt(characterId);
+  // 到着ポーズの絵にするとき、その画像のURL（風景のハガキにするときは null）
+  const pose = postcardPose(character.id, character.urls);
   const phase: SkyPhase | 'unknown' = weather ? weather.skyPhase : 'unknown';
   const category = weather?.weatherCat ?? null;
   const night = phase === 'night';
@@ -160,81 +166,91 @@ export function PostcardArt({ capitalId, at, weather, loading = false, character
       </defs>
 
       <g clipPath={`url(#${id}-card)`}>
-        <rect width={W} height={H} fill={`url(#${id}-sky)`} />
+        {pose ? (
+          <>
+            {/* 到着ポーズ（SPEC §14.4）：ハガキいっぱいに広げ、はみ出したところは切る（真ん中を残す）。透明なところは紙の色 */}
+            <rect width={W} height={H} style={{ fill: 'var(--paper-card)' }} />
+            <image href={pose} x={0} y={0} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+          </>
+        ) : (
+          <>
+            <rect width={W} height={H} fill={`url(#${id}-sky)`} />
 
-        {showStars &&
-          STARS.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#fdf8dc" opacity={0.9} />)}
-        {showSun && (
-          <g>
-            <circle cx={sunPos.x} cy={sunPos.y} r={40} fill={`url(#${id}-glow)`} />
-            <circle cx={sunPos.x} cy={sunPos.y} r={19} fill={sunPos.color} />
-          </g>
-        )}
-        {showMoon && <circle cx={238} cy={50} r={17} fill="#f6f0cf" mask={`url(#${id}-moon)`} />}
+            {showStars &&
+              STARS.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#fdf8dc" opacity={0.9} />)}
+            {showSun && (
+              <g>
+                <circle cx={sunPos.x} cy={sunPos.y} r={40} fill={`url(#${id}-glow)`} />
+                <circle cx={sunPos.x} cy={sunPos.y} r={19} fill={sunPos.color} />
+              </g>
+            )}
+            {showMoon && <circle cx={238} cy={50} r={17} fill="#f6f0cf" mask={`url(#${id}-moon)`} />}
 
-        {/* 天気でくもった空 */}
-        {category && GLOOM[category] > 0 && (
-          <rect width={W} height={H} fill={night ? '#0a1124' : '#7d8794'} opacity={GLOOM[category]} />
-        )}
+            {/* 天気でくもった空 */}
+            {category && GLOOM[category] > 0 && (
+              <rect width={W} height={H} fill={night ? '#0a1124' : '#7d8794'} opacity={GLOOM[category]} />
+            )}
 
-        {cloudy && (
-          <g opacity={category === 'fog' ? 0.75 : 0.95}>
-            <Cloud x={84} y={44} scale={1.15} fill={cloudFill} />
-            <Cloud x={196} y={70} scale={0.95} fill={cloudFill} />
-            {/* くもりの日は、太陽（月）に雲が少しかかる */}
-            {category !== 'fog' && <Cloud x={254} y={64} scale={0.85} fill={cloudFill} />}
-          </g>
-        )}
+            {cloudy && (
+              <g opacity={category === 'fog' ? 0.75 : 0.95}>
+                <Cloud x={84} y={44} scale={1.15} fill={cloudFill} />
+                <Cloud x={196} y={70} scale={0.95} fill={cloudFill} />
+                {/* くもりの日は、太陽（月）に雲が少しかかる */}
+                {category !== 'fog' && <Cloud x={254} y={64} scale={0.85} fill={cloudFill} />}
+              </g>
+            )}
 
-        {/* 地面と町 */}
-        <path d="M0 150 Q60 126 130 142 T300 134 V200 H0Z" fill={ground.far} />
-        <g fill={ground.town}>
-          {TOWN.map(([x, w, h]) => (
-            <rect key={x} x={x} y={152 - h} width={w} height={h} />
-          ))}
-          <path d="M150 152 v-12 l8 -8 l8 8 v12Z M166 152 v-10 l7 -7 l7 7 v10Z" />
-        </g>
-        {night && (
-          <g fill="#ffd97a" opacity={0.9}>
-            <rect x={201} y={128} width={3} height={3} />
-            <rect x={232} y={122} width={3} height={3} />
-            <rect x={232} y={132} width={3} height={3} />
-            <rect x={186} y={142} width={3} height={3} />
-            <rect x={244} y={138} width={3} height={3} />
-          </g>
-        )}
-        <path d="M0 162 Q80 146 160 158 T300 150 V200 H0Z" fill={ground.near} />
+            {/* 地面と町 */}
+            <path d="M0 150 Q60 126 130 142 T300 134 V200 H0Z" fill={ground.far} />
+            <g fill={ground.town}>
+              {TOWN.map(([x, w, h]) => (
+                <rect key={x} x={x} y={152 - h} width={w} height={h} />
+              ))}
+              <path d="M150 152 v-12 l8 -8 l8 8 v12Z M166 152 v-10 l7 -7 l7 7 v10Z" />
+            </g>
+            {night && (
+              <g fill="#ffd97a" opacity={0.9}>
+                <rect x={201} y={128} width={3} height={3} />
+                <rect x={232} y={122} width={3} height={3} />
+                <rect x={232} y={132} width={3} height={3} />
+                <rect x={186} y={142} width={3} height={3} />
+                <rect x={244} y={138} width={3} height={3} />
+              </g>
+            )}
+            <path d="M0 162 Q80 146 160 158 T300 150 V200 H0Z" fill={ground.near} />
 
-        {/* 雨・雪・霧・雷 */}
-        {(category === 'rain' || category === 'thunder') && (
-          <g stroke={night ? '#9fb6dc' : '#ffffff'} strokeWidth={1.4} strokeLinecap="round" opacity={0.75}>
-            {Array.from({ length: 26 }, (_, i) => {
-              const x = 8 + ((i * 37) % 292);
-              const y = 52 + ((i * 53) % 110);
-              return <line key={i} x1={x} y1={y} x2={x - 3} y2={y + 10} />;
-            })}
-          </g>
-        )}
-        {category === 'snow' && (
-          <g fill="#ffffff" opacity={0.95}>
-            {Array.from({ length: 30 }, (_, i) => {
-              const x = 6 + ((i * 41) % 292);
-              const y = 40 + ((i * 29) % 124);
-              return <circle key={i} cx={x} cy={y} r={1.4 + (i % 3) * 0.6} />;
-            })}
-          </g>
-        )}
-        {category === 'fog' && (
-          <g fill={night ? '#9aa8c4' : '#f4f7fa'} opacity={0.6}>
-            <rect x={-20} y={96} width={220} height={12} rx={6} />
-            <rect x={90} y={118} width={240} height={14} rx={7} />
-            <rect x={-10} y={140} width={200} height={12} rx={6} />
-          </g>
-        )}
-        {category === 'thunder' && <path d="M206 78 l-12 22 h10 l-8 20 l22 -28 h-11 l9 -14Z" fill="#ffe66b" />}
+            {/* 雨・雪・霧・雷 */}
+            {(category === 'rain' || category === 'thunder') && (
+              <g stroke={night ? '#9fb6dc' : '#ffffff'} strokeWidth={1.4} strokeLinecap="round" opacity={0.75}>
+                {Array.from({ length: 26 }, (_, i) => {
+                  const x = 8 + ((i * 37) % 292);
+                  const y = 52 + ((i * 53) % 110);
+                  return <line key={i} x1={x} y1={y} x2={x - 3} y2={y + 10} />;
+                })}
+              </g>
+            )}
+            {category === 'snow' && (
+              <g fill="#ffffff" opacity={0.95}>
+                {Array.from({ length: 30 }, (_, i) => {
+                  const x = 6 + ((i * 41) % 292);
+                  const y = 40 + ((i * 29) % 124);
+                  return <circle key={i} cx={x} cy={y} r={1.4 + (i % 3) * 0.6} />;
+                })}
+              </g>
+            )}
+            {category === 'fog' && (
+              <g fill={night ? '#9aa8c4' : '#f4f7fa'} opacity={0.6}>
+                <rect x={-20} y={96} width={220} height={12} rx={6} />
+                <rect x={90} y={118} width={240} height={14} rx={7} />
+                <rect x={-10} y={140} width={200} height={12} rx={6} />
+              </g>
+            )}
+            {category === 'thunder' && <path d="M206 78 l-12 22 h10 l-8 20 l22 -28 h-11 l9 -14Z" fill="#ffe66b" />}
 
-        {/* 着いたときに飛んでいたキャラ（仮キャラは羽の生えたコーヒー豆） */}
-        <image href={characterArtUrl(character, 'flying')} x={112} y={66} width={56} height={56} />
+            {/* 着いたときに飛んでいたキャラ（仮キャラは羽の生えたコーヒー豆） */}
+            <image href={characterArtUrl(character, 'flying')} x={112} y={66} width={56} height={56} />
+          </>
+        )}
 
         {/* 消印（どんな空の色の上でも読めるよう、うすい白の丸を敷く） */}
         <circle cx={40} cy={38} r={25} fill="#ffffff" opacity={0.6} />

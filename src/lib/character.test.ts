@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { characterImage, characterNameError, fitWithin, imageMaxPxFor, normalizeCharacterName, unlockCost } from './character';
+import { characterImage, characterNameError, fitWithin, imageMaxPxFor, normalizeCharacterName, postcardPose, unlockCost } from './character';
 
 describe('キャラ解放の費用（SPEC §9.4）', () => {
   it('最初の1人は無料、2人目は300粒、そこから100粒ずつ上がる', () => {
@@ -58,15 +58,29 @@ describe('画像を小さくするときの大きさ', () => {
   });
 });
 
-describe('画像を保存するときの大きさの上限（SPEC §9.3・§13.4）', () => {
-  it('「休憩中」は部屋いっぱいに横長で出すので1024px、ほかは512px', () => {
+describe('画像を保存するときの大きさの上限（SPEC §9.3・§13.4・§14.4）', () => {
+  it('「休憩中」と「到着ポーズ」は横長でいっぱいに出すので1024px、ほかは512px', () => {
     expect(imageMaxPxFor('resting')).toBe(1024);
+    expect(imageMaxPxFor('arrival')).toBe(1024);
     expect(imageMaxPxFor('flying')).toBe(512);
-    expect(imageMaxPxFor('arrival')).toBe(512);
     expect(imageMaxPxFor('icon')).toBe(512);
   });
 
   it('横長（3:2）の休憩中の画像は、1024×683 に縮める', () => {
     expect(fitWithin(3000, 2000, imageMaxPxFor('resting'))).toEqual({ width: 1024, height: 683 });
+  });
+});
+
+describe('postcardPose（ハガキを到着ポーズの絵にするか。SPEC §14.4）', () => {
+  it('登録したキャラで、到着ポーズがあるときは、その画像', () => {
+    expect(postcardPose(3, { flying: 'F', resting: null, arrival: 'A', icon: null })).toBe('A');
+  });
+
+  it('登録したキャラでも、到着ポーズがないときは null（風景のハガキ。飛行中の画像では代えない）', () => {
+    expect(postcardPose(3, { flying: 'F', resting: 'R', arrival: null, icon: 'I' })).toBeNull();
+  });
+
+  it('仮キャラ（id が null）は、到着の絵があっても null（風景のハガキ）', () => {
+    expect(postcardPose(null, { flying: 'F', resting: 'R', arrival: 'A', icon: 'I' })).toBeNull();
   });
 });

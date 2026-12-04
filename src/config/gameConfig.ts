@@ -176,8 +176,10 @@ export const GAME_CONFIG = {
   character: {
     nameMaxLength: 20,
     imageMaxPx: 512,
-    /** 「休憩中」の画像だけは、部屋いっぱいに横長で出すので、大きめに保存する（SPEC §13.4） */
+    /** 「休憩中」の画像は、部屋いっぱいに横長で出すので、大きめに保存する（SPEC §13.4） */
     restImageMaxPx: 1024,
+    /** 「到着ポーズ」の画像は、ハガキいっぱいに横長で出すので、大きめに保存する（SPEC §14.4） */
+    arrivalImageMaxPx: 1024,
   },
   souvenirRates: { 1: 0.5, 2: 0.3, 3: 0.2 },
   weeklyRankHours: { silver: 14, gold: 21, platinum: 28, diamond: 35 },
