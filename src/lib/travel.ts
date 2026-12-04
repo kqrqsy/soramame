@@ -8,7 +8,7 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import type { RouteFile } from '../data/types';
 
 /** 「区間を進み切った」とみなす誤差の幅（km）。小数の計算誤差で到着を取りこぼさないため（1mm） */
-const ARRIVAL_EPSILON_KM = 1e-6;
+export const ARRIVAL_EPSILON_KM = 1e-6;
 
 /** 旅の進み具合（SPEC §19 travel。保存する） */
 export interface TravelState {

@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayKeyOf, dayStartOf, dayStartOfKey, nextDayStartOf, splitIntervalsByDay } from './time';
+import {
+  addDays,
+  dayKeyOf,
+  dayStartOf,
+  dayStartOfKey,
+  monthKeyOf,
+  nextDayStartOf,
+  splitIntervalsByDay,
+  weekDayKeys,
+  weekKeyOf,
+  weekKeyOfDay,
+  weekStartOf,
+} from './time';
 
 /** 端末の時刻（ローカル時刻）でタイムスタンプを作る。month は 1〜12 */
 function at(year: number, month: number, day: number, hour = 0, minute = 0, second = 0): number {
@@ -136,5 +148,58 @@ describe('addDays（日のキーを何日か進める・戻す）', () => {
 
   it('0なら同じ日', () => {
     expect(addDays('2026-12-04', 0)).toBe('2026-12-04');
+  });
+});
+
+describe('週の区切り（月曜4:00。SPEC §6）', () => {
+  it('金曜の昼は、その週の月曜4:00に属する', () => {
+    expect(weekStartOf(at(2026, 12, 4, 13, 0))).toBe(at(2026, 11, 30, 4, 0));
+    expect(weekKeyOf(at(2026, 12, 4, 13, 0))).toBe('2026-11-30');
+  });
+
+  it('月曜4:00ちょうどから新しい週', () => {
+    expect(weekKeyOf(at(2026, 12, 7, 4, 0))).toBe('2026-12-07');
+  });
+
+  it('月曜3:59は、まだ前の週（日曜の続き）', () => {
+    expect(weekKeyOf(at(2026, 12, 7, 3, 59, 59))).toBe('2026-11-30');
+  });
+
+  it('日曜の深夜は、その週に属する', () => {
+    expect(weekKeyOf(at(2026, 12, 6, 23, 30))).toBe('2026-11-30');
+  });
+
+  it('年をまたぐ週（12/28の月曜〜1/3）', () => {
+    expect(weekKeyOf(at(2027, 1, 3, 20, 0))).toBe('2026-12-28');
+    expect(weekKeyOf(at(2027, 1, 4, 3, 0))).toBe('2026-12-28');
+  });
+
+  it('日のキーから、その日が属する週のキー', () => {
+    expect(weekKeyOfDay('2026-12-04')).toBe('2026-11-30');
+    expect(weekKeyOfDay('2026-11-30')).toBe('2026-11-30');
+    expect(weekKeyOfDay('2026-12-06')).toBe('2026-11-30');
+    expect(weekKeyOfDay('2026-12-07')).toBe('2026-12-07');
+  });
+
+  it('週の7日分のキー（月曜から日曜）', () => {
+    expect(weekDayKeys('2026-12-28')).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03',
+    ]);
+  });
+});
+
+describe('月の区切り（日のキーの年・月。月初めの0:00〜3:59は前の月）', () => {
+  it('日のキーから月のキー', () => {
+    expect(monthKeyOf('2026-12-04')).toBe('2026-12');
+  });
+
+  it('1月1日の3:00は、前の年の12月31日に属するので12月', () => {
+    expect(monthKeyOf(dayKeyOf(at(2027, 1, 1, 3, 0)))).toBe('2026-12');
   });
 });
