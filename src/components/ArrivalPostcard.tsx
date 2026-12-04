@@ -74,7 +74,11 @@ export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, 
               loading={loading}
               characterId={arrival.characterId}
             />
-            <Postmark capitalId={arrival.capitalId} at={arrival.at} />
+            <Postmark
+              capitalId={arrival.capitalId}
+              at={arrival.at}
+              utcOffsetSec={weather ? weather.utcOffsetSec : -new Date(arrival.at).getTimezoneOffset() * 60}
+            />
           </div>
 
           {(souvenir || visit !== undefined) && (
