@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import {
+  auraScale,
+  canZoomIn,
+  canZoomOut,
+  characterScale,
+  DEFAULT_MAP_ZOOM,
+  graticuleStep,
+  isMapZoomLevel,
+  MAP_ZOOM_LABELS,
+  MAP_ZOOM_LEVELS,
+  nearestCapital,
+  needsRecenter,
+  zoomIn,
+  zoomOut,
+} from './mapZoom';
+
+describe('地図の段階（SPEC §13.2）', () => {
+  it('段階は近い順に「近く・区間・広く・世界」の4つ。最初は「区間」', () => {
+    expect(MAP_ZOOM_LEVELS.map((level) => MAP_ZOOM_LABELS[level])).toEqual(['近く', '区間', '広く', '世界']);
+    expect(DEFAULT_MAP_ZOOM).toBe('segment');
+  });
+
+  it('＋で1つ近く、－で1つ広くする', () => {
+    expect(zoomIn('segment')).toBe('close');
+    expect(zoomIn('world')).toBe('wide');
+    expect(zoomOut('segment')).toBe('wide');
+    expect(zoomOut('close')).toBe('segment');
+  });
+
+  it('いちばん近い段階では＋、いちばん広い段階では－を押せない（押しても変わらない）', () => {
+    expect(canZoomIn('close')).toBe(false);
+    expect(zoomIn('close')).toBe('close');
+    expect(canZoomOut('world')).toBe(false);
+    expect(zoomOut('world')).toBe('world');
+    expect(canZoomIn('segment')).toBe(true);
+    expect(canZoomOut('segment')).toBe(true);
+  });
+
+  it('保存した値が段階でなければ、段階とみなさない（区間に戻すため）', () => {
+    expect(isMapZoomLevel('wide')).toBe(true);
+    expect(isMapZoomLevel('zoom-3')).toBe(false);
+    expect(isMapZoomLevel(2)).toBe(false);
+    expect(isMapZoomLevel(undefined)).toBe(false);
+  });
+});
+
+describe('段階ごとの大きさ・経緯線', () => {
+  it('キャラの丸は「近く」で1.5倍、「世界」で0.7倍、ほかは1倍', () => {
+    expect(characterScale('close')).toBe(1.5);
+    expect(characterScale('segment')).toBe(1);
+    expect(characterScale('wide')).toBe(1);
+    expect(characterScale('world')).toBe(0.7);
+  });
+
+  it('オーラは「近く」だけ1.5倍', () => {
+    expect(auraScale('close')).toBe(1.5);
+    expect(auraScale('segment')).toBe(1);
+    expect(auraScale('world')).toBe(1);
+  });
+
+  it('経緯線は、近く1度・区間10度・広く10度・世界30度ごと', () => {
+    expect(graticuleStep('close')).toBe(1);
+    expect(graticuleStep('segment')).toBe(10);
+    expect(graticuleStep('wide')).toBe(10);
+    expect(graticuleStep('world')).toBe(30);
+  });
+});
+
+describe('needsRecenter（キャラが地図の端に近づいたら描き直す）', () => {
+  // 地図は 360×240。端から20%（横72・縦48）の内側に入ったら描き直す
+  it('真ん中あたりなら描き直さない', () => {
+    expect(needsRecenter({ x: 180, y: 120 }, 0.2)).toBe(false);
+    expect(needsRecenter({ x: 72, y: 48 }, 0.2)).toBe(false);
+  });
+
+  it('端から20%の内側（端に近いところ）に入ったら描き直す', () => {
+    expect(needsRecenter({ x: 71, y: 120 }, 0.2)).toBe(true);
+    expect(needsRecenter({ x: 289, y: 120 }, 0.2)).toBe(true);
+    expect(needsRecenter({ x: 180, y: 47 }, 0.2)).toBe(true);
+    expect(needsRecenter({ x: 180, y: 193 }, 0.2)).toBe(true);
+  });
+
+  it('地図に描けない位置（null）なら描き直す', () => {
+    expect(needsRecenter(null, 0.2)).toBe(true);
+  });
+});
+
+describe('nearestCapital（押したところにいちばん近い首都）', () => {
+  const points = [
+    { id: 'a', x: 100, y: 100 },
+    { id: 'b', x: 110, y: 100 },
+    { id: 'c', x: 300, y: 200 },
+  ];
+
+  it('半径の中でいちばん近い首都を選ぶ', () => {
+    expect(nearestCapital(points, { x: 103, y: 101 }, 14)).toBe('a');
+    expect(nearestCapital(points, { x: 107, y: 99 }, 14)).toBe('b');
+    expect(nearestCapital(points, { x: 290, y: 195 }, 14)).toBe('c');
+  });
+
+  it('半径の中に首都がなければ null（名前を消す）', () => {
+    expect(nearestCapital(points, { x: 200, y: 50 }, 14)).toBeNull();
+    expect(nearestCapital([], { x: 100, y: 100 }, 14)).toBeNull();
+  });
+});

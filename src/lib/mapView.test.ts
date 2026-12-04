@@ -2,7 +2,15 @@ import { geoPath } from 'd3-geo';
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { greatCircleKm } from './geo';
-import { MAP_HEIGHT, MAP_WIDTH, overviewProjection, segmentProjection, worldProjection } from './mapView';
+import {
+  centeredProjection,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  overviewProjection,
+  segmentProjection,
+  worldProjection,
+  worldViewProjection,
+} from './mapView';
 
 const tokyo = { lat: 35.6895, lon: 139.69171 };
 const seoul = { lat: 37.566, lon: 126.9784 };
@@ -88,5 +96,53 @@ describe('worldProjection（図鑑の地図：世界全体）', () => {
     expect(y0).toBeGreaterThanOrEqual(-0.5);
     expect(x1).toBeLessThanOrEqual(360.5);
     expect(y1).toBeLessThanOrEqual(190.5);
+  });
+});
+
+describe('centeredProjection（「近く」「広く」：キャラのまわりの地図。SPEC §13.2）', () => {
+  /** 同じ緯度で、東へ km 進んだ地点（緯線に沿って測る） */
+  function eastOf(p: { lat: number; lon: number }, km: number) {
+    const dLon = (km / (6371 * Math.cos((p.lat * Math.PI) / 180))) * (180 / Math.PI);
+    return { lat: p.lat, lon: p.lon + dLon };
+  }
+
+  it('真ん中の地点が、地図の真ん中に来る', () => {
+    const { x, y } = project(centeredProjection(tokyo, 200), tokyo);
+    expect(x).toBeCloseTo(MAP_WIDTH / 2, 6);
+    expect(y).toBeCloseTo(MAP_HEIGHT / 2, 6);
+  });
+
+  it('地図の横幅が、真ん中の緯度で測ってちょうど widthKm になる（東京・200km）', () => {
+    const { x } = project(centeredProjection(tokyo, 200), eastOf(tokyo, 100));
+    expect(x).toBeCloseTo(MAP_WIDTH, 1);
+  });
+
+  it('緯度が高いところ（レイキャビク・4,000km）でも、横幅は widthKm', () => {
+    const reykjavik = { lat: 64.13548, lon: -21.89541 };
+    const { x } = project(centeredProjection(reykjavik, 4000), eastOf(reykjavik, -2000));
+    expect(x).toBeCloseTo(0, 1);
+  });
+
+  it('180度経線のそばでも、反対側の地点がつながって見える（スバ）', () => {
+    const suva = { lat: -18.14161, lon: 178.44149 };
+    const projection = centeredProjection(suva, 4000);
+    const { x } = project(projection, { lat: -18.14161, lon: -179.9 });
+    expect(x).toBeGreaterThan(MAP_WIDTH / 2);
+    expect(x).toBeLessThan(MAP_WIDTH);
+  });
+});
+
+describe('worldViewProjection（「世界」：地球全体の地図。SPEC §13.2）', () => {
+  it('地球全体が地図の中に収まる', () => {
+    const [[x0, y0], [x1, y1]] = geoPath(worldViewProjection(139.7)).bounds({ type: 'Sphere' });
+    expect(x0).toBeGreaterThanOrEqual(-0.5);
+    expect(y0).toBeGreaterThanOrEqual(-0.5);
+    expect(x1).toBeLessThanOrEqual(MAP_WIDTH + 0.5);
+    expect(y1).toBeLessThanOrEqual(MAP_HEIGHT + 0.5);
+  });
+
+  it('キャラのいる経度が、地図の横の真ん中に来る', () => {
+    expect(project(worldViewProjection(139.7), { lat: 0, lon: 139.7 }).x).toBeCloseTo(MAP_WIDTH / 2, 6);
+    expect(project(worldViewProjection(-75), { lat: 30, lon: -75 }).x).toBeCloseTo(MAP_WIDTH / 2, 6);
   });
 });

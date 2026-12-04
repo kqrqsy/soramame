@@ -5,7 +5,7 @@
  */
 import { geoCircle, geoMercator, geoNaturalEarth1, type GeoProjection } from 'd3-geo';
 import { GAME_CONFIG } from '../config/gameConfig';
-import { interpolateGreatCircle, type LatLon } from './geo';
+import { EARTH_RADIUS_KM, interpolateGreatCircle, type LatLon } from './geo';
 
 /** 地図の大きさ（SVG の座標。画面の幅に合わせて拡大・縮小して表示する） */
 export const MAP_WIDTH = 360;
@@ -81,4 +81,33 @@ export function overviewProjection(points: ReadonlyArray<LatLon>, width: number,
 /** 図鑑の世界地図の「世界全体」の投影。地球全体が入るように縮める（ナチュラルアース図法） */
 export function worldProjection(width: number, height: number): GeoProjection {
   return geoNaturalEarth1().fitSize([width, height], { type: 'Sphere' });
+}
+
+/** 地図の外にはみ出す部分を、描く前に切り取る範囲 */
+const MAP_EXTENT: [[number, number], [number, number]] = [
+  [0, 0],
+  [MAP_WIDTH, MAP_HEIGHT],
+];
+
+/**
+ * 「近く」「広く」の地図の投影（SPEC §13.2）。center を地図の真ん中にし、地図の横幅が widthKm になるように拡大する。
+ * メルカトル図法（北が上）。横幅は、center の緯度で、緯線に沿って測った距離
+ */
+export function centeredProjection(center: LatLon, widthKm: number): GeoProjection {
+  // メルカトル図法では、経度1ラジアンが scale になる。center の緯度での、経度1ラジアンの距離は「地球の半径 × cos(緯度)」
+  const kmPerRadian = EARTH_RADIUS_KM * Math.cos((center.lat * Math.PI) / 180);
+  return geoMercator()
+    .rotate([-center.lon, 0])
+    .center([0, center.lat])
+    .scale((MAP_WIDTH * kmPerRadian) / widthKm)
+    .translate([MAP_WIDTH / 2, MAP_HEIGHT / 2])
+    .clipExtent(MAP_EXTENT);
+}
+
+/** 「世界」の地図の投影（SPEC §13.2）。地球全体が入るように縮め、centerLon の経度を真ん中にする（ナチュラルアース図法） */
+export function worldViewProjection(centerLon: number): GeoProjection {
+  return geoNaturalEarth1()
+    .rotate([-centerLon, 0])
+    .fitExtent(MAP_EXTENT, { type: 'Sphere' })
+    .clipExtent(MAP_EXTENT);
 }

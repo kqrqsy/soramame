@@ -75,6 +75,24 @@ export const GAME_CONFIG = {
      * 地図の形は海岸線を省いているため、海岸の首都が少し外に出ることがある
      */
     coastSnapKm: 30,
+    /** 地図の上のキャラの丸の直径（地図の座標で。SPEC §13.3） */
+    characterDiameter: 40,
+    /** 地図の拡大・縮小（SPEC §13.2） */
+    zoom: {
+      /** 「近く」「広く」の地図の横幅（km）。キャラのいる緯度で測る */
+      closeKm: 200,
+      wideKm: 4000,
+      /** 「近く」「広く」で、キャラが地図の端からこの割合（横幅・高さの）の内側に入ったら、キャラを真ん中にして描き直す */
+      recenterMargin: 0.2,
+      /** 「近く」で、キャラの丸とオーラを何倍で描くか */
+      closeScale: 1.5,
+      /** 「世界」で、キャラの丸を何倍で描くか（まわりの首都を隠しすぎないように） */
+      worldCharacterScale: 0.7,
+      /** 首都の点を押したとみなす距離（地図の座標で） */
+      capitalHitRadius: 14,
+      /** 経緯線の間隔（度） */
+      graticuleDeg: { close: 1, segment: 10, wide: 10, world: 30 },
+    },
   },
 
   /** オーラの粒（フェーズ4。SPEC §8.3） */
@@ -153,7 +171,12 @@ export const GAME_CONFIG = {
   /** キャラ解放の豆（SPEC §9.4）：最初の1人は無料、2人目は baseCost、そこから step ずつ上がる */
   characterUnlock: { firstFree: true, baseCost: 300, step: 100 },
   /** 登録するキャラ（フェーズ8。SPEC §9.3）：名前の最大文字数、読み込んだ画像を縮める大きさ（長いほうの辺、px） */
-  character: { nameMaxLength: 20, imageMaxPx: 512 },
+  character: {
+    nameMaxLength: 20,
+    imageMaxPx: 512,
+    /** 「休憩中」の画像だけは、部屋いっぱいに横長で出すので、大きめに保存する（SPEC §13.4） */
+    restImageMaxPx: 1024,
+  },
   souvenirRates: { 1: 0.5, 2: 0.3, 3: 0.2 },
   weeklyRankHours: { silver: 14, gold: 21, platinum: 28, diamond: 35 },
   /** 実績（フェーズ7。SPEC §17）。それぞれ、この数に届いたら達成 */
