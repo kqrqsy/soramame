@@ -201,4 +201,29 @@ export const GAME_CONFIG = {
   /** 記録のカレンダー（ヒートマップ）の色の段階の境目（時間）。0分の日は色なし（SPEC §15） */
   heatmapHours: [1, 2, 3, 5],
   tropicLatitude: 23.4,
+
+  /** 画面の操作（DESIGN.md §7） */
+  ui: {
+    /** 長押しで終了するまでの時間（ミリ秒。DESIGN.md §4.3） */
+    longPressMs: 800,
+    /** 画面の切り替えの動き（ミリ秒。DESIGN.md §3.2） */
+    transitionMs: 250,
+    /** 「長押しで終了します」のお知らせを出しておく時間（ミリ秒） */
+    longPressHintMs: 2000,
+    /** ガチャの豆が足りないときのお知らせを出しておく時間（ミリ秒。DESIGN.md §4.5） */
+    noticeMs: 2500,
+  },
+  /** 旅だより（作業中の画面の下の帯。DESIGN.md §6） */
+  ticker: {
+    /** 文を切り替える間隔（秒） */
+    intervalSec: 5,
+    /** 新しいできごとを続けて出す回数 */
+    eventRepeat: 2,
+    /** 何日前までに達成した実績を出すか */
+    recentAchievementDays: 7,
+    /** 文の長さの目安（文字） */
+    maxChars: 30,
+    /** いつもの文を何文出すごとに、直近のできごと・実績を1つはさむか */
+    recentEvery: 2,
+  },
 } as const;

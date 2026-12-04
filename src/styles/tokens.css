@@ -1,0 +1,190 @@
+/*
+ * 見た目と操作のルール（DESIGN.md §2）。色・書体・大きさ・角の丸み・余白・動きは、すべてここに集める。
+ * 画面のCSS（index.css・styles/ の中のほかのファイル）には色を直接書かず、ここの変数を使う。
+ *
+ * ふだんの画面は A案「ラウンジ」、特別な場面（到着・図鑑・ガチャの結果・週のリザルト・段位のカード）は B案「レトロ旅行」。
+ * 画面のCSSは「--surface-card」などの役割の名前の変数を使い、B案の場所では .theme-paper が役割の色を入れかえる。
+ */
+
+:root {
+  /* ---------- A案「ラウンジ」（DESIGN.md §2.1） ---------- */
+  --lounge-bg: #2b211a;
+  --lounge-panel: #3a2c22;
+  --lounge-deep: #1e1712;
+  --lounge-border: #6b5a48;
+  --lounge-text: #f3ead7;
+  --lounge-sub: #c9b79a;
+  --lounge-muted: #8c7b66;
+  --gold: #e3b04b;
+  --on-gold: #2b211a;
+  --route: #7fb2e5;
+  --next-bg: #1e3f5e;
+  --next-border: #8db6de;
+  --next-text: #ffffff;
+  --next-sub: #cfe2f3;
+  --live-red: #c8432f;
+  --rest-beige: #a89a86;
+
+  /* ---------- B案「レトロ旅行」（DESIGN.md §2.2） ---------- */
+  --paper: #f4ecdd;
+  --paper-card: #fffdf7;
+  --paper-line: #d8cdb6;
+  --ink: #1f2a44;
+  --ink-sub: #6b7389;
+  --ticket-red: #b8392b;
+  --mustard: #d9a43a;
+  --perforation: #9aa0ae;
+  --stamp-empty: #c7bfae;
+
+  /* ---------- そのほかの色（DESIGN.md §2.3） ---------- */
+  /* レア度 */
+  --rarity-n: #b5a893;
+  --rarity-r: #7fb2e5;
+  --rarity-sr: #b79be0;
+  --rarity-ssr: #e3b04b;
+  /* シークレット：紫の夜空（いままでの色のまま） */
+  --secret-sky-top: #2a1a52;
+  --secret-sky-bottom: #4a2f7d;
+  --secret-glow-center: #43246e;
+  --secret-glow-edge: #1b0f33;
+  --secret-text: #f6eaff;
+  --secret-title: #ffd2f0;
+  --secret-sub: #e9c6ff;
+  --secret-note: #e2d3f0;
+  --secret-border: #d8a6ff;
+  --secret-button-border: #8a6bb8;
+  --secret-pink: #d8457a;
+  --secret-purple: #7a3cc4;
+  --secret-hidden: #d9c8f2;
+  --secret-glow-1: rgb(216 166 255 / 0.35);
+  --secret-glow-2: rgb(255 111 207 / 0.7);
+  --secret-title-glow: rgb(255 111 207 / 0.9);
+
+  /* 作業中の地図（空の色ごと。くすんだ色） */
+  --map-dawn-sea: #5b4a4a;
+  --map-dawn-land: #7a6656;
+  --map-dawn-border: #8e7a6a;
+  --map-day-sea: #3f5566;
+  --map-day-land: #5e6a5a;
+  --map-day-border: #76826f;
+  --map-dusk-sea: #5a4436;
+  --map-dusk-land: #7a5c40;
+  --map-dusk-border: #8f7255;
+  --map-night-sea: #1f2433;
+  --map-night-land: #343a4a;
+  --map-night-border: #474e60;
+
+  /* 図鑑の世界地図（B案） */
+  --zukan-sea: #cfdcd8;
+  --zukan-land: #efe6d2;
+
+  /* カレンダーの色（なし → 5時間以上） */
+  --heat-0: #3a2c22;
+  --heat-1: #5a4a2e;
+  --heat-2: #7e6430;
+  --heat-3: #a57f35;
+  --heat-4: #e3b04b;
+  --heat-5: #f5d58a;
+
+  /* 段位のカード（B案の会員カード） */
+  --rank-bronze: #a86b3c;
+  --rank-silver: #9aa3ad;
+  --rank-gold: #d9a43a;
+  --rank-platinum: #b8c4c9;
+  --rank-diamond: #7fb2e5;
+
+  /* スタンプのインク（赤・紺・緑・紫） */
+  --stamp-red: #b8392b;
+  --stamp-navy: #1f2a44;
+  --stamp-green: #3d7a4a;
+  --stamp-purple: #6a4c9c;
+
+  /* 暗い背景の上で読める、注意の赤（DESIGN.md にない色。自分で決めた） */
+  --danger: #ef8a72;
+  /* 半透明の黒・白（画面を暗くする・地図の上に札を重ねる） */
+  --scrim: rgb(15 10 6 / 0.62);
+  --scrim-strong: rgb(15 10 6 / 0.78);
+  --glass-deep: rgb(30 23 18 / 0.86);
+  --glass-panel: rgb(58 44 34 / 0.9);
+  --white: #ffffff;
+  --white-soft: rgb(255 255 255 / 0.35);
+
+  /* ---------- 役割の色（A案） ---------- */
+  --surface-bg: var(--lounge-bg);
+  --surface-card: var(--lounge-panel);
+  --surface-deep: var(--lounge-deep);
+  --line: var(--lounge-border);
+  --text: var(--lounge-text);
+  --text-sub: var(--lounge-sub);
+  --text-muted: var(--lounge-muted);
+  --accent: var(--gold);
+  --on-accent: var(--on-gold);
+  --accent-soft: rgb(227 176 75 / 0.16);
+  --field-bg: var(--lounge-deep);
+
+  /* ---------- 書体（DESIGN.md §2.4） ---------- */
+  --font-display: 'Dela Gothic One', 'Zen Kaku Gothic New', system-ui, sans-serif;
+  --font-body: 'Zen Kaku Gothic New', system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    'Yu Gothic UI', 'Meiryo', sans-serif;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --fs-40: 40px;
+  --fs-timer: 52px;
+
+  /* ---------- 形・余白・動き（DESIGN.md §2.5） ---------- */
+  --radius-card: 12px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+  --radius-ticket: 8px;
+  --border-a: 1px solid var(--lounge-border);
+  --border-b: 1px solid var(--ink);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --tap: 44px;
+  --dur-short: 150ms;
+  --dur-normal: 250ms;
+  --dur-long: 400ms;
+  --nav-height: 64px;
+  --ticker-height: 36px;
+}
+
+/* B案「レトロ旅行」の場所：役割の色を、紙と紺のインクに入れかえる */
+.theme-paper {
+  --surface-bg: var(--paper);
+  --surface-card: var(--paper-card);
+  --surface-deep: var(--paper);
+  --line: var(--paper-line);
+  --text: var(--ink);
+  --text-sub: var(--ink-sub);
+  --text-muted: var(--ink-sub);
+  --accent: var(--ticket-red);
+  --on-accent: var(--paper-card);
+  --accent-soft: rgb(184 57 43 / 0.1);
+  --field-bg: var(--paper-card);
+  --danger: var(--ticket-red);
+  color: var(--text);
+}
+
+/* OSの「視差効果を減らす」がオンのときは、動きを止める */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-short: 0ms;
+    --dur-normal: 0ms;
+    --dur-long: 0ms;
+  }
+}
+
+/* 休憩中のカフェの部屋（肌色の壁と茶色の床。いままでの色のまま） */
+:root {
+  --cafe-wall-top: #f6e3c8;
+  --cafe-wall: #fbefdc;
+  --cafe-floor: #c99a6b;
+  --cafe-floor-dark: #b5865a;
+}

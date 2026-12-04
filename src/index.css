@@ -1,27 +1,11 @@
-/* ========== 色・文字などの基本 ========== */
+/* ========== 色・文字などの基本（色などの値は styles/tokens.css。DESIGN.md §2） ========== */
 :root {
-  --sky-50: #f4f9fd;
-  --sky-100: #e3f2fb;
-  --sky-200: #c6e5f7;
-  --sky-500: #5fb4e6;
-  --sky-700: #2f7fb3;
-  --bean-100: #e7f4df;
-  --bean-500: #6fb253;
-  --bean-600: #57983d;
-  --bean-700: #467d30;
-  --text: #24323d;
-  --text-sub: #66737e;
-  --line: #dbe6ee;
-  --card: #ffffff;
-  --danger: #d0453f;
-  --radius: 16px;
-  --nav-height: 64px;
-
-  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
-    'Yu Gothic UI', 'Meiryo', sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
-  background: var(--sky-50);
+  background: var(--surface-bg);
   line-height: 1.6;
+  /* 数字の幅をそろえる（タイマーの数字がぶれないように。DESIGN.md §2.4） */
+  font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -30,11 +14,27 @@
   box-sizing: border-box;
 }
 
+/* 数字・画面の見出し・大きなラベル（DESIGN.md §2.4）：Dela Gothic One（太さは400だけ） */
+.display,
+.screen-title,
+.dialog-title,
+.today-value,
+.login-value,
+.timer-display,
+.wallet-value,
+.bean-card-value,
+.stats-total,
+.week-result-total,
+.entry-duration {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
-  background: linear-gradient(180deg, var(--sky-100) 0, var(--sky-50) 320px);
-  background-attachment: fixed;
+  background: var(--surface-bg);
 }
 
 h1,
@@ -93,15 +93,18 @@ button {
 }
 
 .screen-title {
-  font-size: 1.35rem;
-  font-weight: 700;
+  font-size: var(--fs-20);
 }
 
 .card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 16px;
-  box-shadow: 0 1px 3px rgb(47 127 179 / 0.08), 0 4px 16px rgb(47 127 179 / 0.06);
+  background: var(--surface-card);
+  border: var(--border-a);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+}
+
+.theme-paper .card {
+  border: var(--border-b);
 }
 
 .card-label {
@@ -114,7 +117,7 @@ button {
   color: var(--text-sub);
 }
 
-/* ========== 下の切り替えボタン ========== */
+/* ========== 下の切り替えボタン（DESIGN.md §3.1。図鑑の画面でもA案のまま） ========== */
 .bottom-nav {
   position: fixed;
   left: 50%;
@@ -125,10 +128,10 @@ button {
   height: calc(var(--nav-height) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   display: flex;
-  background: rgb(255 255 255 / 0.96);
-  border-top: 1px solid var(--line);
-  backdrop-filter: blur(8px);
+  background: var(--lounge-deep);
+  border-top: 1px solid var(--lounge-border);
   z-index: 10;
+  view-transition-name: bottom-nav;
 }
 
 .nav-item {
@@ -138,15 +141,15 @@ button {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-height: var(--tap);
   border: none;
   background: none;
-  color: var(--text-sub);
-  font-size: 0.72rem;
+  color: var(--lounge-muted);
+  font-size: var(--fs-11);
 }
 
 .nav-item.is-current {
-  color: var(--sky-700);
-  font-weight: 700;
+  color: var(--gold);
 }
 
 .nav-icon {
@@ -161,8 +164,8 @@ button {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--bean-500);
-  border: 2px solid #fff;
+  background: var(--live-red);
+  border: 2px solid var(--lounge-deep);
 }
 
 /* ========== ボタン ========== */
@@ -175,7 +178,6 @@ button {
   padding: 0 18px;
   border-radius: 12px;
   border: 1px solid transparent;
-  font-weight: 700;
   transition: transform 0.05s, background-color 0.15s;
 }
 
@@ -189,23 +191,23 @@ button {
 }
 
 .btn-primary {
-  background: var(--bean-500);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .btn-primary:active:not(:disabled) {
-  background: var(--bean-600);
+  background: var(--accent);
 }
 
 .btn-secondary {
-  background: #fff;
+  background: var(--surface-card);
   border-color: var(--line);
   color: var(--text);
 }
 
 .btn-danger {
-  background: #fff;
-  border-color: #f0c6c4;
+  background: var(--surface-card);
+  border-color: var(--danger);
   color: var(--danger);
 }
 
@@ -214,8 +216,7 @@ button {
   min-height: 36px;
   padding: 0 4px;
   background: none;
-  color: var(--sky-700);
-  font-weight: 600;
+  color: var(--accent);
 }
 
 .btn-large {
@@ -249,7 +250,7 @@ button {
   height: 36px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface-card);
   color: var(--text-sub);
   font-size: 1.1rem;
   flex-shrink: 0;
@@ -296,13 +297,13 @@ button {
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--field-bg);
   /* 16px 未満だと iPhone で入力時に画面が拡大されてしまう */
   font-size: 16px;
 }
 
 .input:focus {
-  outline: 2px solid var(--sky-500);
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -320,13 +321,12 @@ button {
 }
 
 .minutes-unit {
-  font-weight: 700;
 }
 
 .segmented {
   display: flex;
   padding: 4px;
-  background: var(--sky-100);
+  background: var(--surface-deep);
   border-radius: 14px;
 }
 
@@ -337,13 +337,11 @@ button {
   border-radius: 10px;
   background: none;
   color: var(--text-sub);
-  font-weight: 700;
 }
 
 .segment.is-selected {
-  background: #fff;
-  color: var(--sky-700);
-  box-shadow: 0 1px 4px rgb(47 127 179 / 0.18);
+  background: var(--accent);
+  color: var(--accent);
 }
 
 .chip-row {
@@ -360,15 +358,14 @@ button {
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface-card);
   font-size: 0.92rem;
 }
 
 .chip.is-selected {
-  border-color: var(--sky-500);
-  background: var(--sky-100);
-  color: var(--sky-700);
-  font-weight: 700;
+  border-color: var(--accent);
+  background: var(--surface-deep);
+  color: var(--accent);
 }
 
 .tag-dot {
@@ -376,7 +373,7 @@ button {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #c4ccd3;
+  background: var(--text-muted);
   flex-shrink: 0;
 }
 
@@ -386,7 +383,7 @@ button {
   gap: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--sky-50);
+  background: var(--surface-deep);
   border: 1px solid var(--line);
   font-size: 0.8rem;
   white-space: nowrap;
@@ -394,7 +391,7 @@ button {
 
 .tag-chip.is-deleted {
   color: var(--text-sub);
-  background: #f3f4f5;
+  background: var(--surface-deep);
 }
 
 .color-picker {
@@ -407,7 +404,7 @@ button {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 3px solid #fff;
+  border: 3px solid var(--surface-card);
   box-shadow: 0 0 0 1px var(--line);
 }
 
@@ -426,13 +423,12 @@ button {
 
 .hero-icon {
   border-radius: 24px;
-  box-shadow: 0 6px 20px rgb(47 127 179 / 0.25);
 }
 
 .hero-title {
   font-size: 1.6rem;
   letter-spacing: 0.1em;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .today-card {
@@ -460,9 +456,8 @@ button {
 
 .travel-lap {
   font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--bean-700);
-  background: var(--bean-100);
+  color: var(--accent);
+  background: var(--accent-soft);
   border-radius: 999px;
   padding: 2px 10px;
 }
@@ -473,21 +468,21 @@ button {
 }
 
 .travel-arrow {
-  color: var(--sky-500);
+  color: var(--accent);
   margin: 0 2px;
 }
 
 .travel-progress {
   height: 8px;
   border-radius: 999px;
-  background: var(--sky-100);
+  background: var(--surface-deep);
   overflow: hidden;
 }
 
 .travel-progress-bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--sky-500), var(--bean-500));
+  background: linear-gradient(90deg, var(--accent), var(--accent));
 }
 
 /* ホームの「今日の作業時間」と「連続ログイン」を横に並べる */
@@ -513,12 +508,11 @@ button {
 
 .login-today {
   font-size: 0.8rem;
-  font-weight: 700;
   color: var(--text-sub);
 }
 
 .login-today.done {
-  color: var(--bean-700);
+  color: var(--accent);
 }
 
 .login-rule {
@@ -535,30 +529,27 @@ button {
 }
 
 .mode-label {
-  font-weight: 700;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .status-badge {
   padding: 2px 10px;
   border-radius: 999px;
-  background: #fff4d6;
-  color: #8a6100;
+  background: var(--rest-beige);
+  color: var(--on-gold);
   font-size: 0.8rem;
-  font-weight: 700;
 }
 
 .timer-card {
   padding: 14px 16px 12px;
   border-radius: 24px;
-  background: linear-gradient(160deg, var(--sky-500), var(--sky-700));
-  color: #fff;
+  background: linear-gradient(160deg, var(--accent), var(--accent));
+  color: var(--text);
   text-align: center;
-  box-shadow: 0 8px 24px rgb(47 127 179 / 0.3);
 }
 
 .timer-card.is-paused {
-  background: linear-gradient(160deg, #9aa8b3, #6d7b87);
+  background: var(--surface-card);
 }
 
 .timer-caption {
@@ -614,14 +605,14 @@ button {
  * 何も付いていないときは昼の色
  */
 .travel-map {
-  --map-ocean: #cfe7f6;
-  --map-land: #eef2d9;
-  --map-border: #b9b493;
-  --map-graticule: #ffffff;
-  --map-route: var(--sky-700);
-  --map-capital-fill: #ffffff;
+  --map-ocean: var(--map-day-sea);
+  --map-land: var(--map-day-land);
+  --map-border: var(--map-day-border);
+  --map-graticule: var(--white-soft);
+  --map-route: var(--accent);
+  --map-capital-fill: var(--lounge-text);
   --map-label: var(--text);
-  --map-label-halo: #ffffff;
+  --map-label-halo: var(--lounge-deep);
   position: relative;
   display: block;
   width: 100%;
@@ -629,33 +620,21 @@ button {
 }
 
 .travel-map.sky-dawn {
-  --map-ocean: #f2d3d6;
-  --map-land: #f8e6d0;
-  --map-border: #c9a58e;
-  --map-graticule: #fff5f2;
-  --map-route: #9a5b74;
-  --map-label: #4b2f3c;
+  --map-ocean: var(--map-dawn-sea);
+  --map-land: var(--map-dawn-land);
+  --map-border: var(--map-dawn-border);
 }
 
 .travel-map.sky-dusk {
-  --map-ocean: #e3b3a8;
-  --map-land: #f1d2b3;
-  --map-border: #b58a72;
-  --map-graticule: #fbe3d6;
-  --map-route: #7d4a6b;
-  --map-label: #3e2632;
-  --map-label-halo: #fff3ea;
+  --map-ocean: var(--map-dusk-sea);
+  --map-land: var(--map-dusk-land);
+  --map-border: var(--map-dusk-border);
 }
 
 .travel-map.sky-night {
-  --map-ocean: #1f3358;
-  --map-land: #34486c;
-  --map-border: #63789e;
-  --map-graticule: #8fa3c7;
-  --map-route: #a9c9ef;
-  --map-capital-fill: #e6eefa;
-  --map-label: #f1f5ff;
-  --map-label-halo: #14213d;
+  --map-ocean: var(--map-night-sea);
+  --map-land: var(--map-night-land);
+  --map-border: var(--map-night-border);
 }
 
 /* 地図・オーラ・キャラの3枚を、同じ大きさで重ねる */
@@ -675,13 +654,12 @@ button {
 /* オーラの粒：白っぽい粒も明るい地図の上で見えるよう、うっすら影をつける */
 .aura-canvas {
   pointer-events: none;
-  filter: drop-shadow(0 0 1px rgb(30 60 90 / 0.45));
 }
 
 .travel-map.is-empty {
   display: grid;
   place-items: center;
-  background: #d6ecf8;
+  background: var(--map-day-sea);
   color: var(--text-sub);
   font-size: 0.85rem;
 }
@@ -722,7 +700,7 @@ button {
 
 .map-route-done {
   fill: none;
-  stroke: var(--bean-600);
+  stroke: var(--accent);
   stroke-width: 3;
   stroke-linecap: round;
 }
@@ -740,11 +718,11 @@ button {
 }
 
 .map-capital-from circle {
-  stroke: var(--bean-600);
+  stroke: var(--accent);
 }
 
 .map-capital-to circle {
-  stroke: #e8735a;
+  stroke: var(--gold);
 }
 
 .map-capital text {
@@ -759,17 +737,16 @@ button {
 
 /* 地図の上のキャラ：丸いアイコンの形（SPEC §13.3）。白いふちと影 */
 .map-character {
-  filter: drop-shadow(0 2px 2px rgb(20 40 60 / 0.35));
 }
 
 .map-character-ring {
-  fill: #ffffff;
+  fill: var(--gold);
 }
 
 /* 押した首都の名前（SPEC §13.2） */
 .map-capital-tag circle {
   fill: none;
-  stroke: #e8735a;
+  stroke: var(--gold);
   stroke-width: 2;
 }
 
@@ -803,12 +780,11 @@ button {
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.92);
-  color: var(--sky-700);
+  background: var(--glass-panel);
+  color: var(--accent);
   font-size: 1.2rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 1px 3px rgb(20 40 60 / 0.2);
   touch-action: manipulation;
 }
 
@@ -820,10 +796,9 @@ button {
 .map-zoom-label {
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.85);
-  color: var(--sky-700);
+  background: var(--glass-panel);
+  color: var(--accent);
   font-size: 0.75rem;
-  font-weight: 700;
   pointer-events: none;
 }
 
@@ -850,7 +825,7 @@ button {
 
 .travel-eta strong {
   font-size: 1.25rem;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .travel-eta-time {
@@ -867,7 +842,7 @@ button {
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  background: #fbefdc;
+  background: var(--cafe-wall);
 }
 
 /* 「カフェで休憩中」「休憩 0:00」の枠：画像の下のほうに重ねる（SPEC §13.4） */
@@ -880,13 +855,12 @@ button {
   justify-content: space-between;
   align-items: center;
   padding: 4px 12px;
-  border: 2px solid #b5865a;
+  border: 1px solid var(--lounge-text);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.88);
-  box-shadow: 0 1px 4px rgb(90 60 30 / 0.25);
+  background: var(--glass-deep);
   font-size: 0.85rem;
   font-weight: 700;
-  color: #7a5236;
+  color: var(--lounge-text);
 }
 
 .rest-time {
@@ -920,15 +894,15 @@ button {
   gap: 4px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: #f3e9df;
-  color: #6f4630;
+  background: var(--surface-card);
+  color: var(--accent);
   font-size: 0.85rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .bean-pending {
-  color: var(--bean-700);
+  color: var(--accent);
   font-size: 0.78rem;
 }
 
@@ -949,8 +923,8 @@ button {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #f3e9df;
-  color: #6f4630;
+  background: var(--surface-deep);
+  color: var(--accent);
 }
 
 .bean-card-main {
@@ -967,8 +941,7 @@ button {
 
 .bean-card-hint {
   font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 /* 豆とかけら */
@@ -1012,7 +985,7 @@ button {
   margin: 0;
   padding: 8px 12px;
   border-radius: 12px;
-  background: #fff4e0;
+  background: var(--surface-deep);
   color: var(--text);
   font-size: 0.88rem;
   line-height: 1.5;
@@ -1020,15 +993,13 @@ button {
 
 .season-pickup-label {
   display: block;
-  font-weight: 700;
-  color: #b4650f;
+  color: var(--accent);
 }
 
 .rate-details summary {
   cursor: pointer;
-  color: var(--sky-700);
+  color: var(--accent);
   font-size: 0.85rem;
-  font-weight: 700;
 }
 
 .rate-list {
@@ -1051,7 +1022,7 @@ button {
   aspect-ratio: 3 / 2;
   border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(180deg, #a9d3ee 0%, #d8ecf9 100%);
+  background: var(--surface-deep);
 }
 
 .aura-stage-canvas {
@@ -1067,14 +1038,13 @@ button {
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #a9d3ee 0%, #d8ecf9 100%);
+  background: var(--surface-deep);
 }
 
 .aura-icon-canvas {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 1px rgb(30 60 90 / 0.45));
 }
 
 /* レア度の札 */
@@ -1083,33 +1053,32 @@ button {
   min-width: 2.4em;
   padding: 0 6px;
   border-radius: 6px;
-  color: #fff;
+  color: var(--on-gold);
   font-size: 0.72rem;
-  font-weight: 800;
   line-height: 1.6;
   text-align: center;
   white-space: nowrap;
 }
 
 .rarity-n {
-  background: #8d9aa5;
+  background: var(--rarity-n);
 }
 
 .rarity-r {
-  background: #4a9fd8;
+  background: var(--rarity-r);
 }
 
 .rarity-sr {
-  background: #a77bd0;
+  background: var(--rarity-sr);
 }
 
 .rarity-ssr {
-  background: linear-gradient(135deg, #f2b632, #f7d774);
-  color: #5c4100;
+  background: var(--rarity-ssr);
+  color: var(--on-gold);
 }
 
 .rarity-secret {
-  background: linear-gradient(135deg, #7a3cc4, #d8457a);
+  background: linear-gradient(135deg, var(--secret-purple), var(--secret-pink));
 }
 
 /* 持っているオーラ */
@@ -1128,8 +1097,7 @@ button {
 
 .owned-series {
   font-size: 0.8rem;
-  font-weight: 700;
-  color: #7a3cc4;
+  color: var(--rarity-sr);
 }
 
 .owned-count {
@@ -1157,14 +1125,14 @@ button {
   padding: 8px 4px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface-card);
   font-size: 0.78rem;
   line-height: 1.3;
 }
 
 .owned-tile.is-equipped {
-  border-color: var(--bean-500);
-  outline: 2px solid var(--bean-500);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -1179,14 +1147,13 @@ button {
   right: 4px;
   padding: 0 5px;
   border-radius: 6px;
-  background: var(--bean-500);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 0.62rem;
-  font-weight: 700;
 }
 
 .owned-group.is-secret .aura-icon {
-  background: linear-gradient(180deg, #2a1a52 0%, #4a2f7d 100%);
+  background: linear-gradient(180deg, var(--secret-sky-top) 0%, var(--secret-sky-bottom) 100%);
 }
 
 /* かけらで交換 */
@@ -1257,49 +1224,48 @@ button {
 .aura-result-series {
   margin-top: -8px;
   font-size: 0.85rem;
-  font-weight: 700;
   letter-spacing: 0.1em;
 }
 
 .rarity-frame-sr {
-  border: 2px solid #c9a8e8;
+  border: 2px solid var(--rarity-sr);
 }
 
 .rarity-frame-ssr {
-  border: 2px solid #f2c94c;
+  border: 2px solid var(--rarity-ssr);
 }
 
 /* シークレットを手に入れたときの専用の演出（SPEC §8.4） */
 .aura-result.is-secret {
-  background: radial-gradient(circle at 50% 25%, #43246e 0%, #1b0f33 70%);
-  color: #f6eaff;
-  border: 2px solid #d8a6ff;
+  background: radial-gradient(circle at 50% 25%, var(--secret-glow-center) 0%, var(--secret-glow-edge) 70%);
+  color: var(--secret-text);
+  border: 2px solid var(--secret-border);
   animation:
     aura-pop 0.35s ease-out,
     secret-glow 1.6s ease-in-out infinite alternate;
 }
 
 .is-secret .dialog-title {
-  color: #ffd2f0;
-  text-shadow: 0 0 12px rgb(255 111 207 / 0.9);
+  color: var(--secret-title);
+  text-shadow: 0 0 12px var(--secret-title-glow);
 }
 
 .is-secret .aura-result-series {
-  color: #e9c6ff;
+  color: var(--secret-sub);
 }
 
 .is-secret .aura-result-note {
-  color: #e2d3f0;
+  color: var(--secret-note);
 }
 
 .is-secret .aura-stage {
-  background: linear-gradient(180deg, #24164a 0%, #4a2f7d 100%);
+  background: linear-gradient(180deg, var(--secret-sky-top) 0%, var(--secret-sky-bottom) 100%);
 }
 
 .is-secret .btn-secondary {
   background: transparent;
-  border-color: #8a6bb8;
-  color: #f6eaff;
+  border-color: var(--secret-button-border);
+  color: var(--secret-text);
 }
 
 @keyframes aura-pop {
@@ -1315,10 +1281,10 @@ button {
 
 @keyframes secret-glow {
   from {
-    box-shadow: 0 0 20px rgb(216 166 255 / 0.35), 0 12px 40px rgb(20 40 60 / 0.3);
+    box-shadow: 0 0 20px var(--secret-glow-1);
   }
   to {
-    box-shadow: 0 0 44px rgb(255 111 207 / 0.7), 0 12px 40px rgb(20 40 60 / 0.3);
+    box-shadow: 0 0 44px var(--secret-glow-2);
   }
 }
 
@@ -1354,7 +1320,7 @@ button {
 
 .day-total {
   font-weight: 700;
-  color: var(--bean-700);
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1368,13 +1334,12 @@ button {
 }
 
 .entry {
-  background: var(--card);
+  background: var(--surface-card);
   border-radius: 14px;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  box-shadow: 0 1px 3px rgb(47 127 179 / 0.08);
 }
 
 .entry-top {
@@ -1467,7 +1432,7 @@ button {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgb(20 40 60 / 0.45);
+  background: var(--scrim);
   z-index: 20;
 }
 
@@ -1476,17 +1441,16 @@ button {
   max-width: 360px;
   padding: 24px 20px 20px;
   border-radius: 20px;
-  background: #fff;
+  background: var(--surface-card);
   text-align: center;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  box-shadow: 0 12px 40px rgb(20 40 60 / 0.3);
 }
 
 .dialog-title {
   font-size: 1.3rem;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .dialog-message {
@@ -1500,14 +1464,14 @@ button {
   gap: 6px;
   padding: 12px;
   border-radius: 12px;
-  background: var(--sky-50);
+  background: var(--surface-deep);
   margin-bottom: 8px;
 }
 
 .result-travel-title {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .arrival-list {
@@ -1529,8 +1493,7 @@ button {
 }
 
 .result-beans {
-  font-weight: 700;
-  color: #6f4630;
+  color: var(--accent);
 }
 
 .result-beans-detail {
@@ -1541,7 +1504,7 @@ button {
 
 .result-lap {
   font-weight: 700;
-  color: var(--bean-700);
+  color: var(--accent);
 }
 
 /* 設定：出典 */
@@ -1555,7 +1518,7 @@ button {
 }
 
 .credit-list a {
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 /* ---------------- 天気・空（フェーズ5。SPEC §12） ---------------- */
@@ -1579,7 +1542,7 @@ button {
 }
 
 .weather-now svg {
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .weather-local {
@@ -1603,16 +1566,15 @@ button {
   justify-content: center;
   gap: 6px;
   padding: 8px 12px;
-  background: rgb(20 40 60 / 0.55);
+  background: var(--scrim);
   animation: arrival-in 0.35s ease-out;
 }
 
 .arrival-title {
   margin: 0;
-  color: #ffffff;
+  color: var(--white);
   font-size: 1.1rem;
   font-weight: 700;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
 }
 
 .postcard-art {
@@ -1620,8 +1582,7 @@ button {
   width: 100%;
   height: auto;
   border-radius: 10px;
-  box-shadow: 0 4px 14px rgb(10 30 50 / 0.35);
-  background: #ffffff;
+  background: var(--paper-card);
 }
 
 .arrival-card {
@@ -1638,7 +1599,7 @@ button {
 }
 
 .arrival-actions .btn-text {
-  color: #ffffff;
+  color: var(--white);
 }
 
 .arrival-close {
@@ -1686,14 +1647,14 @@ button {
 }
 
 .souvenir-stars {
-  color: #e8a21a;
+  color: var(--accent);
   font-size: 0.8rem;
   letter-spacing: 0.05em;
   white-space: nowrap;
 }
 
 .souvenir-stars-empty {
-  color: #cdd6dd;
+  color: var(--text-muted);
 }
 
 /* 着いた首都で手に入れたおみやげの1行 */
@@ -1712,7 +1673,6 @@ button {
 }
 
 .souvenir-line-name {
-  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -1722,20 +1682,19 @@ button {
   padding: 1px 8px;
   border-radius: 999px;
   font-size: 0.72rem;
-  font-weight: 800;
   white-space: nowrap;
-  background: #eef1f4;
+  background: var(--surface-deep);
   color: var(--text-sub);
 }
 
 .souvenir-line.is-new .souvenir-line-kind {
-  background: var(--bean-500);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .souvenir-line.is-duplicate .souvenir-line-kind {
-  background: #f3e6d6;
-  color: #6f4630;
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .souvenir-line.is-notReady .souvenir-line-name {
@@ -1755,7 +1714,7 @@ button {
 .arrival-stamp {
   padding: 4px 10px 4px 6px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.95);
+  background: var(--paper-card);
   font-size: 0.85rem;
   animation: arrival-card-in 0.5s ease-out 0.3s backwards;
 }
@@ -1775,14 +1734,13 @@ button {
   flex-direction: column;
   line-height: 1.25;
   font-size: 0.78rem;
-  font-weight: 700;
   color: var(--text-sub);
 }
 
 /* ハガキの下に並べるので、地図の中に収まるよう少し小さくする */
 /* おみやげとスタンプが並ぶぶん、下の文字が透けて読みにくくならないよう、背景を少し濃くする */
 .arrival-overlay:has(.arrival-gifts) {
-  background: rgb(20 40 60 / 0.74);
+  background: var(--scrim-strong);
 }
 
 .arrival-overlay:has(.arrival-gifts) .arrival-card {
@@ -1813,8 +1771,7 @@ button {
   /* 首都名が長くて折り返しても、いつも右端にそろえる */
   margin-left: auto;
   font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .arrival-item .souvenir-line {
@@ -1855,12 +1812,12 @@ button {
 }
 
 .zukan-tile.is-unknown .owned-name {
-  color: #a3aeb7;
+  color: var(--text-muted);
 }
 
 /* まだ持っていないオーラの影 */
 .aura-icon.is-silhouette {
-  background: #eef2f5;
+  background: var(--surface-deep);
 }
 
 .aura-icon.is-silhouette .aura-icon-canvas {
@@ -1871,9 +1828,9 @@ button {
 .aura-icon.is-hidden {
   display: grid;
   place-items: center;
-  color: #d9c8f2;
+  color: var(--secret-hidden);
   font-size: 1.3rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* おみやげ図鑑 */
@@ -1921,7 +1878,7 @@ button {
   padding: 8px 4px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface-card);
   font: inherit;
   font-size: 0.75rem;
   line-height: 1.3;
@@ -1934,8 +1891,8 @@ button.souvenir-slot {
 }
 
 .souvenir-slot.is-unknown {
-  background: #f7f9fa;
-  color: #a3aeb7;
+  background: var(--surface-deep);
+  color: var(--text-muted);
 }
 
 .souvenir-slot-name {
@@ -1962,7 +1919,7 @@ button.souvenir-slot {
   gap: 4px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: var(--sky-50);
+  background: var(--surface-deep);
   font-size: 0.85rem;
 }
 
@@ -1990,7 +1947,7 @@ button.souvenir-slot {
 }
 
 .souvenir-detail-source a {
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 /* 世界地図（訪れた国の塗りつぶし） */
@@ -2002,37 +1959,37 @@ button.souvenir-slot {
 }
 
 .zukan-map-ocean {
-  fill: #dcebf5;
+  fill: var(--zukan-sea);
 }
 
 .zukan-map-sphere {
-  fill: #cfe7f6;
+  fill: var(--zukan-sea);
 }
 
 .zukan-map-graticule {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--paper-card);
   stroke-width: 0.4;
   opacity: 0.7;
 }
 
 .zukan-map-land {
-  fill: #eef0e6;
+  fill: var(--zukan-land);
 }
 
 .zukan-map-land.is-visited {
-  fill: #8fcb73;
+  fill: var(--mustard);
 }
 
 .zukan-map-border {
   fill: none;
-  stroke: #b7b9a5;
+  stroke: var(--paper-line);
   stroke-width: 0.35;
 }
 
 .zukan-map-dot {
-  fill: #e0573b;
-  stroke: #ffffff;
+  fill: var(--ticket-red);
+  stroke: var(--paper-card);
   stroke-width: 0.8;
 }
 
@@ -2047,10 +2004,9 @@ button.souvenir-slot {
 .visited-chip {
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--bean-100);
-  color: var(--bean-700);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 0.8rem;
-  font-weight: 700;
 }
 
 /* スタンプ帳（パスポート風） */
@@ -2062,9 +2018,9 @@ button.souvenir-slot {
   gap: 10px 6px;
   border-radius: 12px;
   background:
-    repeating-linear-gradient(180deg, transparent 0 27px, rgb(160 140 100 / 0.12) 27px 28px),
-    #fbf6e9;
-  border: 1px solid #eadfc4;
+    repeating-linear-gradient(180deg, transparent 0 27px, var(--accent-soft) 27px 28px),
+    var(--paper-card);
+  border: 1px solid var(--paper-line);
 }
 
 .stamp-slot {
@@ -2082,7 +2038,6 @@ button.souvenir-slot {
 
 .stamp-name {
   font-size: 0.78rem;
-  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -2093,7 +2048,7 @@ button.souvenir-slot {
 }
 
 .stamp-slot.is-empty .stamp-name {
-  color: #a3aeb7;
+  color: var(--text-muted);
 }
 
 /* ポストカード図鑑 */
@@ -2141,11 +2096,10 @@ button.souvenir-slot {
 .hero-badge {
   padding: 2px 14px;
   border-radius: 999px;
-  background: #fff7e0;
-  border: 1px solid #f0d48a;
-  color: #7a5a00;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
   font-size: 0.85rem;
-  font-weight: 700;
 }
 
 .records-tabs .segment {
@@ -2171,13 +2125,13 @@ button.souvenir-slot {
 .diary-arrivals {
   padding: 10px 14px;
   border-radius: 14px;
-  background: var(--sky-100);
+  background: var(--surface-deep);
 }
 
 .diary-section-title {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .diary-arrival-list {
@@ -2241,8 +2195,8 @@ button.souvenir-slot {
   height: 40px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
-  color: var(--sky-700);
+  background: var(--surface-card);
+  color: var(--accent);
   font-size: 1.4rem;
   line-height: 1;
 }
@@ -2308,33 +2262,33 @@ button.souvenir-slot {
 }
 
 .rank-bronze {
-  background: #f5e6d8;
-  border-color: #dcb796;
-  color: #7a4a24;
+  background: var(--rank-bronze);
+  border-color: var(--rank-bronze);
+  color: var(--paper-card);
 }
 
 .rank-silver {
-  background: #eceff2;
-  border-color: #c3ccd3;
-  color: #4b5660;
+  background: var(--rank-silver);
+  border-color: var(--rank-silver);
+  color: var(--ink);
 }
 
 .rank-gold {
-  background: #fdf1c7;
-  border-color: #e8c55a;
-  color: #7a5a00;
+  background: var(--rank-gold);
+  border-color: var(--rank-gold);
+  color: var(--ink);
 }
 
 .rank-platinum {
-  background: #d9f3ef;
-  border-color: #86cfc5;
-  color: #1d6660;
+  background: var(--rank-platinum);
+  border-color: var(--rank-platinum);
+  color: var(--ink);
 }
 
 .rank-diamond {
-  background: #dcebff;
-  border-color: #84b9f3;
-  color: #1757ac;
+  background: var(--rank-diamond);
+  border-color: var(--rank-diamond);
+  color: var(--ink);
 }
 
 .stats-card {
@@ -2398,12 +2352,12 @@ button.souvenir-slot {
 }
 
 .day-chart-grid {
-  stroke: #e6edf2;
+  stroke: var(--line);
   stroke-width: 1;
 }
 
 .day-chart-baseline {
-  stroke: #c5d2dc;
+  stroke: var(--text-muted);
   stroke-width: 1;
 }
 
@@ -2420,12 +2374,12 @@ button.souvenir-slot {
 }
 
 .day-chart-bar {
-  fill: #257de0;
+  fill: var(--gold);
   transition: fill 0.15s;
 }
 
 .day-chart-bar.is-selected {
-  fill: #1757ac;
+  fill: var(--lounge-text);
 }
 
 .day-chart-hit {
@@ -2435,13 +2389,13 @@ button.souvenir-slot {
 }
 
 .day-chart-hit:focus-visible {
-  stroke: var(--sky-700);
+  stroke: var(--accent);
   stroke-width: 1.5;
 }
 
 .day-chart-table summary {
   font-size: 0.8rem;
-  color: var(--sky-700);
+  color: var(--accent);
   cursor: pointer;
 }
 
@@ -2496,7 +2450,7 @@ button.souvenir-slot {
 
 .tag-bar-name .tag-dot {
   flex: none;
-  background: #b7c3cc;
+  background: var(--text-muted);
 }
 
 .tag-bar-value {
@@ -2516,7 +2470,7 @@ button.souvenir-slot {
   grid-column: 1 / -1;
   height: 8px;
   border-radius: 999px;
-  background: var(--sky-100);
+  background: var(--surface-deep);
   overflow: hidden;
 }
 
@@ -2525,7 +2479,7 @@ button.souvenir-slot {
   height: 100%;
   min-width: 4px;
   border-radius: 999px;
-  background: #b7c3cc;
+  background: var(--text-muted);
 }
 
 /* カレンダー（ヒートマップ）。色は1つの色相を薄い→濃いの5段階（配色チェック済み） */
@@ -2565,37 +2519,37 @@ button.souvenir-slot {
 }
 
 .level-0 {
-  background: #eef3f7;
+  background: var(--heat-0);
   color: var(--text-sub);
 }
 
 .level-1 {
-  background: #84b9f3;
-  color: #13263a;
+  background: var(--heat-1);
+  color: var(--lounge-text);
 }
 
 .level-2 {
-  background: #519ced;
-  color: #0d1d2e;
+  background: var(--heat-2);
+  color: var(--lounge-text);
 }
 
 .level-3 {
-  background: #2370cd;
-  color: #fff;
+  background: var(--heat-3);
+  color: var(--lounge-text);
 }
 
 .level-4 {
-  background: #1757ac;
-  color: #fff;
+  background: var(--heat-4);
+  color: var(--on-gold);
 }
 
 .level-5 {
-  background: #0e3d7e;
-  color: #fff;
+  background: var(--heat-5);
+  color: var(--on-gold);
 }
 
 .calendar-day.is-today {
-  box-shadow: inset 0 0 0 2px var(--bean-500);
+  box-shadow: inset 0 0 0 2px var(--lounge-text);
   font-weight: 700;
 }
 
@@ -2606,7 +2560,7 @@ button.souvenir-slot {
 
 .calendar-day.is-future {
   background: transparent;
-  color: #c3ccd3;
+  color: var(--text-muted);
 }
 
 .calendar-readout {
@@ -2659,7 +2613,7 @@ button.souvenir-slot {
 .title-card-value {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #7a5a00;
+  color: var(--accent);
 }
 
 .achievement-group {
@@ -2691,12 +2645,12 @@ button.souvenir-slot {
   width: 1.4em;
   font-size: 1.2rem;
   line-height: 1.3;
-  color: #c3ccd3;
+  color: var(--text-muted);
   text-align: center;
 }
 
 .achievement.is-achieved .achievement-mark {
-  color: #e0a800;
+  color: var(--accent);
 }
 
 .achievement-body {
@@ -2720,9 +2674,8 @@ button.souvenir-slot {
   margin-left: 8px;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #eceff2;
+  background: var(--surface-deep);
   font-size: 0.7rem;
-  font-weight: 700;
   color: var(--text-sub);
 }
 
@@ -2744,18 +2697,16 @@ button.souvenir-slot {
 }
 
 .achievement-title {
-  font-weight: 700;
-  color: #7a5a00;
+  color: var(--accent);
 }
 
 .achievement-equipped {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #fff7e0;
-  border: 1px solid #f0d48a;
+  background: transparent;
+  border: 1px solid var(--accent);
   font-size: 0.72rem;
-  font-weight: 700;
-  color: #7a5a00;
+  color: var(--accent);
 }
 
 .achievement-done .btn-text {
@@ -2773,7 +2724,7 @@ button.souvenir-slot {
   flex: 1;
   height: 6px;
   border-radius: 999px;
-  background: var(--sky-100);
+  background: var(--surface-deep);
   overflow: hidden;
 }
 
@@ -2781,7 +2732,7 @@ button.souvenir-slot {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--sky-500);
+  background: var(--accent);
 }
 
 .achievement-count {
@@ -2797,12 +2748,12 @@ button.souvenir-slot {
   gap: 4px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #fff7e0;
+  background: var(--surface-deep);
   text-align: left;
 }
 
 .result-awards .result-travel-title {
-  color: #7a5a00;
+  color: var(--accent);
 }
 
 .result-award-list {
@@ -2849,7 +2800,7 @@ button.souvenir-slot {
 
 .week-result-up {
   font-weight: 700;
-  color: var(--bean-700);
+  color: var(--accent);
 }
 
 .week-result-down {
@@ -2858,7 +2809,7 @@ button.souvenir-slot {
 
 .week-result-best {
   font-weight: 700;
-  color: #7a5a00;
+  color: var(--accent);
 }
 
 /* ---------------- キャラ（フェーズ8。SPEC §9） ---------------- */
@@ -2879,7 +2830,7 @@ button.souvenir-slot {
 /* ホームのキャラ（登録したキャラの画像は、形がいろいろなので白い丸の中に収める） */
 .hero-icon.is-character {
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface-deep);
   object-fit: contain;
   padding: 4px;
 }
@@ -2912,7 +2863,7 @@ button.souvenir-slot {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: var(--sky-100);
+  background: var(--surface-deep);
   object-fit: contain;
   padding: 4px;
 }
@@ -2920,7 +2871,7 @@ button.souvenir-slot {
 .character-current-name {
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .character-list {
@@ -2948,7 +2899,7 @@ button.souvenir-slot {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: var(--sky-50);
+  background: var(--surface-deep);
   object-fit: contain;
 }
 
@@ -2984,19 +2935,18 @@ button.souvenir-slot {
 .character-item-badge {
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--bean-100);
-  color: var(--bean-700);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 0.8rem;
-  font-weight: 700;
   white-space: nowrap;
 }
 
 .character-notice {
   padding: 10px 12px;
   border-radius: 12px;
-  background: #fff7e0;
-  border: 1px solid #f0d48a;
-  color: #5c4500;
+  background: var(--surface-deep);
+  border: 1px solid var(--line);
+  color: var(--text-sub);
   font-size: 0.8rem;
   text-align: left;
 }
@@ -3034,7 +2984,7 @@ button.souvenir-slot {
   height: 64px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: repeating-conic-gradient(#eef3f7 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+  background: repeating-conic-gradient(var(--surface-deep) 0 25%, var(--surface-card) 0 50%) 0 0 / 16px 16px;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -3078,8 +3028,8 @@ button.souvenir-slot {
 .character-slot-required {
   padding: 0 8px;
   border-radius: 999px;
-  background: var(--sky-100);
-  color: var(--sky-700);
+  background: var(--surface-deep);
+  color: var(--accent);
   font-size: 0.72rem;
 }
 
@@ -3117,7 +3067,7 @@ label.btn.is-disabled {
 .rest-character-scene {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #f6e3c8 0%, #fbefdc 62%, #c99a6b 62%, #b5865a 100%);
+  background: linear-gradient(180deg, var(--cafe-wall-top) 0%, var(--cafe-wall) 62%, var(--cafe-floor) 62%, var(--cafe-floor-dark) 100%);
 }
 
 .rest-character {
@@ -3139,12 +3089,10 @@ label.btn.is-disabled {
   width: 56px;
   height: 56px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
 }
 
 /* 設定：東方Projectの二次創作であること */
 .fan-work-notice {
-  font-weight: 700;
 }
 
 /* ---------------- フェーズ9：全世界の旅 ---------------- */
@@ -3154,8 +3102,8 @@ label.btn.is-disabled {
   margin: 8px 0;
   padding: 8px 10px;
   border-radius: 10px;
-  background: #e8f3ff;
-  color: #1b4d80;
+  background: var(--next-bg);
+  color: var(--next-text);
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -3176,8 +3124,8 @@ label.btn.is-disabled {
   margin: 0;
   padding: 8px 10px;
   border-radius: 10px;
-  background: #fff4e0;
-  color: #8a4b08;
+  background: var(--surface-deep);
+  color: var(--accent);
   font-size: 0.85rem;
 }
 
@@ -3187,13 +3135,12 @@ label.btn.is-disabled {
   gap: 8px;
   padding: 10px;
   border-radius: 12px;
-  background: #eef7ee;
+  background: var(--surface-deep);
 }
 
 .backup-file {
   margin: 0;
   font-size: 0.85rem;
-  font-weight: 700;
   word-break: break-all;
 }
 
@@ -3221,7 +3168,7 @@ label.btn.is-disabled {
 /* 開いているかどうかの印（右はし） */
 .guide-summary::after {
   content: '＋';
-  color: var(--sky-700);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -3240,7 +3187,7 @@ label.btn.is-disabled {
 .guide-heading {
   margin: 4px 0 0;
   font-size: 0.95rem;
-  color: var(--sky-700);
+  color: var(--accent);
 }
 
 .guide-steps,
@@ -3272,6 +3219,5 @@ label.btn.is-disabled {
 
 .guide-table th {
   color: var(--text-sub);
-  font-weight: 600;
-  background: var(--sky-50);
+  background: var(--surface-deep);
 }
