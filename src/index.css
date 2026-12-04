@@ -3064,3 +3064,9 @@ label.btn.is-disabled {
   font-size: 0.85rem;
   line-height: 1.5;
 }
+
+/* 到着のお知らせの国旗（端末の国旗の絵文字。SPEC §14.1） */
+.arrival-flag {
+  font-size: 1.9rem;
+  line-height: 1;
+}
