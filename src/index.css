@@ -1764,6 +1764,151 @@ button {
   border: 2px solid var(--rarity-ssr);
 }
 
+/* ガチャの搭乗券（B案。DESIGN.md §5.2）：左が本体、右がミシン目で切れる半券 */
+.boarding-pass {
+  display: flex;
+  width: 100%;
+  max-width: 340px;
+  min-height: 180px;
+  animation: aura-pop var(--dur-normal) ease-out;
+}
+
+.boarding-main,
+.boarding-stub {
+  border: var(--border-b);
+  background: var(--paper-card);
+  color: var(--ink);
+}
+
+/* ミシン目の上下に、半円の切り欠き（本体の右の角・半券の左の角） */
+.boarding-main {
+  --notch: 9px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-right: none;
+  border-radius: var(--radius-ticket) 0 0 var(--radius-ticket);
+  overflow: hidden;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 100% 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+}
+
+.boarding-band {
+  padding: var(--space-2) var(--space-4);
+  background: var(--ticket-red);
+  color: var(--paper-card);
+  font-family: var(--font-display);
+  font-size: var(--fs-14);
+  letter-spacing: 0.08em;
+}
+
+.boarding-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+}
+
+.boarding-label {
+  font-size: var(--fs-11);
+  font-weight: 700;
+  color: var(--ink-sub);
+  letter-spacing: 0.1em;
+}
+
+.boarding-dest {
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  line-height: 1.2;
+}
+
+.boarding-dest.is-secret {
+  color: var(--secret-purple);
+}
+
+.boarding-hint {
+  font-size: var(--fs-11);
+  color: var(--ink-sub);
+}
+
+.boarding-stub {
+  --notch: 9px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 72px;
+  padding: 0;
+  border-left: 2px dashed var(--perforation);
+  border-radius: 0 var(--radius-ticket) var(--radius-ticket) 0;
+  cursor: pointer;
+  touch-action: pan-y;
+  transition:
+    transform var(--dur-long) ease-in,
+    opacity var(--dur-long) ease-in;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 0, transparent 98%, var(--ink)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at 0 100%, transparent 98%, var(--ink)) bottom / 100% 51% no-repeat;
+}
+
+.boarding-stub-text {
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-size: var(--fs-16);
+  letter-spacing: 0.3em;
+  color: var(--ticket-red);
+}
+
+/* 半券が、ミシン目から切れて飛んでいく */
+.boarding-pass.is-torn .boarding-stub {
+  transform: translate(48px, 16px) rotate(14deg);
+  opacity: 0;
+}
+
+/* 出てきたオーラの光（レア度の色。DESIGN.md §2.3） */
+.aura-result-glow {
+  --glow: var(--rarity-n);
+  border-radius: var(--radius-card);
+  animation: rarity-glow var(--dur-long) ease-out;
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.glow-r {
+  --glow: var(--rarity-r);
+}
+
+.glow-sr {
+  --glow: var(--rarity-sr);
+}
+
+.glow-ssr {
+  --glow: var(--rarity-ssr);
+}
+
+.glow-secret {
+  --glow: var(--secret-glow-1);
+}
+
+@keyframes rarity-glow {
+  from {
+    box-shadow: 0 0 0 var(--glow);
+    transform: scale(0.9);
+  }
+  60% {
+    box-shadow: 0 0 40px var(--glow);
+  }
+}
+
 /* シークレットを手に入れたときの専用の演出（SPEC §8.4） */
 .aura-result.is-secret {
   background: radial-gradient(circle at 50% 25%, var(--secret-glow-center) 0%, var(--secret-glow-edge) 70%);
@@ -1819,8 +1964,14 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .aura-result,
-  .aura-result.is-secret {
+  .aura-result.is-secret,
+  .boarding-pass,
+  .aura-result-glow {
     animation: none;
+  }
+
+  .boarding-stub {
+    transition: none;
   }
 }
 
@@ -2110,56 +2261,212 @@ button {
 
 /* ---------------- 到着ポストカード（SPEC §14.2） ---------------- */
 
-/* 作業中に首都に着いた瞬間に、地図の上に出すハガキ */
+/* 作業中に首都に着いた瞬間に出す、B案の入国カード（DESIGN.md §5.1） */
 .arrival-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 25;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
-  background: var(--scrim);
-  animation: arrival-in 0.35s ease-out;
+  padding: calc(env(safe-area-inset-top) + var(--space-3)) var(--space-3) calc(env(safe-area-inset-bottom) + var(--space-3));
+  overflow-y: auto;
+  background: var(--scrim-strong);
+  animation: arrival-in var(--dur-normal) ease-out;
+}
+
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 340px);
+  margin: auto;
+  border: var(--border-b);
+  border-radius: var(--radius-ticket);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+/* 上の赤い帯：国旗と「○○に到着！」 */
+.entry-card-band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--ticket-red);
+  color: var(--paper-card);
 }
 
 .arrival-title {
   margin: 0;
-  color: var(--white);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--fs-16);
+  line-height: 1.3;
 }
 
-.postcard-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
+.entry-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+/* ハガキ：白いふちを付け、少し傾ける。右下に消印 */
+.entry-card-postcard {
+  position: relative;
+  padding-bottom: var(--space-2);
+}
+
+.entry-card .arrival-card {
+  padding: 6px;
+  border: 1px solid var(--paper-line);
+  border-radius: 4px;
   background: var(--paper-card);
+  transform: rotate(-2deg);
+  animation: entry-postcard-in var(--dur-long) ease-out;
 }
 
-.arrival-card {
-  width: min(100%, 300px);
-  animation: arrival-card-in 0.5s ease-out;
+/* 消印：赤い破線の丸に首都名（ローマ字）と日付。「ポン」と押される */
+.postmark {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 78px;
+  height: 78px;
+  border: 2px dashed var(--ticket-red);
+  border-radius: 50%;
+  color: var(--ticket-red);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  transform: rotate(-12deg);
+  animation: postmark-in var(--dur-normal) ease-out var(--dur-long) backwards;
+  pointer-events: none;
+}
+
+.postmark-name {
+  display: flex;
+  flex-direction: column;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.postmark-date {
+  padding-top: 2px;
+  border-top: 1px solid var(--ticket-red);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes postmark-in {
+  from {
+    transform: scale(1.4) rotate(0deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(-12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes entry-postcard-in {
+  from {
+    transform: translateY(12px) rotate(-5deg) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-2deg);
+    opacity: 1;
+  }
+}
+
+/* おみやげの切手（ふちがギザギザ。CSS の mask で作る） */
+.souvenir-stamp {
+  position: relative;
+  flex: 0 0 auto;
+  animation: arrival-card-in var(--dur-long) ease-out var(--dur-normal) backwards;
+}
+
+.souvenir-stamp-paper {
+  --edge: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 96px;
+  padding: calc(var(--edge) * 2.5) var(--space-2);
+  background: var(--paper-card);
+  color: var(--ink);
+  text-align: center;
+  -webkit-mask:
+    radial-gradient(var(--edge), transparent 98%, var(--ink)) round calc(-1.5 * var(--edge)) calc(-1.5 * var(--edge)) /
+      calc(3 * var(--edge)) calc(3 * var(--edge)),
+    linear-gradient(var(--ink) 0 0) no-repeat 50% / calc(100% - 3 * var(--edge)) calc(100% - 3 * var(--edge));
+  mask:
+    radial-gradient(var(--edge), transparent 98%, var(--ink)) round calc(-1.5 * var(--edge)) calc(-1.5 * var(--edge)) /
+      calc(3 * var(--edge)) calc(3 * var(--edge)),
+    linear-gradient(var(--ink) 0 0) no-repeat 50% / calc(100% - 3 * var(--edge)) calc(100% - 3 * var(--edge));
+}
+
+.souvenir-stamp-stars {
+  color: var(--ticket-red);
+  font-size: var(--fs-11);
+  letter-spacing: 0.05em;
+}
+
+.souvenir-stamp-name {
+  font-size: var(--fs-11);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.souvenir-stamp-kind {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--ink-sub);
+  color: var(--paper-card);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.souvenir-stamp.is-new .souvenir-stamp-kind {
+  background: var(--ticket-red);
+}
+
+.souvenir-stamp.is-duplicate .souvenir-stamp-kind {
+  background: var(--ink);
+}
+
+.souvenir-stamp.is-notReady .souvenir-stamp-name {
+  color: var(--ink-sub);
 }
 
 .arrival-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 4px 10px;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
 .arrival-actions .btn-text {
-  color: var(--white);
+  align-self: center;
+  color: var(--ink-sub);
 }
 
 .arrival-close {
-  min-height: 36px;
-  padding: 6px 18px;
+  min-height: 40px;
+  padding: 0 var(--space-4);
 }
 
 @keyframes arrival-in {
@@ -2173,7 +2480,7 @@ button {
 
 @keyframes arrival-card-in {
   from {
-    transform: translateY(12px) rotate(-3deg) scale(0.92);
+    transform: translateY(12px) scale(0.92);
     opacity: 0;
   }
   to {
@@ -2184,7 +2491,10 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .arrival-overlay,
-  .arrival-card {
+  .entry-card .arrival-card,
+  .postmark,
+  .souvenir-stamp,
+  .arrival-stamp {
     animation: none;
   }
 
@@ -2192,6 +2502,14 @@ button {
   .map-land {
     transition: none;
   }
+}
+
+.postcard-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--paper-card);
 }
 
 /* ---------------- おみやげ・スタンプ・図鑑（フェーズ6。SPEC §10・§11） ---------------- */
@@ -2256,50 +2574,28 @@ button {
   color: var(--text-sub);
 }
 
-/* 作業中に着いた瞬間：ハガキの下のおみやげとスタンプ */
+/* 入国カードの、おみやげの切手と、スタンプ帳のスタンプ */
 .arrival-gifts {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  width: min(100%, 320px);
-}
-
-.arrival-gift,
-.arrival-stamp {
-  padding: 4px 10px 4px 6px;
-  border-radius: 12px;
-  background: var(--paper-card);
-  font-size: 0.85rem;
-  animation: arrival-card-in 0.5s ease-out 0.3s backwards;
-}
-
-.arrival-gift {
-  flex: 1 1 180px;
+  align-items: center;
+  gap: var(--space-3);
+  padding-right: 64px;
 }
 
 .arrival-stamp {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
+  animation: arrival-card-in var(--dur-long) ease-out var(--dur-normal) backwards;
 }
 
 .arrival-stamp-text {
   display: flex;
   flex-direction: column;
   line-height: 1.25;
-  font-size: 0.78rem;
-  color: var(--text-sub);
-}
-
-/* ハガキの下に並べるので、地図の中に収まるよう少し小さくする */
-/* おみやげとスタンプが並ぶぶん、下の文字が透けて読みにくくならないよう、背景を少し濃くする */
-.arrival-overlay:has(.arrival-gifts) {
-  background: var(--scrim-strong);
-}
-
-.arrival-overlay:has(.arrival-gifts) .arrival-card {
-  width: min(100%, 250px);
+  font-size: var(--fs-12);
+  color: var(--ink-sub);
 }
 
 /* 作業を終えたときの結果：着いた首都ごとのおみやげとスタンプ */

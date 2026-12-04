@@ -212,6 +212,10 @@ export const GAME_CONFIG = {
     longPressHintMs: 2000,
     /** ガチャの豆が足りないときのお知らせを出しておく時間（ミリ秒。DESIGN.md §4.5） */
     noticeMs: 2500,
+    /** 搭乗券の半券が切れて、オーラが出てくるまでの時間（ミリ秒。DESIGN.md §5.2。動きの「大きい」400ms） */
+    ticketTearMs: 400,
+    /** 半券を右へなぞって切るときの、なぞる長さ（px。DESIGN.md §5.2） */
+    ticketSwipePx: 40,
   },
   /** 旅だより（作業中の画面の下の帯。DESIGN.md §6） */
   ticker: {

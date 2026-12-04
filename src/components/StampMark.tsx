@@ -2,8 +2,8 @@ import { capitalName } from '../data/world';
 import { formatDayDate } from '../lib/format';
 import { stampLines } from '../lib/stamps';
 
-/** スタンプのインクの色（首都ごとに、IDから決める） */
-const INKS = ['#c8423b', '#2f6fb3', '#3d8a4a', '#7a4cb0', '#a5652a', '#2a8a8a'];
+/** スタンプのインクの色（首都ごとに、IDから決める）。赤・紺・緑・紫の4色（DESIGN.md §5.3。色は styles/tokens.css） */
+const INKS = ['var(--stamp-red)', 'var(--stamp-navy)', 'var(--stamp-green)', 'var(--stamp-purple)'];
 
 /** 首都のIDから、毎回同じ数を作る（色と傾きを、首都ごとに変えるため） */
 function hashOf(text: string): number {
@@ -28,9 +28,17 @@ export function StampMark({ capitalId, at, size = 76 }: { capitalId: string; at?
   if (at === undefined) {
     return (
       <svg className="stamp-mark is-empty" width={size} height={size} viewBox="0 0 80 80" role="img" aria-label={`${name}（まだ）`}>
-        <circle cx="40" cy="40" r="35" fill="none" stroke="#c4ced6" strokeWidth="2" strokeDasharray="5 4" />
+        <circle cx="40" cy="40" r="35" fill="none" style={{ stroke: 'var(--stamp-empty)' }} strokeWidth="2" strokeDasharray="5 4" />
         {lines.map((line, i) => (
-          <text key={i} x="40" y={firstY + i * lineGap} textAnchor="middle" fontSize={fontSize} fill="#a9b5be" fontWeight="700">
+          <text
+            key={i}
+            x="40"
+            y={firstY + i * lineGap}
+            textAnchor="middle"
+            fontSize={fontSize}
+            style={{ fill: 'var(--stamp-empty)' }}
+            fontWeight="700"
+          >
             {line}
           </text>
         ))}
@@ -43,7 +51,8 @@ export function StampMark({ capitalId, at, size = 76 }: { capitalId: string; at?
   const tilt = (hash % 25) - 12;
   return (
     <svg className="stamp-mark" width={size} height={size} viewBox="0 0 80 80" role="img" aria-label={`${name}のスタンプ`}>
-      <g transform={`rotate(${tilt} 40 40)`} fill="none" stroke={ink} opacity="0.9">
+      {/* 色は CSS の変数なので、属性ではなく style で塗る */}
+      <g transform={`rotate(${tilt} 40 40)`} fill="none" style={{ stroke: ink, color: ink }} opacity="0.9">
         <circle cx="40" cy="40" r="35" strokeWidth="3" />
         <circle cx="40" cy="40" r="29.5" strokeWidth="1.2" />
         {lines.map((line, i) => (
@@ -54,16 +63,16 @@ export function StampMark({ capitalId, at, size = 76 }: { capitalId: string; at?
             textAnchor="middle"
             fontSize={fontSize}
             fontWeight="800"
-            fill={ink}
+            style={{ fill: ink }}
             stroke="none"
           >
             {line}
           </text>
         ))}
-        <text x="40" y="58" textAnchor="middle" fontSize="7.5" fontWeight="700" fill={ink} stroke="none">
+        <text x="40" y="58" textAnchor="middle" fontSize="7.5" fontWeight="700" style={{ fill: ink }} stroke="none">
           {formatDayDate(at)}
         </text>
-        <text x="40" y="20" textAnchor="middle" fontSize="6.5" fontWeight="700" fill={ink} stroke="none" letterSpacing="1">
+        <text x="40" y="20" textAnchor="middle" fontSize="6.5" fontWeight="700" style={{ fill: ink }} stroke="none" letterSpacing="1">
           そらまめ便
         </text>
       </g>

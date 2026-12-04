@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
-import { capitalName, countryOfCapital } from '../data/world';
+import { capitalLabel, countryOfCapital } from '../data/world';
 import type { PendingArrivalRow } from '../db/db';
 import { characterArtUrl, useCharacterArt } from '../hooks/useCharacters';
 import { flagEmoji } from '../lib/flag';
 import { postcardWeatherAt } from '../lib/postcard';
 import type { ArrivalSouvenir } from '../lib/souvenir';
 import { PostcardArt } from './PostcardArt';
-import { SouvenirLine } from './SouvenirLine';
+import { Postmark } from './Postmark';
+import { SouvenirStamp } from './SouvenirStamp';
 import { StampMark } from './StampMark';
 
 interface Props {
@@ -23,8 +24,9 @@ interface Props {
 }
 
 /**
- * 作業中に首都に着いた瞬間に、地図の上にハガキを数秒出す（SPEC §14.2）。
- * 国旗（端末の国旗の絵文字）と「○○に到着！」を出し、ハガキの下に、引いたおみやげとスタンプを出す（SPEC §14.1）。
+ * 作業中に首都に着いた瞬間に、B案の入国カードを数秒出す（SPEC §14.2・DESIGN.md §5.1）。
+ * 上の赤い帯に国旗（端末の国旗の絵文字）と「○○に到着！」、その下に少し傾けたハガキと消印、
+ * おみやげの切手とスタンプを出す（SPEC §14.1）。
  * 天気を取り終えてから数え始め、決めた秒数がたつと自動で閉じる（閉じるボタンでも閉じられる）。
  * 登録したキャラで着いたときは、「到着ポーズ」の画像（なければ飛行中の画像）も出す（SPEC §9.3）。
  */
@@ -49,48 +51,58 @@ export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, 
 
   return (
     <div className="arrival-overlay" role="status" aria-live="polite">
-      <div className="arrival-head">
-        {character.id !== null && (
-          <img className="arrival-pose" src={characterArtUrl(character, 'arrival')} alt={`${character.name}の到着ポーズ`} />
-        )}
-        {flag && (
-          <span className="arrival-flag" role="img" aria-label={`${country!.nameJa}の国旗`}>
-            {flag}
-          </span>
-        )}
-        <p className="arrival-title">{capitalName(arrival.capitalId)}に到着！</p>
-      </div>
-      <PostcardArt
-        className="arrival-card"
-        capitalId={arrival.capitalId}
-        at={arrival.at}
-        weather={weather}
-        loading={loading}
-        characterId={arrival.characterId}
-      />
-      {(souvenir || visit !== undefined) && (
-        <div className="arrival-gifts">
-          {souvenir && <SouvenirLine souvenir={souvenir} className="arrival-gift" />}
-          {visit !== undefined && (
-            <div className="arrival-stamp">
-              <StampMark capitalId={arrival.capitalId} at={arrival.at} size={40} />
-              <span className="arrival-stamp-text">
-                <span>スタンプ</span>
-                <span>{visit === 1 ? 'ゲット！' : `${visit}回目`}</span>
-              </span>
+      <div className="entry-card theme-paper">
+        <div className="entry-card-band">
+          {character.id !== null && (
+            <img className="arrival-pose" src={characterArtUrl(character, 'arrival')} alt={`${character.name}の到着ポーズ`} />
+          )}
+          {flag && (
+            <span className="arrival-flag" role="img" aria-label={`${country!.nameJa}の国旗`}>
+              {flag}
+            </span>
+          )}
+          <p className="arrival-title">{capitalLabel(arrival.capitalId)}に到着！</p>
+        </div>
+
+        <div className="entry-card-body">
+          <div className="entry-card-postcard">
+            <PostcardArt
+              className="arrival-card"
+              capitalId={arrival.capitalId}
+              at={arrival.at}
+              weather={weather}
+              loading={loading}
+              characterId={arrival.characterId}
+            />
+            <Postmark capitalId={arrival.capitalId} at={arrival.at} />
+          </div>
+
+          {(souvenir || visit !== undefined) && (
+            <div className="arrival-gifts">
+              {souvenir && <SouvenirStamp souvenir={souvenir} />}
+              {visit !== undefined && (
+                <div className="arrival-stamp">
+                  <StampMark capitalId={arrival.capitalId} at={arrival.at} size={44} />
+                  <span className="arrival-stamp-text">
+                    <span>スタンプ</span>
+                    <span>{visit === 1 ? 'ゲット！' : `${visit}回目`}</span>
+                  </span>
+                </div>
+              )}
             </div>
           )}
         </div>
-      )}
-      <div className="arrival-actions">
-        {remaining > 1 && (
-          <button type="button" className="btn btn-text" onClick={onCloseAll}>
-            すべて閉じる（あと{remaining - 1}枚）
+
+        <div className="arrival-actions">
+          {remaining > 1 && (
+            <button type="button" className="btn btn-text" onClick={onCloseAll}>
+              すべて閉じる（あと{remaining - 1}枚）
+            </button>
+          )}
+          <button type="button" className="btn btn-secondary arrival-close" onClick={onClose}>
+            閉じる
           </button>
-        )}
-        <button type="button" className="btn btn-secondary arrival-close" onClick={onClose}>
-          閉じる
-        </button>
+        </div>
       </div>
     </div>
   );

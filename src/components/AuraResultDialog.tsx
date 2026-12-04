@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type { Aura } from '../data/auras';
 import { AuraPreview } from './AuraCanvas';
+import { BoardingPass } from './BoardingPass';
 import { RarityBadge } from './RarityBadge';
 
 interface Props {
@@ -17,9 +19,15 @@ interface Props {
   onAgain?: () => void;
 }
 
-/** ガチャ・交換の結果。シークレットのときは専用の演出にする（SPEC §8.4） */
+/**
+ * ガチャ・交換の結果。シークレットのときは専用の演出にする（SPEC §8.4）。
+ * ガチャのときは、先に搭乗券を出し、半券を切るとオーラが出てくる（DESIGN.md §5.2）。光の色はレア度の色
+ */
 export function AuraResultDialog({ aura, kind, isNew, fragments, equipped, onClose, onAgain }: Props) {
   const secret = aura.rarity === 'SECRET';
+  const [revealed, setRevealed] = useState(kind !== 'gacha');
+  if (!revealed) return <BoardingPass secret={secret} onReveal={() => setRevealed(true)} />;
+
   let title = kind === 'exchange' ? '交換しました' : isNew ? 'NEW！' : 'もう持っていました';
   if (secret && isNew) title = 'シークレット！';
 
@@ -36,7 +44,9 @@ export function AuraResultDialog({ aura, kind, isNew, fragments, equipped, onClo
         </h2>
         {secret && isNew && <p className="aura-result-series">幻想郷シリーズ</p>}
 
-        <AuraPreview aura={aura} className="aura-result-preview" />
+        <div className={`aura-result-glow glow-${aura.rarity.toLowerCase()}`}>
+          <AuraPreview aura={aura} className="aura-result-preview" />
+        </div>
 
         <div className="aura-result-name">
           <RarityBadge rarity={aura.rarity} />

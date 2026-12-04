@@ -69,6 +69,7 @@ export function AuraScreen() {
   const pickup = season ? pickupAura(season) : undefined;
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ResultState | null>(null);
+  const [resultSerial, setResultSerial] = useState(0);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   const ownedIds = new Set((owned ?? []).map((row) => row.id));
@@ -100,6 +101,7 @@ export function AuraScreen() {
         window.alert(`豆が足りません（1回${cost}粒）`);
         return;
       }
+      setResultSerial((n) => n + 1);
       setResult({ kind: 'gacha', equipped: pulled.equipped, ...pulled.outcome });
     });
     setBusy(false);
@@ -304,6 +306,8 @@ export function AuraScreen() {
 
       {result && (
         <AuraResultDialog
+          // 「もう1回引く」のたびに、搭乗券から出し直す
+          key={resultSerial}
           {...result}
           onClose={() => setResult(null)}
           onAgain={result.kind === 'gacha' && beans >= cost ? handlePull : undefined}
