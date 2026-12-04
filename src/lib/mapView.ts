@@ -22,8 +22,9 @@ export function toLonLat(p: LatLon): [number, number] {
  * - 出発地と次の首都が、余白の内側に収まるように拡大する
  * - 短い区間でも、真ん中から minRadiusDeg の範囲は映す
  * - 地図の外にはみ出す部分は、描く前に切り取る（スマホの負担を減らすため）
+ * - rightInset：右に余分に空ける幅（地図の右はしのボタンに、首都が隠れないように）
  */
-export function segmentProjection(from: LatLon, to: LatLon): GeoProjection {
+export function segmentProjection(from: LatLon, to: LatLon, rightInset = 0): GeoProjection {
   const { paddingPx, minRadiusDeg } = GAME_CONFIG.map;
   const mid = interpolateGreatCircle(from, to, 0.5);
   const minArea = geoCircle().center(toLonLat(mid)).radius(minRadiusDeg)();
@@ -33,7 +34,7 @@ export function segmentProjection(from: LatLon, to: LatLon): GeoProjection {
     .fitExtent(
       [
         [paddingPx, paddingPx],
-        [MAP_WIDTH - paddingPx, MAP_HEIGHT - paddingPx],
+        [MAP_WIDTH - paddingPx - rightInset, MAP_HEIGHT - paddingPx],
       ],
       {
         type: 'GeometryCollection',

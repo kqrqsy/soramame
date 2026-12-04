@@ -3,8 +3,10 @@
  * 段階は近い順に「近く・区間・広く・世界」。地図の上の「＋」「－」で1つずつ切り替える。
  * 数字（横幅・倍率など）は gameConfig.ts の map.zoom
  */
+import type { GeoProjection } from 'd3-geo';
 import { GAME_CONFIG } from '../config/gameConfig';
-import { MAP_HEIGHT, MAP_WIDTH } from './mapView';
+import type { LatLon } from './geo';
+import { centeredProjection, MAP_HEIGHT, MAP_WIDTH, segmentProjection, worldViewProjection } from './mapView';
 
 export type MapZoomLevel = 'close' | 'segment' | 'wide' | 'world';
 
@@ -95,4 +97,24 @@ export function nearestCapital(
     }
   }
   return best;
+}
+
+/**
+ * 段階ごとの地図の投影。from・to はいまの区間の出発地と次の首都、center は地図の真ん中にする地点（ふつうはキャラのいるところ）。
+ * - 区間：出発地と次の首都が収まる地図（いままでと同じ。ただし右はしのボタンの分だけ右を空ける）
+ * - 近く・広く：center のまわりを、決まった横幅（km）で映す
+ * - 世界：地球全体。center の経度を真ん中にする
+ */
+export function zoomProjection(level: MapZoomLevel, from: LatLon, to: LatLon, center: LatLon): GeoProjection {
+  const { closeKm, wideKm, controlsInsetPx } = GAME_CONFIG.map.zoom;
+  switch (level) {
+    case 'close':
+      return centeredProjection(center, closeKm);
+    case 'wide':
+      return centeredProjection(center, wideKm);
+    case 'world':
+      return worldViewProjection(center.lon);
+    case 'segment':
+      return segmentProjection(from, to, controlsInsetPx);
+  }
 }

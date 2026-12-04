@@ -80,7 +80,7 @@ export const GAME_CONFIG = {
     /** 地図の拡大・縮小（SPEC §13.2） */
     zoom: {
       /** 「近く」「広く」の地図の横幅（km）。キャラのいる緯度で測る */
-      closeKm: 200,
+      closeKm: 80,
       wideKm: 4000,
       /** 「近く」「広く」で、キャラが地図の端からこの割合（横幅・高さの）の内側に入ったら、キャラを真ん中にして描き直す */
       recenterMargin: 0.2,
@@ -88,10 +88,12 @@ export const GAME_CONFIG = {
       closeScale: 1.5,
       /** 「世界」で、キャラの丸を何倍で描くか（まわりの首都を隠しすぎないように） */
       worldCharacterScale: 0.7,
+      /** 「区間」の地図で、右はしのボタン（＋・段階の名前・－）に首都が隠れないよう、右に余分に空ける幅（地図の座標で） */
+      controlsInsetPx: 40,
       /** 首都の点を押したとみなす距離（地図の座標で） */
       capitalHitRadius: 14,
       /** 経緯線の間隔（度） */
-      graticuleDeg: { close: 1, segment: 10, wide: 10, world: 30 },
+      graticuleDeg: { close: 0.5, segment: 10, wide: 10, world: 30 },
     },
   },
 

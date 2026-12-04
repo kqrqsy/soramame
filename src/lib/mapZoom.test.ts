@@ -13,7 +13,10 @@ import {
   needsRecenter,
   zoomIn,
   zoomOut,
+  zoomProjection,
 } from './mapZoom';
+import { GAME_CONFIG } from '../config/gameConfig';
+import { MAP_HEIGHT, MAP_WIDTH, segmentProjection } from './mapView';
 
 describe('地図の段階（SPEC §13.2）', () => {
   it('段階は近い順に「近く・区間・広く・世界」の4つ。最初は「区間」', () => {
@@ -59,8 +62,8 @@ describe('段階ごとの大きさ・経緯線', () => {
     expect(auraScale('world')).toBe(1);
   });
 
-  it('経緯線は、近く1度・区間10度・広く10度・世界30度ごと', () => {
-    expect(graticuleStep('close')).toBe(1);
+  it('経緯線は、近く0.5度・区間10度・広く10度・世界30度ごと', () => {
+    expect(graticuleStep('close')).toBe(0.5);
     expect(graticuleStep('segment')).toBe(10);
     expect(graticuleStep('wide')).toBe(10);
     expect(graticuleStep('world')).toBe(30);
@@ -102,5 +105,42 @@ describe('nearestCapital（押したところにいちばん近い首都）', ()
   it('半径の中に首都がなければ null（名前を消す）', () => {
     expect(nearestCapital(points, { x: 200, y: 50 }, 14)).toBeNull();
     expect(nearestCapital([], { x: 100, y: 100 }, 14)).toBeNull();
+  });
+});
+
+describe('zoomProjection（段階ごとの地図の投影）', () => {
+  const tokyo = { lat: 35.6895, lon: 139.69171 };
+  const seoul = { lat: 37.566, lon: 126.9784 };
+  // キャラがいるところ（東京とソウルの間）
+  const here = { lat: 36.8, lon: 133 };
+
+  function xy(level: Parameters<typeof zoomProjection>[0], p: { lat: number; lon: number }) {
+    const point = zoomProjection(level, tokyo, seoul, here)([p.lon, p.lat]);
+    if (!point) throw new Error('地図に描けない位置');
+    return { x: point[0], y: point[1] };
+  }
+
+  it('「区間」は出発地と次の首都が収まる地図。右はしのボタンの分だけ右を空ける', () => {
+    const expected = segmentProjection(tokyo, seoul, GAME_CONFIG.map.zoom.controlsInsetPx)([tokyo.lon, tokyo.lat]);
+    expect([xy('segment', tokyo).x, xy('segment', tokyo).y]).toEqual(expected);
+    const pad = GAME_CONFIG.map.paddingPx;
+    for (const p of [tokyo, seoul]) {
+      expect(xy('segment', p).x).toBeLessThanOrEqual(MAP_WIDTH - pad - GAME_CONFIG.map.zoom.controlsInsetPx + 1);
+    }
+  });
+
+  it('「近く」「広く」はキャラのいるところが真ん中', () => {
+    for (const level of ['close', 'wide'] as const) {
+      expect(xy(level, here).x).toBeCloseTo(MAP_WIDTH / 2, 6);
+      expect(xy(level, here).y).toBeCloseTo(MAP_HEIGHT / 2, 6);
+    }
+  });
+
+  it('「近く」のほうが「広く」より大きく映す（東京が真ん中から遠い）', () => {
+    expect(Math.abs(xy('close', tokyo).x - MAP_WIDTH / 2)).toBeGreaterThan(Math.abs(xy('wide', tokyo).x - MAP_WIDTH / 2));
+  });
+
+  it('「世界」はキャラのいる経度が横の真ん中', () => {
+    expect(xy('world', { lat: 0, lon: here.lon }).x).toBeCloseTo(MAP_WIDTH / 2, 6);
   });
 });

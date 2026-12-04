@@ -757,8 +757,74 @@ button {
   paint-order: stroke;
 }
 
+/* 地図の上のキャラ：丸いアイコンの形（SPEC §13.3）。白いふちと影 */
 .map-character {
-  filter: drop-shadow(0 2px 2px rgb(20 40 60 / 0.3));
+  filter: drop-shadow(0 2px 2px rgb(20 40 60 / 0.35));
+}
+
+.map-character-ring {
+  fill: #ffffff;
+}
+
+/* 押した首都の名前（SPEC §13.2） */
+.map-capital-tag circle {
+  fill: none;
+  stroke: #e8735a;
+  stroke-width: 2;
+}
+
+.map-capital-tag text {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--map-label);
+  stroke: var(--map-label-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* 地図の拡大・縮小のボタンと、いまの段階の名前（右下に縦に並べる。上から ＋・段階・－） */
+.map-zoom-buttons {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-zoom-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--sky-700);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgb(20 40 60 / 0.2);
+  touch-action: manipulation;
+}
+
+.map-zoom-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.map-zoom-label {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--sky-700);
+  font-size: 0.75rem;
+  font-weight: 700;
+  pointer-events: none;
 }
 
 .travel-status {
