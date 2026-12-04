@@ -63,7 +63,7 @@ function Credits() {
       <ul className="credit-list">
         <li>
           国名・首都名：
-          <a href={WORLD_SOURCES.regionList.url} target="_blank" rel="noreferrer">
+          <a href={WORLD_SOURCES.regionIndexUrl} target="_blank" rel="noreferrer">
             外務省ホームページ「国・地域」
           </a>
           の各国の基礎データ

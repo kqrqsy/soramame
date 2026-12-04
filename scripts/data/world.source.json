@@ -1,0 +1,3795 @@
+{
+  "description": "全世界の国・首都の元データ（手で確認した内容）。scripts/build-countries.ts がこれと GeoNames のファイルから src/data/countries.json を作る",
+  "checkedAt": "2026-12-04",
+  "regionLists": [
+    {
+      "region": "アジア",
+      "url": "https://www.mofa.go.jp/mofaj/area/asia.html",
+      "updated": "令和7年2月3日"
+    },
+    {
+      "region": "大洋州",
+      "url": "https://www.mofa.go.jp/mofaj/area/pacific.html",
+      "updated": "令和8年6月1日"
+    },
+    {
+      "region": "北米",
+      "url": "https://www.mofa.go.jp/mofaj/area/n_america.html",
+      "updated": "平成28年4月8日"
+    },
+    {
+      "region": "中南米",
+      "url": "https://www.mofa.go.jp/mofaj/area/latinamerica.html",
+      "updated": "令和8年11月6日"
+    },
+    {
+      "region": "欧州",
+      "url": "https://www.mofa.go.jp/mofaj/area/europe.html",
+      "updated": "令和8年10月22日"
+    },
+    {
+      "region": "中東",
+      "url": "https://www.mofa.go.jp/mofaj/area/middleeast.html",
+      "updated": "令和8年12月3日"
+    },
+    {
+      "region": "アフリカ",
+      "url": "https://www.mofa.go.jp/mofaj/area/africa.html",
+      "updated": "令和8年12月1日"
+    }
+  ],
+  "regionNote": "外務省「国・地域」（https://www.mofa.go.jp/mofaj/area/index.html）の地域ページに載っている国。北朝鮮・台湾・香港・マカオ・パレスチナは対象外（日本が国として承認している195か国＋日本。SPEC §5.1）",
+  "coordinates": {
+    "name": "GeoNames",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "cities15000.txt（https://download.geonames.org/export/dump/cities15000.zip）",
+    "downloadedAt": "2026-12-04"
+  },
+  "countries": [
+    {
+      "code": "JP",
+      "nameJa": "日本",
+      "officialNameJa": null,
+      "region": null,
+      "source": {
+        "url": null,
+        "updated": null,
+        "note": "外務省に日本の基礎データページはないため、SPEC.md §5.2（東京から出発）による。地域は外務省の地域ページに日本が載っていないため null"
+      },
+      "capitals": [
+        {
+          "id": "jp-tokyo",
+          "nameJa": "東京",
+          "mofaText": null,
+          "geonameid": 1850147,
+          "geonamesName": "Tokyo"
+        }
+      ]
+    },
+    {
+      "code": "KR",
+      "nameJa": "韓国",
+      "officialNameJa": "大韓民国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/korea/data.html",
+        "updated": "令和8年8月13日"
+      },
+      "capitals": [
+        {
+          "id": "kr-seoul",
+          "nameJa": "ソウル",
+          "mofaText": "ソウル",
+          "geonameid": 1835848,
+          "geonamesName": "Seoul"
+        }
+      ]
+    },
+    {
+      "code": "CN",
+      "nameJa": "中国",
+      "officialNameJa": "中華人民共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/china/data.html",
+        "updated": "令和5年9月25日"
+      },
+      "capitals": [
+        {
+          "id": "cn-beijing",
+          "nameJa": "北京",
+          "mofaText": "北京",
+          "geonameid": 1816670,
+          "geonamesName": "Beijing"
+        }
+      ]
+    },
+    {
+      "code": "MN",
+      "nameJa": "モンゴル",
+      "officialNameJa": "モンゴル国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/mongolia/data.html",
+        "updated": "令和8年5月12日"
+      },
+      "capitals": [
+        {
+          "id": "mn-ulaanbaatar",
+          "nameJa": "ウランバートル",
+          "mofaText": "ウランバートル（人口約179.6万人）（2025年、NSO）",
+          "geonameid": 2028462,
+          "geonamesName": "Ulan Bator"
+        }
+      ]
+    },
+    {
+      "code": "IN",
+      "nameJa": "インド",
+      "officialNameJa": "インド共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/india/data.html",
+        "updated": "令和8年9月4日"
+      },
+      "capitals": [
+        {
+          "id": "in-new-delhi",
+          "nameJa": "ニューデリー",
+          "mofaText": "ニューデリー（New Delhi） （注）…（以下略）",
+          "geonameid": 1261481,
+          "geonamesName": "New Delhi"
+        }
+      ]
+    },
+    {
+      "code": "ID",
+      "nameJa": "インドネシア",
+      "officialNameJa": "インドネシア共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/indonesia/data.html",
+        "updated": "令和8年7月16日"
+      },
+      "capitals": [
+        {
+          "id": "id-jakarta",
+          "nameJa": "ジャカルタ",
+          "mofaText": "ジャカルタ",
+          "geonameid": 1642911,
+          "geonamesName": "Jakarta"
+        }
+      ]
+    },
+    {
+      "code": "KH",
+      "nameJa": "カンボジア",
+      "officialNameJa": "カンボジア王国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/cambodia/data.html",
+        "updated": "令和8年4月27日"
+      },
+      "capitals": [
+        {
+          "id": "kh-phnom-penh",
+          "nameJa": "プノンペン",
+          "mofaText": "プノンペン",
+          "geonameid": 1821306,
+          "geonamesName": "Phnom Penh"
+        }
+      ]
+    },
+    {
+      "code": "SG",
+      "nameJa": "シンガポール",
+      "officialNameJa": "シンガポール共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/singapore/data.html",
+        "updated": "令和7年9月10日",
+        "note": "基礎データに首都欄がないため、国名と同じ「シンガポール」を訪れる地点とする（2026-12-04 本人決定）"
+      },
+      "capitals": [
+        {
+          "id": "sg-singapore",
+          "nameJa": "シンガポール",
+          "mofaText": null,
+          "geonameid": 1880252,
+          "geonamesName": "Singapore"
+        }
+      ]
+    },
+    {
+      "code": "LK",
+      "nameJa": "スリランカ",
+      "officialNameJa": "スリランカ民主社会主義共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/srilanka/data.html",
+        "updated": "令和8年7月6日"
+      },
+      "capitals": [
+        {
+          "id": "lk-sri-jayawardenepura-kotte",
+          "nameJa": "スリ・ジャヤワルダナプラ・コッテ",
+          "mofaText": "スリ・ジャヤワルダナプラ・コッテ",
+          "geonameid": 1238992,
+          "geonamesName": "Sri Jayewardenepura Kotte",
+          "note": "GeoNames で首都（PPLC）になっているのはコロンボだが、外務省の首都欄に合わせてこちらを使う"
+        }
+      ]
+    },
+    {
+      "code": "TH",
+      "nameJa": "タイ",
+      "officialNameJa": "タイ王国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/thailand/data.html",
+        "updated": "令和8年1月21日"
+      },
+      "capitals": [
+        {
+          "id": "th-bangkok",
+          "nameJa": "バンコク",
+          "mofaText": "バンコク",
+          "geonameid": 1609350,
+          "geonamesName": "Bangkok"
+        }
+      ]
+    },
+    {
+      "code": "NP",
+      "nameJa": "ネパール",
+      "officialNameJa": "ネパール",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/nepal/data.html",
+        "updated": "令和8年7月14日"
+      },
+      "capitals": [
+        {
+          "id": "np-kathmandu",
+          "nameJa": "カトマンズ",
+          "mofaText": "カトマンズ",
+          "geonameid": 1283240,
+          "geonamesName": "Kathmandu"
+        }
+      ]
+    },
+    {
+      "code": "PK",
+      "nameJa": "パキスタン",
+      "officialNameJa": "パキスタン・イスラム共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/pakistan/data.html",
+        "updated": "令和8年7月22日"
+      },
+      "capitals": [
+        {
+          "id": "pk-islamabad",
+          "nameJa": "イスラマバード",
+          "mofaText": "イスラマバード",
+          "geonameid": 1176615,
+          "geonamesName": "Islamabad"
+        }
+      ]
+    },
+    {
+      "code": "BD",
+      "nameJa": "バングラデシュ",
+      "officialNameJa": "バングラデシュ人民共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/bangladesh/data.html",
+        "updated": "令和8年11月2日"
+      },
+      "capitals": [
+        {
+          "id": "bd-dhaka",
+          "nameJa": "ダッカ",
+          "mofaText": "ダッカ",
+          "geonameid": 1185241,
+          "geonamesName": "Dhaka"
+        }
+      ]
+    },
+    {
+      "code": "TL",
+      "nameJa": "東ティモール",
+      "officialNameJa": "東ティモール民主共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/easttimor/data.html",
+        "updated": "令和7年11月10日"
+      },
+      "capitals": [
+        {
+          "id": "tl-dili",
+          "nameJa": "ディリ",
+          "mofaText": "ディリ",
+          "geonameid": 1645457,
+          "geonamesName": "Dili"
+        }
+      ]
+    },
+    {
+      "code": "PH",
+      "nameJa": "フィリピン",
+      "officialNameJa": "フィリピン共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/philippines/data.html",
+        "updated": "令和8年9月3日"
+      },
+      "capitals": [
+        {
+          "id": "ph-manila",
+          "nameJa": "マニラ",
+          "mofaText": "マニラ（首都圏人口約1,400万人）…（以下略）",
+          "geonameid": 1701668,
+          "geonamesName": "Manila"
+        }
+      ]
+    },
+    {
+      "code": "BT",
+      "nameJa": "ブータン",
+      "officialNameJa": "ブータン王国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/bhutan/data.html",
+        "updated": "令和8年3月5日"
+      },
+      "capitals": [
+        {
+          "id": "bt-thimphu",
+          "nameJa": "ティンプー",
+          "mofaText": "ティンプー（Thimphu）",
+          "geonameid": 1252416,
+          "geonamesName": "Thimphu"
+        }
+      ]
+    },
+    {
+      "code": "BN",
+      "nameJa": "ブルネイ",
+      "officialNameJa": "ブルネイ・ダルサラーム国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/brunei/data.html",
+        "updated": "令和8年6月23日"
+      },
+      "capitals": [
+        {
+          "id": "bn-bandar-seri-begawan",
+          "nameJa": "バンダル・スリ・ブガワン",
+          "mofaText": "バンダル・スリ・ブガワン",
+          "geonameid": 1820906,
+          "geonamesName": "Bandar Seri Begawan"
+        }
+      ]
+    },
+    {
+      "code": "VN",
+      "nameJa": "ベトナム",
+      "officialNameJa": "ベトナム社会主義共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/vietnam/data.html",
+        "updated": "令和6年11月20日"
+      },
+      "capitals": [
+        {
+          "id": "vn-hanoi",
+          "nameJa": "ハノイ",
+          "mofaText": "ハノイ",
+          "geonameid": 1581130,
+          "geonamesName": "Hanoi"
+        }
+      ]
+    },
+    {
+      "code": "MY",
+      "nameJa": "マレーシア",
+      "officialNameJa": "マレーシア",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/malaysia/data.html",
+        "updated": "令和8年10月26日"
+      },
+      "capitals": [
+        {
+          "id": "my-kuala-lumpur",
+          "nameJa": "クアラルンプール",
+          "mofaText": "クアラルンプール",
+          "geonameid": 1735161,
+          "geonamesName": "Kuala Lumpur"
+        }
+      ]
+    },
+    {
+      "code": "MM",
+      "nameJa": "ミャンマー",
+      "officialNameJa": "ミャンマー連邦共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/myanmar/data.html",
+        "updated": "令和8年10月1日"
+      },
+      "capitals": [
+        {
+          "id": "mm-naypyidaw",
+          "nameJa": "ネーピードー",
+          "mofaText": "ネーピードー",
+          "geonameid": 6611854,
+          "geonamesName": "Nay Pyi Taw"
+        }
+      ]
+    },
+    {
+      "code": "MV",
+      "nameJa": "モルディブ",
+      "officialNameJa": "モルディブ共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/maldives/data.html",
+        "updated": "令和8年4月30日"
+      },
+      "capitals": [
+        {
+          "id": "mv-male",
+          "nameJa": "マレ",
+          "mofaText": "マレ",
+          "geonameid": 1282027,
+          "geonamesName": "Male"
+        }
+      ]
+    },
+    {
+      "code": "LA",
+      "nameJa": "ラオス",
+      "officialNameJa": "ラオス人民民主共和国",
+      "region": "アジア",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/laos/data.html",
+        "updated": "令和8年11月16日",
+        "note": "首都欄の表記は「首都ビエンチャン」。表示名は「ビエンチャン」とする"
+      },
+      "capitals": [
+        {
+          "id": "la-vientiane",
+          "nameJa": "ビエンチャン",
+          "mofaText": "首都ビエンチャン",
+          "geonameid": 1651944,
+          "geonamesName": "Vientiane"
+        }
+      ]
+    },
+    {
+      "code": "AU",
+      "nameJa": "オーストラリア",
+      "officialNameJa": "オーストラリア連邦",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/australia/data.html",
+        "updated": "令和8年8月19日"
+      },
+      "capitals": [
+        {
+          "id": "au-canberra",
+          "nameJa": "キャンベラ",
+          "mofaText": "キャンベラ（Australian Capital Territory、人口約48万人［2025年6月時点。出典：豪州統計局］）",
+          "geonameid": 2172517,
+          "geonamesName": "Canberra"
+        }
+      ]
+    },
+    {
+      "code": "KI",
+      "nameJa": "キリバス",
+      "officialNameJa": "キリバス共和国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/kiribati/data.html",
+        "updated": "令和7年9月17日"
+      },
+      "capitals": [
+        {
+          "id": "ki-tarawa",
+          "nameJa": "タラワ",
+          "mofaText": "タラワ",
+          "geonameid": 2110257,
+          "geonamesName": "Tarawa"
+        }
+      ]
+    },
+    {
+      "code": "CK",
+      "nameJa": "クック諸島",
+      "officialNameJa": "クック諸島",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/cook/data.html",
+        "updated": "令和7年9月17日"
+      },
+      "capitals": [
+        {
+          "id": "ck-avarua",
+          "nameJa": "アバルア",
+          "mofaText": "アバルア（ラロトンガ島）",
+          "geonameid": 4035715,
+          "geonamesName": "Avarua"
+        }
+      ]
+    },
+    {
+      "code": "WS",
+      "nameJa": "サモア",
+      "officialNameJa": "サモア独立国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/samoa/data.html",
+        "updated": "令和8年2月18日"
+      },
+      "capitals": [
+        {
+          "id": "ws-apia",
+          "nameJa": "アピア",
+          "mofaText": "アピア",
+          "geonameid": 4035413,
+          "geonamesName": "Apia"
+        }
+      ]
+    },
+    {
+      "code": "SB",
+      "nameJa": "ソロモン諸島",
+      "officialNameJa": "ソロモン諸島",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/solomon/data.html",
+        "updated": "令和8年7月15日"
+      },
+      "capitals": [
+        {
+          "id": "sb-honiara",
+          "nameJa": "ホニアラ",
+          "mofaText": "ホニアラ",
+          "geonameid": 2108502,
+          "geonamesName": "Honiara"
+        }
+      ]
+    },
+    {
+      "code": "TV",
+      "nameJa": "ツバル",
+      "officialNameJa": "ツバル",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/tuvalu/data.html",
+        "updated": "令和8年10月30日"
+      },
+      "capitals": [
+        {
+          "id": "tv-funafuti",
+          "nameJa": "フナフティ",
+          "mofaText": "フナフティ",
+          "geonameid": 2110394,
+          "geonamesName": "Funafuti"
+        }
+      ]
+    },
+    {
+      "code": "TO",
+      "nameJa": "トンガ",
+      "officialNameJa": "トンガ王国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/tonga/data.html",
+        "updated": "令和8年3月13日"
+      },
+      "capitals": [
+        {
+          "id": "to-nukualofa",
+          "nameJa": "ヌクアロファ",
+          "mofaText": "ヌクアロファ",
+          "geonameid": 4032402,
+          "geonamesName": "Nuku‘alofa"
+        }
+      ]
+    },
+    {
+      "code": "NR",
+      "nameJa": "ナウル",
+      "officialNameJa": "ナウル共和国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/nauru/data.html",
+        "updated": "令和8年9月8日"
+      },
+      "capitals": [
+        {
+          "id": "nr-yaren",
+          "nameJa": "ヤレン",
+          "mofaText": "ヤレン",
+          "geonameid": 7626461,
+          "geonamesName": "Yaren"
+        }
+      ]
+    },
+    {
+      "code": "NU",
+      "nameJa": "ニウエ",
+      "officialNameJa": "ニウエ",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/niue/data.html",
+        "updated": "令和7年9月19日"
+      },
+      "capitals": [
+        {
+          "id": "nu-alofi",
+          "nameJa": "アロフィ",
+          "mofaText": "アロフィ",
+          "geonameid": 4036284,
+          "geonamesName": "Alofi"
+        }
+      ]
+    },
+    {
+      "code": "NZ",
+      "nameJa": "ニュージーランド",
+      "officialNameJa": "ニュージーランド",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/nz/data.html",
+        "updated": "令和8年9月15日"
+      },
+      "capitals": [
+        {
+          "id": "nz-wellington",
+          "nameJa": "ウェリントン",
+          "mofaText": "ウェリントン市（約20万9,900人、2024年ニュージーランド統計局）",
+          "geonameid": 2179537,
+          "geonamesName": "Wellington"
+        }
+      ]
+    },
+    {
+      "code": "VU",
+      "nameJa": "バヌアツ",
+      "officialNameJa": "バヌアツ共和国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/vanuatu/data.html",
+        "updated": "令和7年9月24日"
+      },
+      "capitals": [
+        {
+          "id": "vu-port-vila",
+          "nameJa": "ポートビラ",
+          "mofaText": "ポートビラ",
+          "geonameid": 2135171,
+          "geonamesName": "Port-Vila"
+        }
+      ]
+    },
+    {
+      "code": "PG",
+      "nameJa": "パプアニューギニア",
+      "officialNameJa": "パプアニューギニア独立国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/png/data.html",
+        "updated": "令和7年9月24日"
+      },
+      "capitals": [
+        {
+          "id": "pg-port-moresby",
+          "nameJa": "ポートモレスビー",
+          "mofaText": "ポートモレスビー",
+          "geonameid": 2088122,
+          "geonamesName": "Port Moresby"
+        }
+      ]
+    },
+    {
+      "code": "PW",
+      "nameJa": "パラオ",
+      "officialNameJa": "パラオ共和国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/palau/data.html",
+        "updated": "令和7年9月24日"
+      },
+      "capitals": [
+        {
+          "id": "pw-ngerulmud",
+          "nameJa": "マルキョク",
+          "mofaText": "マルキョク（2006年10月、コロールより遷都）",
+          "geonameid": 8063361,
+          "geonamesName": "Ngerulmud",
+          "note": "座標は、GeoNames で首都（PPLC）になっている Ngerulmud のもの"
+        }
+      ]
+    },
+    {
+      "code": "FJ",
+      "nameJa": "フィジー",
+      "officialNameJa": "フィジー共和国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/fiji/data.html",
+        "updated": "令和8年8月13日"
+      },
+      "capitals": [
+        {
+          "id": "fj-suva",
+          "nameJa": "スバ",
+          "mofaText": "スバ",
+          "geonameid": 2198148,
+          "geonamesName": "Suva"
+        }
+      ]
+    },
+    {
+      "code": "MH",
+      "nameJa": "マーシャル",
+      "officialNameJa": "マーシャル諸島共和国",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/marshall/data.html",
+        "updated": "令和7年9月25日"
+      },
+      "capitals": [
+        {
+          "id": "mh-majuro",
+          "nameJa": "マジュロ",
+          "mofaText": "マジュロ",
+          "geonameid": 2113779,
+          "geonamesName": "Majuro"
+        }
+      ]
+    },
+    {
+      "code": "FM",
+      "nameJa": "ミクロネシア",
+      "officialNameJa": "ミクロネシア連邦",
+      "region": "大洋州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/micronesia/data.html",
+        "updated": "令和8年10月16日"
+      },
+      "capitals": [
+        {
+          "id": "fm-palikir",
+          "nameJa": "パリキール",
+          "mofaText": "パリキール（1989年11月、コロニアから遷都）",
+          "geonameid": 2081986,
+          "geonamesName": "Palikir"
+        }
+      ]
+    },
+    {
+      "code": "US",
+      "nameJa": "米国",
+      "officialNameJa": "アメリカ合衆国",
+      "region": "北米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/usa/data.html",
+        "updated": "令和8年8月5日"
+      },
+      "capitals": [
+        {
+          "id": "us-washington",
+          "nameJa": "ワシントンD.C.",
+          "mofaText": "ワシントンD.C.",
+          "geonameid": 4140963,
+          "geonamesName": "Washington"
+        }
+      ]
+    },
+    {
+      "code": "CA",
+      "nameJa": "カナダ",
+      "officialNameJa": "カナダ",
+      "region": "北米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/canada/data.html",
+        "updated": "令和8年6月12日"
+      },
+      "capitals": [
+        {
+          "id": "ca-ottawa",
+          "nameJa": "オタワ",
+          "mofaText": "オタワ",
+          "geonameid": 6094817,
+          "geonamesName": "Ottawa"
+        }
+      ]
+    },
+    {
+      "code": "AR",
+      "nameJa": "アルゼンチン",
+      "officialNameJa": "アルゼンチン共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/argentine/data.html",
+        "updated": "令和8年4月23日"
+      },
+      "capitals": [
+        {
+          "id": "ar-buenos-aires",
+          "nameJa": "ブエノスアイレス",
+          "mofaText": "ブエノスアイレス（Buenos Aires）",
+          "geonameid": 3435910,
+          "geonamesName": "Buenos Aires"
+        }
+      ]
+    },
+    {
+      "code": "AG",
+      "nameJa": "アンティグア・バーブーダ",
+      "officialNameJa": "アンティグア・バーブーダ",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/antigua/data.html",
+        "updated": "令和7年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "ag-saint-johns",
+          "nameJa": "セントジョンズ",
+          "mofaText": "セントジョンズ",
+          "geonameid": 3576022,
+          "geonamesName": "Saint John’s"
+        }
+      ]
+    },
+    {
+      "code": "UY",
+      "nameJa": "ウルグアイ",
+      "officialNameJa": "ウルグアイ東方共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/uruguay/data.html",
+        "updated": "令和7年8月4日"
+      },
+      "capitals": [
+        {
+          "id": "uy-montevideo",
+          "nameJa": "モンテビデオ",
+          "mofaText": "モンテビデオ",
+          "geonameid": 3441575,
+          "geonamesName": "Montevideo"
+        }
+      ]
+    },
+    {
+      "code": "EC",
+      "nameJa": "エクアドル",
+      "officialNameJa": "エクアドル共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/ecuador/data.html",
+        "updated": "令和8年7月23日"
+      },
+      "capitals": [
+        {
+          "id": "ec-quito",
+          "nameJa": "キト",
+          "mofaText": "キト",
+          "geonameid": 3652462,
+          "geonamesName": "Quito"
+        }
+      ]
+    },
+    {
+      "code": "SV",
+      "nameJa": "エルサルバドル",
+      "officialNameJa": "エルサルバドル共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/elsalvador/data.html",
+        "updated": "令和8年4月14日"
+      },
+      "capitals": [
+        {
+          "id": "sv-san-salvador",
+          "nameJa": "サンサルバドル",
+          "mofaText": "サンサルバドル",
+          "geonameid": 3583361,
+          "geonamesName": "San Salvador"
+        }
+      ]
+    },
+    {
+      "code": "GY",
+      "nameJa": "ガイアナ",
+      "officialNameJa": "ガイアナ協同共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/guyana/data.html",
+        "updated": "令和7年7月18日"
+      },
+      "capitals": [
+        {
+          "id": "gy-georgetown",
+          "nameJa": "ジョージタウン",
+          "mofaText": "ジョージタウン",
+          "geonameid": 3378644,
+          "geonamesName": "Georgetown"
+        }
+      ]
+    },
+    {
+      "code": "CU",
+      "nameJa": "キューバ",
+      "officialNameJa": "キューバ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/cuba/data.html",
+        "updated": "令和8年9月4日"
+      },
+      "capitals": [
+        {
+          "id": "cu-havana",
+          "nameJa": "ハバナ",
+          "mofaText": "ハバナ",
+          "geonameid": 3553478,
+          "geonamesName": "Havana"
+        }
+      ]
+    },
+    {
+      "code": "GT",
+      "nameJa": "グアテマラ",
+      "officialNameJa": "グアテマラ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/guatemala/data.html",
+        "updated": "令和8年4月15日"
+      },
+      "capitals": [
+        {
+          "id": "gt-guatemala-city",
+          "nameJa": "グアテマラ市",
+          "mofaText": "グアテマラ市",
+          "geonameid": 3598132,
+          "geonamesName": "Guatemala City"
+        }
+      ]
+    },
+    {
+      "code": "GD",
+      "nameJa": "グレナダ",
+      "officialNameJa": "グレナダ",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/grenada/data.html",
+        "updated": "令和7年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "gd-saint-georges",
+          "nameJa": "セントジョージズ",
+          "mofaText": "セントジョージズ",
+          "geonameid": 3579925,
+          "geonamesName": "Saint George's"
+        }
+      ]
+    },
+    {
+      "code": "CR",
+      "nameJa": "コスタリカ",
+      "officialNameJa": "コスタリカ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/costarica/data.html",
+        "updated": "令和7年2月4日"
+      },
+      "capitals": [
+        {
+          "id": "cr-san-jose",
+          "nameJa": "サンホセ",
+          "mofaText": "サンホセ（標高1,200メートル）",
+          "geonameid": 3621849,
+          "geonamesName": "San José"
+        }
+      ]
+    },
+    {
+      "code": "CO",
+      "nameJa": "コロンビア",
+      "officialNameJa": "コロンビア共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/colombia/data.html",
+        "updated": "令和8年9月3日"
+      },
+      "capitals": [
+        {
+          "id": "co-bogota",
+          "nameJa": "ボゴタ",
+          "mofaText": "ボゴタ",
+          "geonameid": 3688689,
+          "geonamesName": "Bogotá"
+        }
+      ]
+    },
+    {
+      "code": "JM",
+      "nameJa": "ジャマイカ",
+      "officialNameJa": "ジャマイカ",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/jamaica/data.html",
+        "updated": "令和8年3月16日"
+      },
+      "capitals": [
+        {
+          "id": "jm-kingston",
+          "nameJa": "キングストン",
+          "mofaText": "キングストン",
+          "geonameid": 3489854,
+          "geonamesName": "Kingston"
+        }
+      ]
+    },
+    {
+      "code": "SR",
+      "nameJa": "スリナム",
+      "officialNameJa": "スリナム共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/suriname/data.html",
+        "updated": "令和5年1月5日"
+      },
+      "capitals": [
+        {
+          "id": "sr-paramaribo",
+          "nameJa": "パラマリボ",
+          "mofaText": "パラマリボ",
+          "geonameid": 3383330,
+          "geonamesName": "Paramaribo"
+        }
+      ]
+    },
+    {
+      "code": "VC",
+      "nameJa": "セントビンセントおよびグレナディーン諸島",
+      "officialNameJa": "セントビンセント及びグレナディーン諸島",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/svg/data.html",
+        "updated": "令和5年2月9日"
+      },
+      "capitals": [
+        {
+          "id": "vc-kingstown",
+          "nameJa": "キングスタウン",
+          "mofaText": "キングスタウン",
+          "geonameid": 3577887,
+          "geonamesName": "Kingstown"
+        }
+      ]
+    },
+    {
+      "code": "KN",
+      "nameJa": "セントクリストファー・ネービス",
+      "officialNameJa": "セントクリストファー・ネービス",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/scn/data.html",
+        "updated": "令和7年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "kn-basseterre",
+          "nameJa": "バセテール",
+          "mofaText": "バセテール",
+          "geonameid": 3575551,
+          "geonamesName": "Basseterre"
+        }
+      ]
+    },
+    {
+      "code": "LC",
+      "nameJa": "セントルシア",
+      "officialNameJa": "セントルシア",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/s_lucia/data.html",
+        "updated": "令和8年3月17日"
+      },
+      "capitals": [
+        {
+          "id": "lc-castries",
+          "nameJa": "カストリーズ",
+          "mofaText": "カストリーズ",
+          "geonameid": 3576812,
+          "geonamesName": "Castries"
+        }
+      ]
+    },
+    {
+      "code": "CL",
+      "nameJa": "チリ",
+      "officialNameJa": "チリ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/chile/data.html",
+        "updated": "令和8年4月8日"
+      },
+      "capitals": [
+        {
+          "id": "cl-santiago",
+          "nameJa": "サンティアゴ",
+          "mofaText": "サンティアゴ",
+          "geonameid": 3871336,
+          "geonamesName": "Santiago"
+        }
+      ]
+    },
+    {
+      "code": "DM",
+      "nameJa": "ドミニカ国",
+      "officialNameJa": "ドミニカ国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/c_dominica/data.html",
+        "updated": "令和7年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "dm-roseau",
+          "nameJa": "ロゾー",
+          "mofaText": "ロゾー",
+          "geonameid": 3575635,
+          "geonamesName": "Roseau"
+        }
+      ]
+    },
+    {
+      "code": "DO",
+      "nameJa": "ドミニカ共和国",
+      "officialNameJa": "ドミニカ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/dominican_r/data.html",
+        "updated": "令和8年8月31日"
+      },
+      "capitals": [
+        {
+          "id": "do-santo-domingo",
+          "nameJa": "サントドミンゴ",
+          "mofaText": "サントドミンゴ",
+          "geonameid": 3492908,
+          "geonamesName": "Santo Domingo"
+        }
+      ]
+    },
+    {
+      "code": "TT",
+      "nameJa": "トリニダード・トバゴ",
+      "officialNameJa": "トリニダード・トバゴ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/trinidad/data.html",
+        "updated": "令和7年5月15日"
+      },
+      "capitals": [
+        {
+          "id": "tt-port-of-spain",
+          "nameJa": "ポート・オブ・スペイン",
+          "mofaText": "ポート・オブ・スペイン",
+          "geonameid": 3573890,
+          "geonamesName": "Port of Spain"
+        }
+      ]
+    },
+    {
+      "code": "NI",
+      "nameJa": "ニカラグア",
+      "officialNameJa": "ニカラグア共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/nicaragua/data.html",
+        "updated": "令和8年2月6日"
+      },
+      "capitals": [
+        {
+          "id": "ni-managua",
+          "nameJa": "マナグア",
+          "mofaText": "マナグア",
+          "geonameid": 3617763,
+          "geonamesName": "Managua"
+        }
+      ]
+    },
+    {
+      "code": "HT",
+      "nameJa": "ハイチ",
+      "officialNameJa": "ハイチ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/haiti/data.html",
+        "updated": "令和5年8月29日"
+      },
+      "capitals": [
+        {
+          "id": "ht-port-au-prince",
+          "nameJa": "ポルトープランス",
+          "mofaText": "ポルトープランス",
+          "geonameid": 3718426,
+          "geonamesName": "Port-au-Prince"
+        }
+      ]
+    },
+    {
+      "code": "PA",
+      "nameJa": "パナマ",
+      "officialNameJa": "パナマ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/panama/data.html",
+        "updated": "令和7年8月7日"
+      },
+      "capitals": [
+        {
+          "id": "pa-panama-city",
+          "nameJa": "パナマシティー",
+          "mofaText": "パナマシティー",
+          "geonameid": 3703443,
+          "geonamesName": "Panama City"
+        }
+      ]
+    },
+    {
+      "code": "BS",
+      "nameJa": "バハマ",
+      "officialNameJa": "バハマ国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/bahama/data.html",
+        "updated": "令和7年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "bs-nassau",
+          "nameJa": "ナッソー",
+          "mofaText": "ナッソー",
+          "geonameid": 3571824,
+          "geonamesName": "Nassau"
+        }
+      ]
+    },
+    {
+      "code": "PY",
+      "nameJa": "パラグアイ",
+      "officialNameJa": "パラグアイ共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/paraguay/data.html",
+        "updated": "令和8年11月30日"
+      },
+      "capitals": [
+        {
+          "id": "py-asuncion",
+          "nameJa": "アスンシオン",
+          "mofaText": "アスンシオン",
+          "geonameid": 3439389,
+          "geonamesName": "Asunción"
+        }
+      ]
+    },
+    {
+      "code": "BB",
+      "nameJa": "バルバドス",
+      "officialNameJa": "バルバドス",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/barbados/data.html",
+        "updated": "令和7年8月6日"
+      },
+      "capitals": [
+        {
+          "id": "bb-bridgetown",
+          "nameJa": "ブリッジタウン",
+          "mofaText": "ブリッジタウン（行政区としては存在しない）",
+          "geonameid": 3374036,
+          "geonamesName": "Bridgetown"
+        }
+      ]
+    },
+    {
+      "code": "BR",
+      "nameJa": "ブラジル",
+      "officialNameJa": "ブラジル連邦共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/brazil/data.html",
+        "updated": "令和8年8月3日"
+      },
+      "capitals": [
+        {
+          "id": "br-brasilia",
+          "nameJa": "ブラジリア",
+          "mofaText": "ブラジリア",
+          "geonameid": 3469058,
+          "geonamesName": "Brasília"
+        }
+      ]
+    },
+    {
+      "code": "VE",
+      "nameJa": "ベネズエラ",
+      "officialNameJa": "ベネズエラ・ボリバル共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/venezuela/data.html",
+        "updated": "令和8年4月9日"
+      },
+      "capitals": [
+        {
+          "id": "ve-caracas",
+          "nameJa": "カラカス",
+          "mofaText": "カラカス",
+          "geonameid": 3646738,
+          "geonamesName": "Caracas"
+        }
+      ]
+    },
+    {
+      "code": "BZ",
+      "nameJa": "ベリーズ",
+      "officialNameJa": "ベリーズ",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/belize/data.html",
+        "updated": "令和6年4月11日"
+      },
+      "capitals": [
+        {
+          "id": "bz-belmopan",
+          "nameJa": "ベルモパン",
+          "mofaText": "ベルモパン",
+          "geonameid": 3582672,
+          "geonamesName": "Belmopan"
+        }
+      ]
+    },
+    {
+      "code": "PE",
+      "nameJa": "ペルー",
+      "officialNameJa": "ペルー共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/peru/data.html",
+        "updated": "令和8年8月27日"
+      },
+      "capitals": [
+        {
+          "id": "pe-lima",
+          "nameJa": "リマ",
+          "mofaText": "リマ",
+          "geonameid": 3936456,
+          "geonamesName": "Lima"
+        }
+      ]
+    },
+    {
+      "code": "BO",
+      "nameJa": "ボリビア",
+      "officialNameJa": "ボリビア多民族国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/bolivia/data.html",
+        "updated": "令和8年9月9日"
+      },
+      "capitals": [
+        {
+          "id": "bo-la-paz",
+          "nameJa": "ラパス",
+          "mofaText": "ラパス（憲法上の首都はスクレ）",
+          "geonameid": 3911925,
+          "geonamesName": "La Paz",
+          "note": "GeoNames では政府所在地（PPLG）"
+        },
+        {
+          "id": "bo-sucre",
+          "nameJa": "スクレ",
+          "mofaText": null,
+          "geonameid": 3903987,
+          "geonamesName": "Sucre",
+          "note": "首都欄の「憲法上の首都はスクレ」による。本人の決定（2026-12-04）で、ラパスとスクレの両方を訪れる"
+        }
+      ]
+    },
+    {
+      "code": "HN",
+      "nameJa": "ホンジュラス",
+      "officialNameJa": "ホンジュラス共和国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/honduras/data.html",
+        "updated": "令和7年10月31日"
+      },
+      "capitals": [
+        {
+          "id": "hn-tegucigalpa",
+          "nameJa": "テグシガルパ",
+          "mofaText": "テグシガルパ",
+          "geonameid": 3600949,
+          "geonamesName": "Tegucigalpa"
+        }
+      ]
+    },
+    {
+      "code": "MX",
+      "nameJa": "メキシコ",
+      "officialNameJa": "メキシコ合衆国",
+      "region": "中南米",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/mexico/data.html",
+        "updated": "令和8年10月14日"
+      },
+      "capitals": [
+        {
+          "id": "mx-mexico-city",
+          "nameJa": "メキシコシティ",
+          "mofaText": "メキシコシティ",
+          "geonameid": 3530597,
+          "geonamesName": "Mexico City"
+        }
+      ]
+    },
+    {
+      "code": "IS",
+      "nameJa": "アイスランド",
+      "officialNameJa": "アイスランド",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/iceland/data.html",
+        "updated": "令和8年9月29日"
+      },
+      "capitals": [
+        {
+          "id": "is-reykjavik",
+          "nameJa": "レイキャビク",
+          "mofaText": "レイキャビク（人口13万9,804人 アイスランド統計局2026年）",
+          "geonameid": 3413829,
+          "geonamesName": "Reykjavík"
+        }
+      ]
+    },
+    {
+      "code": "IE",
+      "nameJa": "アイルランド",
+      "officialNameJa": "アイルランド",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/ireland/data.html",
+        "updated": "令和7年12月10日"
+      },
+      "capitals": [
+        {
+          "id": "ie-dublin",
+          "nameJa": "ダブリン",
+          "mofaText": "ダブリン（人口約156.8万人、2025年、アイルランド中央統計局）",
+          "geonameid": 2964574,
+          "geonamesName": "Dublin"
+        }
+      ]
+    },
+    {
+      "code": "AZ",
+      "nameJa": "アゼルバイジャン",
+      "officialNameJa": "アゼルバイジャン共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/azerbaijan/data.html",
+        "updated": "令和8年5月14日"
+      },
+      "capitals": [
+        {
+          "id": "az-baku",
+          "nameJa": "バクー",
+          "mofaText": "バクー",
+          "geonameid": 587084,
+          "geonamesName": "Baku"
+        }
+      ]
+    },
+    {
+      "code": "AL",
+      "nameJa": "アルバニア",
+      "officialNameJa": "アルバニア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/albania/data.html",
+        "updated": "令和8年6月10日"
+      },
+      "capitals": [
+        {
+          "id": "al-tirana",
+          "nameJa": "ティラナ",
+          "mofaText": "ティラナ県（約76万人）（2023年国勢調査）",
+          "geonameid": 3183875,
+          "geonamesName": "Tirana"
+        }
+      ]
+    },
+    {
+      "code": "AM",
+      "nameJa": "アルメニア",
+      "officialNameJa": "アルメニア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/armenia/data.html",
+        "updated": "令和8年11月18日"
+      },
+      "capitals": [
+        {
+          "id": "am-yerevan",
+          "nameJa": "エレバン",
+          "mofaText": "エレバン",
+          "geonameid": 616052,
+          "geonamesName": "Yerevan"
+        }
+      ]
+    },
+    {
+      "code": "AD",
+      "nameJa": "アンドラ",
+      "officialNameJa": "アンドラ公国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/andorra/data.html",
+        "updated": "令和8年5月12日"
+      },
+      "capitals": [
+        {
+          "id": "ad-andorra-la-vella",
+          "nameJa": "アンドラ・ラ・ベリャ",
+          "mofaText": "アンドラ・ラ・ベリャ",
+          "geonameid": 3041563,
+          "geonamesName": "Andorra la Vella"
+        }
+      ]
+    },
+    {
+      "code": "IT",
+      "nameJa": "イタリア",
+      "officialNameJa": "イタリア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/italy/data.html",
+        "updated": "令和8年3月3日"
+      },
+      "capitals": [
+        {
+          "id": "it-rome",
+          "nameJa": "ローマ",
+          "mofaText": "ローマ",
+          "geonameid": 3169070,
+          "geonamesName": "Rome"
+        }
+      ]
+    },
+    {
+      "code": "UA",
+      "nameJa": "ウクライナ",
+      "officialNameJa": "ウクライナ",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/ukraine/data.html",
+        "updated": "令和8年9月3日"
+      },
+      "capitals": [
+        {
+          "id": "ua-kyiv",
+          "nameJa": "キーウ",
+          "mofaText": "キーウ",
+          "geonameid": 703448,
+          "geonamesName": "Kyiv"
+        }
+      ]
+    },
+    {
+      "code": "UZ",
+      "nameJa": "ウズベキスタン",
+      "officialNameJa": "ウズベキスタン共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/uzbekistan/data.html",
+        "updated": "令和8年7月6日"
+      },
+      "capitals": [
+        {
+          "id": "uz-tashkent",
+          "nameJa": "タシケント",
+          "mofaText": "タシケント（Tashkent）",
+          "geonameid": 1512569,
+          "geonamesName": "Tashkent"
+        }
+      ]
+    },
+    {
+      "code": "GB",
+      "nameJa": "英国",
+      "officialNameJa": "英国（グレートブリテン及び北アイルランド連合王国）",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/uk/data.html",
+        "updated": "令和8年10月20日"
+      },
+      "capitals": [
+        {
+          "id": "gb-london",
+          "nameJa": "ロンドン",
+          "mofaText": "ロンドン（人口約919万人、2026年英国統計局推計値）",
+          "geonameid": 2643743,
+          "geonamesName": "London"
+        }
+      ]
+    },
+    {
+      "code": "EE",
+      "nameJa": "エストニア",
+      "officialNameJa": "エストニア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/estonia/data.html",
+        "updated": "令和8年7月31日"
+      },
+      "capitals": [
+        {
+          "id": "ee-tallinn",
+          "nameJa": "タリン",
+          "mofaText": "タリン（人口約45万人 エストニア統計庁2025年） （注）タリン歴史地区（旧市街）は1997年から世界遺産。",
+          "geonameid": 588409,
+          "geonamesName": "Tallinn"
+        }
+      ]
+    },
+    {
+      "code": "AT",
+      "nameJa": "オーストリア",
+      "officialNameJa": "オーストリア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/austria/data.html",
+        "updated": "令和8年4月1日"
+      },
+      "capitals": [
+        {
+          "id": "at-vienna",
+          "nameJa": "ウィーン",
+          "mofaText": "ウィーン（人口約202万人）",
+          "geonameid": 2761369,
+          "geonamesName": "Vienna"
+        }
+      ]
+    },
+    {
+      "code": "NL",
+      "nameJa": "オランダ",
+      "officialNameJa": "オランダ王国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/netherlands/data.html",
+        "updated": "令和8年2月25日"
+      },
+      "capitals": [
+        {
+          "id": "nl-amsterdam",
+          "nameJa": "アムステルダム",
+          "mofaText": "アムステルダム（政治機能所在地はハーグ）",
+          "geonameid": 2759794,
+          "geonamesName": "Amsterdam"
+        }
+      ]
+    },
+    {
+      "code": "KZ",
+      "nameJa": "カザフスタン",
+      "officialNameJa": "カザフスタン共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/kazakhstan/data.html",
+        "updated": "令和8年10月5日"
+      },
+      "capitals": [
+        {
+          "id": "kz-astana",
+          "nameJa": "アスタナ",
+          "mofaText": "アスタナ （Astana：1997年12月、アルマティよりアクモラに遷都。…（以下略））",
+          "geonameid": 1526273,
+          "geonamesName": "Astana"
+        }
+      ]
+    },
+    {
+      "code": "MK",
+      "nameJa": "北マケドニア",
+      "officialNameJa": "北マケドニア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/macedonia/data.html",
+        "updated": "令和7年6月24日"
+      },
+      "capitals": [
+        {
+          "id": "mk-skopje",
+          "nameJa": "スコピエ",
+          "mofaText": "スコピエ",
+          "geonameid": 785842,
+          "geonamesName": "Skopje"
+        }
+      ]
+    },
+    {
+      "code": "CY",
+      "nameJa": "キプロス",
+      "officialNameJa": "キプロス共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/cyprus/data.html",
+        "updated": "令和8年2月4日"
+      },
+      "capitals": [
+        {
+          "id": "cy-nicosia",
+          "nameJa": "ニコシア",
+          "mofaText": "ニコシア（人口約20万人）",
+          "geonameid": 146268,
+          "geonamesName": "Nicosia"
+        }
+      ]
+    },
+    {
+      "code": "GR",
+      "nameJa": "ギリシャ",
+      "officialNameJa": "ギリシャ共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/greece/data.html",
+        "updated": "令和8年7月28日"
+      },
+      "capitals": [
+        {
+          "id": "gr-athens",
+          "nameJa": "アテネ",
+          "mofaText": "アテネ（人口約300万人）",
+          "geonameid": 264371,
+          "geonamesName": "Athens"
+        }
+      ]
+    },
+    {
+      "code": "KG",
+      "nameJa": "キルギス",
+      "officialNameJa": "キルギス共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/kyrgyz/data.html",
+        "updated": "令和8年11月11日"
+      },
+      "capitals": [
+        {
+          "id": "kg-bishkek",
+          "nameJa": "ビシュケク",
+          "mofaText": "ビシュケク（Bishkek）",
+          "geonameid": 1528675,
+          "geonamesName": "Bishkek"
+        }
+      ]
+    },
+    {
+      "code": "HR",
+      "nameJa": "クロアチア",
+      "officialNameJa": "クロアチア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/croatia/data.html",
+        "updated": "令和7年11月19日"
+      },
+      "capitals": [
+        {
+          "id": "hr-zagreb",
+          "nameJa": "ザグレブ",
+          "mofaText": "ザグレブ",
+          "geonameid": 3186886,
+          "geonamesName": "Zagreb"
+        }
+      ]
+    },
+    {
+      "code": "XK",
+      "nameJa": "コソボ",
+      "officialNameJa": "コソボ共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/kosovo/data.html",
+        "updated": "令和7年1月27日"
+      },
+      "capitals": [
+        {
+          "id": "xk-pristina",
+          "nameJa": "プリシュティナ",
+          "mofaText": "プリシュティナ（人口約23万人、2024年12月、コソボ統計局（住民登録者数））",
+          "geonameid": 786714,
+          "geonamesName": "Pristina"
+        }
+      ]
+    },
+    {
+      "code": "SM",
+      "nameJa": "サンマリノ",
+      "officialNameJa": "サンマリノ共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/sanmarino_r/data.html",
+        "updated": "令和8年10月28日"
+      },
+      "capitals": [
+        {
+          "id": "sm-san-marino",
+          "nameJa": "サンマリノ",
+          "mofaText": "サンマリノ",
+          "geonameid": 3168070,
+          "geonamesName": "San Marino"
+        }
+      ]
+    },
+    {
+      "code": "GE",
+      "nameJa": "ジョージア",
+      "officialNameJa": "ジョージア",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/georgia/data.html",
+        "updated": "令和8年11月12日"
+      },
+      "capitals": [
+        {
+          "id": "ge-tbilisi",
+          "nameJa": "トビリシ",
+          "mofaText": "トビリシ",
+          "geonameid": 611717,
+          "geonamesName": "Tbilisi"
+        }
+      ]
+    },
+    {
+      "code": "CH",
+      "nameJa": "スイス",
+      "officialNameJa": "スイス連邦",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/switzerland/data.html",
+        "updated": "令和8年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "ch-bern",
+          "nameJa": "ベルン",
+          "mofaText": "ベルン",
+          "geonameid": 2661552,
+          "geonamesName": "Bern"
+        }
+      ]
+    },
+    {
+      "code": "SE",
+      "nameJa": "スウェーデン",
+      "officialNameJa": "スウェーデン王国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/sweden/data.html",
+        "updated": "令和8年3月6日"
+      },
+      "capitals": [
+        {
+          "id": "se-stockholm",
+          "nameJa": "ストックホルム",
+          "mofaText": "ストックホルム（人口約99万人）（スウェーデン統計庁2024年12月）",
+          "geonameid": 2673730,
+          "geonamesName": "Stockholm"
+        }
+      ]
+    },
+    {
+      "code": "ES",
+      "nameJa": "スペイン",
+      "officialNameJa": "スペイン王国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/spain/data.html",
+        "updated": "令和8年8月6日"
+      },
+      "capitals": [
+        {
+          "id": "es-madrid",
+          "nameJa": "マドリード",
+          "mofaText": "マドリード（マドリード市の人口約351万人）（2025年）（出典：スペイン国家統計院（INE））",
+          "geonameid": 3117735,
+          "geonamesName": "Madrid"
+        }
+      ]
+    },
+    {
+      "code": "SK",
+      "nameJa": "スロバキア",
+      "officialNameJa": "スロバキア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/slovak/data.html",
+        "updated": "令和7年12月23日"
+      },
+      "capitals": [
+        {
+          "id": "sk-bratislava",
+          "nameJa": "ブラチスラバ",
+          "mofaText": "ブラチスラバ",
+          "geonameid": 3060972,
+          "geonamesName": "Bratislava"
+        }
+      ]
+    },
+    {
+      "code": "SI",
+      "nameJa": "スロベニア",
+      "officialNameJa": "スロベニア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/slovenia/data.html",
+        "updated": "令和8年7月7日"
+      },
+      "capitals": [
+        {
+          "id": "si-ljubljana",
+          "nameJa": "リュブリャナ",
+          "mofaText": "リュブリャナ（人口29.1万人）（2025年・スロベニア国家統計局））",
+          "geonameid": 3196359,
+          "geonamesName": "Ljubljana"
+        }
+      ]
+    },
+    {
+      "code": "RS",
+      "nameJa": "セルビア",
+      "officialNameJa": "セルビア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/serbia/data.html",
+        "updated": "令和8年2月19日"
+      },
+      "capitals": [
+        {
+          "id": "rs-belgrade",
+          "nameJa": "ベオグラード",
+          "mofaText": "ベオグラード（人口約168万人）",
+          "geonameid": 792680,
+          "geonamesName": "Belgrade"
+        }
+      ]
+    },
+    {
+      "code": "TJ",
+      "nameJa": "タジキスタン",
+      "officialNameJa": "タジキスタン共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/tajikistan/data.html",
+        "updated": "令和8年10月5日"
+      },
+      "capitals": [
+        {
+          "id": "tj-dushanbe",
+          "nameJa": "ドゥシャンベ",
+          "mofaText": "ドゥシャンベ（Dushanbe）",
+          "geonameid": 1221874,
+          "geonamesName": "Dushanbe"
+        }
+      ]
+    },
+    {
+      "code": "CZ",
+      "nameJa": "チェコ",
+      "officialNameJa": "チェコ共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/czech/data.html",
+        "updated": "令和8年9月25日"
+      },
+      "capitals": [
+        {
+          "id": "cz-prague",
+          "nameJa": "プラハ",
+          "mofaText": "プラハ（人口138.5万人／2024現在、チェコ統計局）",
+          "geonameid": 3067696,
+          "geonamesName": "Prague"
+        }
+      ]
+    },
+    {
+      "code": "DK",
+      "nameJa": "デンマーク",
+      "officialNameJa": "デンマーク王国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/denmark/data.html",
+        "updated": "令和8年3月9日"
+      },
+      "capitals": [
+        {
+          "id": "dk-copenhagen",
+          "nameJa": "コペンハーゲン",
+          "mofaText": "コペンハーゲン（人口約67万人、デンマーク統計局2026年1月）",
+          "geonameid": 2618425,
+          "geonamesName": "Copenhagen"
+        }
+      ]
+    },
+    {
+      "code": "DE",
+      "nameJa": "ドイツ",
+      "officialNameJa": "ドイツ連邦共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/germany/data.html",
+        "updated": "令和7年6月3日"
+      },
+      "capitals": [
+        {
+          "id": "de-berlin",
+          "nameJa": "ベルリン",
+          "mofaText": "ベルリン（約386万人）（2023年、ベルリンーブランデンブルク統計庁）",
+          "geonameid": 2950159,
+          "geonamesName": "Berlin"
+        }
+      ]
+    },
+    {
+      "code": "TM",
+      "nameJa": "トルクメニスタン",
+      "officialNameJa": "トルクメニスタン",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/turkmenistan/data.html",
+        "updated": "令和8年9月29日"
+      },
+      "capitals": [
+        {
+          "id": "tm-ashgabat",
+          "nameJa": "アシガバット",
+          "mofaText": "アシガバット（Ashgabat）",
+          "geonameid": 162183,
+          "geonamesName": "Ashgabat"
+        }
+      ]
+    },
+    {
+      "code": "NO",
+      "nameJa": "ノルウェー",
+      "officialNameJa": "ノルウェー王国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/norway/data.html",
+        "updated": "令和8年8月4日"
+      },
+      "capitals": [
+        {
+          "id": "no-oslo",
+          "nameJa": "オスロ",
+          "mofaText": "オスロ 人口728,714人（ノルウェー中央統計局 2026年1月1日時点）",
+          "geonameid": 3143244,
+          "geonamesName": "Oslo"
+        }
+      ]
+    },
+    {
+      "code": "VA",
+      "nameJa": "バチカン",
+      "officialNameJa": "バチカン",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/vatican/data.html",
+        "updated": "令和8年8月6日"
+      },
+      "capitals": [
+        {
+          "id": "va-vatican-city",
+          "nameJa": "バチカン",
+          "mofaText": null,
+          "geonameid": 6691831,
+          "geonamesName": "Vatican City",
+          "note": "基礎データに首都欄がないため、国名と同じ地点を訪れる（SPEC §5.1）"
+        }
+      ]
+    },
+    {
+      "code": "HU",
+      "nameJa": "ハンガリー",
+      "officialNameJa": "ハンガリー",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/hungary/data.html",
+        "updated": "令和8年5月19日"
+      },
+      "capitals": [
+        {
+          "id": "hu-budapest",
+          "nameJa": "ブダペスト",
+          "mofaText": "ブダペスト",
+          "geonameid": 3054643,
+          "geonamesName": "Budapest"
+        }
+      ]
+    },
+    {
+      "code": "FI",
+      "nameJa": "フィンランド",
+      "officialNameJa": "フィンランド共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/finland/data.html",
+        "updated": "令和6年12月18日"
+      },
+      "capitals": [
+        {
+          "id": "fi-helsinki",
+          "nameJa": "ヘルシンキ",
+          "mofaText": "ヘルシンキ（約67万人、フィンランド統計庁2023年12月）",
+          "geonameid": 658225,
+          "geonamesName": "Helsinki"
+        }
+      ]
+    },
+    {
+      "code": "FR",
+      "nameJa": "フランス",
+      "officialNameJa": "フランス共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/france/data.html",
+        "updated": "令和8年11月2日"
+      },
+      "capitals": [
+        {
+          "id": "fr-paris",
+          "nameJa": "パリ",
+          "mofaText": "パリ",
+          "geonameid": 2988507,
+          "geonamesName": "Paris"
+        }
+      ]
+    },
+    {
+      "code": "BG",
+      "nameJa": "ブルガリア",
+      "officialNameJa": "ブルガリア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/bulgaria/data.html",
+        "updated": "令和8年7月22日"
+      },
+      "capitals": [
+        {
+          "id": "bg-sofia",
+          "nameJa": "ソフィア",
+          "mofaText": "ソフィア",
+          "geonameid": 727011,
+          "geonamesName": "Sofia"
+        }
+      ]
+    },
+    {
+      "code": "BY",
+      "nameJa": "ベラルーシ",
+      "officialNameJa": "ベラルーシ共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/belarus/data.html",
+        "updated": "令和8年9月9日"
+      },
+      "capitals": [
+        {
+          "id": "by-minsk",
+          "nameJa": "ミンスク",
+          "mofaText": "ミンスク",
+          "geonameid": 625144,
+          "geonamesName": "Minsk"
+        }
+      ]
+    },
+    {
+      "code": "BE",
+      "nameJa": "ベルギー",
+      "officialNameJa": "ベルギー王国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/belgium/data.html",
+        "updated": "令和8年7月31日"
+      },
+      "capitals": [
+        {
+          "id": "be-brussels",
+          "nameJa": "ブリュッセル",
+          "mofaText": "ブリュッセル",
+          "geonameid": 2800866,
+          "geonamesName": "Brussels"
+        }
+      ]
+    },
+    {
+      "code": "PL",
+      "nameJa": "ポーランド",
+      "officialNameJa": "ポーランド共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/poland/data.html",
+        "updated": "令和8年11月5日"
+      },
+      "capitals": [
+        {
+          "id": "pl-warsaw",
+          "nameJa": "ワルシャワ",
+          "mofaText": "ワルシャワ（約179万人）",
+          "geonameid": 756135,
+          "geonamesName": "Warsaw"
+        }
+      ]
+    },
+    {
+      "code": "BA",
+      "nameJa": "ボスニア・ヘルツェゴビナ",
+      "officialNameJa": "ボスニア・ヘルツェゴビナ",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/bosnia_h/data.html",
+        "updated": "令和8年3月17日"
+      },
+      "capitals": [
+        {
+          "id": "ba-sarajevo",
+          "nameJa": "サラエボ",
+          "mofaText": "サラエボ",
+          "geonameid": 3191281,
+          "geonamesName": "Sarajevo"
+        }
+      ]
+    },
+    {
+      "code": "PT",
+      "nameJa": "ポルトガル",
+      "officialNameJa": "ポルトガル共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/portugal/data.html",
+        "updated": "令和8年3月24日"
+      },
+      "capitals": [
+        {
+          "id": "pt-lisbon",
+          "nameJa": "リスボン",
+          "mofaText": "リスボン市",
+          "geonameid": 2267057,
+          "geonamesName": "Lisbon"
+        }
+      ]
+    },
+    {
+      "code": "MT",
+      "nameJa": "マルタ",
+      "officialNameJa": "マルタ共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/malta/data.html",
+        "updated": "令和8年11月13日"
+      },
+      "capitals": [
+        {
+          "id": "mt-valletta",
+          "nameJa": "バレッタ",
+          "mofaText": "バレッタ",
+          "geonameid": 2562305,
+          "geonamesName": "Valletta"
+        }
+      ]
+    },
+    {
+      "code": "MC",
+      "nameJa": "モナコ",
+      "officialNameJa": "モナコ公国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/monaco/data.html",
+        "updated": "令和8年5月12日"
+      },
+      "capitals": [
+        {
+          "id": "mc-monaco",
+          "nameJa": "モナコ",
+          "mofaText": null,
+          "geonameid": 2993458,
+          "geonamesName": "Monaco",
+          "note": "基礎データに首都欄がないため、国名と同じ地点を訪れる（SPEC §5.1）"
+        }
+      ]
+    },
+    {
+      "code": "MD",
+      "nameJa": "モルドバ",
+      "officialNameJa": "モルドバ共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/moldova/data.html",
+        "updated": "令和8年9月4日"
+      },
+      "capitals": [
+        {
+          "id": "md-chisinau",
+          "nameJa": "キシナウ",
+          "mofaText": "キシナウ",
+          "geonameid": 618426,
+          "geonamesName": "Chisinau"
+        }
+      ]
+    },
+    {
+      "code": "ME",
+      "nameJa": "モンテネグロ",
+      "officialNameJa": "モンテネグロ",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/montenegro/data.html",
+        "updated": "令和8年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "me-podgorica",
+          "nameJa": "ポドゴリツァ",
+          "mofaText": "ポドゴリツァ（人口約18万人、モンテネグロ統計局）",
+          "geonameid": 3193044,
+          "geonamesName": "Podgorica"
+        }
+      ]
+    },
+    {
+      "code": "LV",
+      "nameJa": "ラトビア",
+      "officialNameJa": "ラトビア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/latvia/data.html",
+        "updated": "令和8年10月28日"
+      },
+      "capitals": [
+        {
+          "id": "lv-riga",
+          "nameJa": "リーガ",
+          "mofaText": "リーガ（人口 595,053人 ラトビア中央統計局 2025年1月）",
+          "geonameid": 456172,
+          "geonamesName": "Riga"
+        }
+      ]
+    },
+    {
+      "code": "LI",
+      "nameJa": "リヒテンシュタイン",
+      "officialNameJa": "リヒテンシュタイン公国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/liechtenstein/data.html",
+        "updated": "令和7年6月2日"
+      },
+      "capitals": [
+        {
+          "id": "li-vaduz",
+          "nameJa": "ファドゥーツ",
+          "mofaText": "ファドゥーツ（人口5,745人）",
+          "geonameid": 3042030,
+          "geonamesName": "Vaduz"
+        }
+      ]
+    },
+    {
+      "code": "LT",
+      "nameJa": "リトアニア",
+      "officialNameJa": "リトアニア共和国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/lithuania/data.html",
+        "updated": "令和8年7月21日"
+      },
+      "capitals": [
+        {
+          "id": "lt-vilnius",
+          "nameJa": "ビリニュス",
+          "mofaText": "ビリニュス（人口約59万人）（2024年1月：リトアニア統計局）",
+          "geonameid": 593116,
+          "geonamesName": "Vilnius"
+        }
+      ]
+    },
+    {
+      "code": "RO",
+      "nameJa": "ルーマニア",
+      "officialNameJa": "ルーマニア",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/romania/data.html",
+        "updated": "令和7年12月10日"
+      },
+      "capitals": [
+        {
+          "id": "ro-bucharest",
+          "nameJa": "ブカレスト",
+          "mofaText": "ブカレスト（人口約212万人、2025年（出典：ルーマニア国家統計局））",
+          "geonameid": 683506,
+          "geonamesName": "Bucharest"
+        }
+      ]
+    },
+    {
+      "code": "LU",
+      "nameJa": "ルクセンブルク",
+      "officialNameJa": "ルクセンブルク大公国",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/luxembourg/data.html",
+        "updated": "令和8年7月31日"
+      },
+      "capitals": [
+        {
+          "id": "lu-luxembourg",
+          "nameJa": "ルクセンブルク",
+          "mofaText": "ルクセンブルク",
+          "geonameid": 2960316,
+          "geonamesName": "Luxembourg"
+        }
+      ]
+    },
+    {
+      "code": "RU",
+      "nameJa": "ロシア",
+      "officialNameJa": "ロシア連邦",
+      "region": "欧州",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/russia/data.html",
+        "updated": "令和8年11月30日"
+      },
+      "capitals": [
+        {
+          "id": "ru-moscow",
+          "nameJa": "モスクワ",
+          "mofaText": "モスクワ",
+          "geonameid": 524901,
+          "geonamesName": "Moscow"
+        }
+      ]
+    },
+    {
+      "code": "AF",
+      "nameJa": "アフガニスタン",
+      "officialNameJa": "アフガニスタン・イスラム共和国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/afghanistan/data.html",
+        "updated": "令和3年5月14日"
+      },
+      "capitals": [
+        {
+          "id": "af-kabul",
+          "nameJa": "カブール",
+          "mofaText": "カブール",
+          "geonameid": 1138958,
+          "geonamesName": "Kabul"
+        }
+      ]
+    },
+    {
+      "code": "AE",
+      "nameJa": "アラブ首長国連邦",
+      "officialNameJa": "アラブ首長国連邦",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/uae/data.html",
+        "updated": "令和6年12月13日"
+      },
+      "capitals": [
+        {
+          "id": "ae-abu-dhabi",
+          "nameJa": "アブダビ",
+          "mofaText": "アブダビ",
+          "geonameid": 292968,
+          "geonamesName": "Abu Dhabi"
+        }
+      ]
+    },
+    {
+      "code": "YE",
+      "nameJa": "イエメン",
+      "officialNameJa": "イエメン共和国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/yemen/data.html",
+        "updated": "令和8年2月20日"
+      },
+      "capitals": [
+        {
+          "id": "ye-sanaa",
+          "nameJa": "サヌア",
+          "mofaText": "サヌア",
+          "geonameid": 71137,
+          "geonamesName": "Sanaa"
+        }
+      ]
+    },
+    {
+      "code": "IL",
+      "nameJa": "イスラエル",
+      "officialNameJa": "イスラエル国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/israel/data.html",
+        "updated": "令和8年8月26日"
+      },
+      "capitals": [
+        {
+          "id": "il-jerusalem",
+          "nameJa": "エルサレム",
+          "mofaText": "エルサレム（注2）",
+          "geonameid": 281184,
+          "geonamesName": "Jerusalem",
+          "note": "首都欄の注2は「日本を含め国際社会の大多数には認められていない」。本人の決定（2026-12-04）で、首都欄どおりエルサレムを訪れる。GeoNames では首都（PPLC）になっていない"
+        }
+      ]
+    },
+    {
+      "code": "IQ",
+      "nameJa": "イラク",
+      "officialNameJa": "イラク共和国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/iraq/data.html",
+        "updated": "令和8年5月20日"
+      },
+      "capitals": [
+        {
+          "id": "iq-baghdad",
+          "nameJa": "バグダッド",
+          "mofaText": "バグダッド（人口約771万人）（2023年：CIA）",
+          "geonameid": 98182,
+          "geonamesName": "Baghdad"
+        }
+      ]
+    },
+    {
+      "code": "IR",
+      "nameJa": "イラン",
+      "officialNameJa": "イラン・イスラム共和国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/iran/data.html",
+        "updated": "令和8年6月3日"
+      },
+      "capitals": [
+        {
+          "id": "ir-tehran",
+          "nameJa": "テヘラン",
+          "mofaText": "テヘラン",
+          "geonameid": 112931,
+          "geonamesName": "Tehran"
+        }
+      ]
+    },
+    {
+      "code": "OM",
+      "nameJa": "オマーン",
+      "officialNameJa": "オマーン国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/oman/data.html",
+        "updated": "令和8年2月10日"
+      },
+      "capitals": [
+        {
+          "id": "om-muscat",
+          "nameJa": "マスカット",
+          "mofaText": "マスカット",
+          "geonameid": 287286,
+          "geonamesName": "Muscat"
+        }
+      ]
+    },
+    {
+      "code": "QA",
+      "nameJa": "カタール",
+      "officialNameJa": "カタール国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/qatar/data.html",
+        "updated": "令和8年6月5日"
+      },
+      "capitals": [
+        {
+          "id": "qa-doha",
+          "nameJa": "ドーハ",
+          "mofaText": "ドーハ",
+          "geonameid": 290030,
+          "geonamesName": "Doha"
+        }
+      ]
+    },
+    {
+      "code": "KW",
+      "nameJa": "クウェート",
+      "officialNameJa": "クウェート国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/kuwait/data.html",
+        "updated": "令和8年2月20日"
+      },
+      "capitals": [
+        {
+          "id": "kw-kuwait-city",
+          "nameJa": "クウェート",
+          "mofaText": "クウェート",
+          "geonameid": 285787,
+          "geonamesName": "Kuwait City"
+        }
+      ]
+    },
+    {
+      "code": "SA",
+      "nameJa": "サウジアラビア",
+      "officialNameJa": "サウジアラビア王国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/saudi/data.html",
+        "updated": "令和8年2月10日"
+      },
+      "capitals": [
+        {
+          "id": "sa-riyadh",
+          "nameJa": "リヤド",
+          "mofaText": "リヤド",
+          "geonameid": 108410,
+          "geonamesName": "Riyadh"
+        }
+      ]
+    },
+    {
+      "code": "SY",
+      "nameJa": "シリア",
+      "officialNameJa": "シリア・アラブ共和国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/syria/data.html",
+        "updated": "令和8年7月6日"
+      },
+      "capitals": [
+        {
+          "id": "sy-damascus",
+          "nameJa": "ダマスカス",
+          "mofaText": "ダマスカス",
+          "geonameid": 170654,
+          "geonamesName": "Damascus"
+        }
+      ]
+    },
+    {
+      "code": "TR",
+      "nameJa": "トルコ",
+      "officialNameJa": "トルコ共和国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/turkey/data.html",
+        "updated": "令和8年10月29日"
+      },
+      "capitals": [
+        {
+          "id": "tr-ankara",
+          "nameJa": "アンカラ",
+          "mofaText": "アンカラ",
+          "geonameid": 323786,
+          "geonamesName": "Ankara"
+        }
+      ]
+    },
+    {
+      "code": "BH",
+      "nameJa": "バーレーン",
+      "officialNameJa": "バーレーン王国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/bahrain/data.html",
+        "updated": "令和8年2月17日"
+      },
+      "capitals": [
+        {
+          "id": "bh-manama",
+          "nameJa": "マナーマ",
+          "mofaText": "マナーマ市",
+          "geonameid": 290340,
+          "geonamesName": "Manama"
+        }
+      ]
+    },
+    {
+      "code": "JO",
+      "nameJa": "ヨルダン",
+      "officialNameJa": "ヨルダン",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/jordan/data.html",
+        "updated": "令和8年7月6日"
+      },
+      "capitals": [
+        {
+          "id": "jo-amman",
+          "nameJa": "アンマン",
+          "mofaText": "アンマン（Amman）",
+          "geonameid": 250441,
+          "geonamesName": "Amman"
+        }
+      ]
+    },
+    {
+      "code": "LB",
+      "nameJa": "レバノン",
+      "officialNameJa": "レバノン共和国",
+      "region": "中東",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/lebanon/data.html",
+        "updated": "令和8年11月18日"
+      },
+      "capitals": [
+        {
+          "id": "lb-beirut",
+          "nameJa": "ベイルート",
+          "mofaText": "ベイルート",
+          "geonameid": 276781,
+          "geonamesName": "Beirut"
+        }
+      ]
+    },
+    {
+      "code": "DZ",
+      "nameJa": "アルジェリア",
+      "officialNameJa": "アルジェリア民主人民共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/algeria/data.html",
+        "updated": "令和7年9月16日"
+      },
+      "capitals": [
+        {
+          "id": "dz-algiers",
+          "nameJa": "アルジェ",
+          "mofaText": "アルジェ",
+          "geonameid": 2507480,
+          "geonamesName": "Algiers"
+        }
+      ]
+    },
+    {
+      "code": "AO",
+      "nameJa": "アンゴラ",
+      "officialNameJa": "アンゴラ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/angola/data.html",
+        "updated": "令和8年6月3日"
+      },
+      "capitals": [
+        {
+          "id": "ao-luanda",
+          "nameJa": "ルアンダ",
+          "mofaText": "ルアンダ（約907.9万人、2022年：国家統計院）",
+          "geonameid": 2240449,
+          "geonamesName": "Luanda"
+        }
+      ]
+    },
+    {
+      "code": "UG",
+      "nameJa": "ウガンダ",
+      "officialNameJa": "ウガンダ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/uganda/data.html",
+        "updated": "令和8年6月12日"
+      },
+      "capitals": [
+        {
+          "id": "ug-kampala",
+          "nameJa": "カンパラ",
+          "mofaText": "カンパラ",
+          "geonameid": 232422,
+          "geonamesName": "Kampala"
+        }
+      ]
+    },
+    {
+      "code": "EG",
+      "nameJa": "エジプト",
+      "officialNameJa": "エジプト・アラブ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/egypt/data.html",
+        "updated": "令和8年11月18日"
+      },
+      "capitals": [
+        {
+          "id": "eg-cairo",
+          "nameJa": "カイロ",
+          "mofaText": "カイロ",
+          "geonameid": 360630,
+          "geonamesName": "Cairo"
+        }
+      ]
+    },
+    {
+      "code": "SZ",
+      "nameJa": "エスワティニ",
+      "officialNameJa": "エスワティニ王国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/eswatini/data.html",
+        "updated": "令和7年9月18日"
+      },
+      "capitals": [
+        {
+          "id": "sz-mbabane",
+          "nameJa": "ムババーネ",
+          "mofaText": "ムババーネ（Mbabane）",
+          "geonameid": 934985,
+          "geonamesName": "Mbabane"
+        }
+      ]
+    },
+    {
+      "code": "ET",
+      "nameJa": "エチオピア",
+      "officialNameJa": "エチオピア連邦民主共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/ethiopia/data.html",
+        "updated": "令和7年9月29日"
+      },
+      "capitals": [
+        {
+          "id": "et-addis-ababa",
+          "nameJa": "アディスアベバ",
+          "mofaText": "アディスアベバ",
+          "geonameid": 344979,
+          "geonamesName": "Addis Ababa"
+        }
+      ]
+    },
+    {
+      "code": "ER",
+      "nameJa": "エリトリア",
+      "officialNameJa": "エリトリア国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/eritrea/data.html",
+        "updated": "令和3年8月4日"
+      },
+      "capitals": [
+        {
+          "id": "er-asmara",
+          "nameJa": "アスマラ",
+          "mofaText": "アスマラ",
+          "geonameid": 343300,
+          "geonamesName": "Asmara"
+        }
+      ]
+    },
+    {
+      "code": "GH",
+      "nameJa": "ガーナ",
+      "officialNameJa": "ガーナ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/ghana/data.html",
+        "updated": "令和8年9月28日"
+      },
+      "capitals": [
+        {
+          "id": "gh-accra",
+          "nameJa": "アクラ",
+          "mofaText": "アクラ（Accra）",
+          "geonameid": 2306104,
+          "geonamesName": "Accra"
+        }
+      ]
+    },
+    {
+      "code": "CV",
+      "nameJa": "カーボベルデ",
+      "officialNameJa": "カーボベルデ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/capeverde/data.html",
+        "updated": "令和8年7月21日"
+      },
+      "capitals": [
+        {
+          "id": "cv-praia",
+          "nameJa": "プライア",
+          "mofaText": "プライア",
+          "geonameid": 3374333,
+          "geonamesName": "Praia"
+        }
+      ]
+    },
+    {
+      "code": "GA",
+      "nameJa": "ガボン",
+      "officialNameJa": "ガボン共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/gabon/data.html",
+        "updated": "令和7年12月2日"
+      },
+      "capitals": [
+        {
+          "id": "ga-libreville",
+          "nameJa": "リーブルビル",
+          "mofaText": "リーブルビル（Libreville）",
+          "geonameid": 2399697,
+          "geonamesName": "Libreville"
+        }
+      ]
+    },
+    {
+      "code": "CM",
+      "nameJa": "カメルーン",
+      "officialNameJa": "カメルーン共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/cameroon/data.html",
+        "updated": "令和8年3月4日"
+      },
+      "capitals": [
+        {
+          "id": "cm-yaounde",
+          "nameJa": "ヤウンデ",
+          "mofaText": "ヤウンデ（Yaoundé）",
+          "geonameid": 2220957,
+          "geonamesName": "Yaoundé"
+        }
+      ]
+    },
+    {
+      "code": "GM",
+      "nameJa": "ガンビア",
+      "officialNameJa": "ガンビア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/gambia/data.html",
+        "updated": "令和8年10月26日"
+      },
+      "capitals": [
+        {
+          "id": "gm-banjul",
+          "nameJa": "バンジュール",
+          "mofaText": "バンジュール（Banjul）",
+          "geonameid": 2413876,
+          "geonamesName": "Banjul"
+        }
+      ]
+    },
+    {
+      "code": "GN",
+      "nameJa": "ギニア",
+      "officialNameJa": "ギニア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/guinea/data.html",
+        "updated": "令和8年7月16日"
+      },
+      "capitals": [
+        {
+          "id": "gn-conakry",
+          "nameJa": "コナクリ",
+          "mofaText": "コナクリ",
+          "geonameid": 2422465,
+          "geonamesName": "Conakry"
+        }
+      ]
+    },
+    {
+      "code": "GW",
+      "nameJa": "ギニアビサウ",
+      "officialNameJa": "ギニアビサウ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/guinea_b/data.html",
+        "updated": "令和6年10月9日"
+      },
+      "capitals": [
+        {
+          "id": "gw-bissau",
+          "nameJa": "ビサウ",
+          "mofaText": "ビサウ",
+          "geonameid": 2374775,
+          "geonamesName": "Bissau"
+        }
+      ]
+    },
+    {
+      "code": "KE",
+      "nameJa": "ケニア",
+      "officialNameJa": "ケニア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/kenya/data.html",
+        "updated": "令和7年11月6日"
+      },
+      "capitals": [
+        {
+          "id": "ke-nairobi",
+          "nameJa": "ナイロビ",
+          "mofaText": "ナイロビ（Nairobi）",
+          "geonameid": 184745,
+          "geonamesName": "Nairobi"
+        }
+      ]
+    },
+    {
+      "code": "CI",
+      "nameJa": "コートジボワール",
+      "officialNameJa": "コートジボワール共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/cote_d/data.html",
+        "updated": "令和8年11月18日"
+      },
+      "capitals": [
+        {
+          "id": "ci-yamoussoukro",
+          "nameJa": "ヤムスクロ",
+          "mofaText": "ヤムスクロ（Yamoussoukro） （実質的首都機能はアビジャン）",
+          "geonameid": 2279755,
+          "geonamesName": "Yamoussoukro",
+          "note": "「実質的首都機能」のアビジャンは、首都欄で首都と書かれていないため訪れない（本人の決定（2026-12-04））"
+        }
+      ]
+    },
+    {
+      "code": "KM",
+      "nameJa": "コモロ",
+      "officialNameJa": "コモロ連合",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/comoros/data.html",
+        "updated": "令和8年3月16日"
+      },
+      "capitals": [
+        {
+          "id": "km-moroni",
+          "nameJa": "モロニ",
+          "mofaText": "モロニ（Moroni）",
+          "geonameid": 921772,
+          "geonamesName": "Moroni"
+        }
+      ]
+    },
+    {
+      "code": "CG",
+      "nameJa": "コンゴ共和国",
+      "officialNameJa": "コンゴ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/congokyo/data.html",
+        "updated": "令和7年12月2日"
+      },
+      "capitals": [
+        {
+          "id": "cg-brazzaville",
+          "nameJa": "ブラザビル",
+          "mofaText": "ブラザビル",
+          "geonameid": 2260535,
+          "geonamesName": "Brazzaville"
+        }
+      ]
+    },
+    {
+      "code": "CD",
+      "nameJa": "コンゴ民主共和国",
+      "officialNameJa": "コンゴ民主共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/congomin/data.html",
+        "updated": "令和7年12月2日"
+      },
+      "capitals": [
+        {
+          "id": "cd-kinshasa",
+          "nameJa": "キンシャサ",
+          "mofaText": "キンシャサ",
+          "geonameid": 2314302,
+          "geonamesName": "Kinshasa"
+        }
+      ]
+    },
+    {
+      "code": "ST",
+      "nameJa": "サントメ・プリンシペ",
+      "officialNameJa": "サントメ・プリンシペ民主共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/stp/data.html",
+        "updated": "令和7年8月8日"
+      },
+      "capitals": [
+        {
+          "id": "st-sao-tome",
+          "nameJa": "サントメ",
+          "mofaText": "サントメ（Sao Tome）",
+          "geonameid": 2410763,
+          "geonamesName": "São Tomé"
+        }
+      ]
+    },
+    {
+      "code": "ZM",
+      "nameJa": "ザンビア",
+      "officialNameJa": "ザンビア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/zambia/data.html",
+        "updated": "令和8年6月5日"
+      },
+      "capitals": [
+        {
+          "id": "zm-lusaka",
+          "nameJa": "ルサカ",
+          "mofaText": "ルサカ（海抜1,272メートル）",
+          "geonameid": 909137,
+          "geonamesName": "Lusaka"
+        }
+      ]
+    },
+    {
+      "code": "SL",
+      "nameJa": "シエラレオネ",
+      "officialNameJa": "シエラレオネ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/s_leone/data.html",
+        "updated": "令和8年9月4日"
+      },
+      "capitals": [
+        {
+          "id": "sl-freetown",
+          "nameJa": "フリータウン",
+          "mofaText": "フリータウン（Freetown）",
+          "geonameid": 2409306,
+          "geonamesName": "Freetown"
+        }
+      ]
+    },
+    {
+      "code": "DJ",
+      "nameJa": "ジブチ",
+      "officialNameJa": "ジブチ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/djibouti/data.html",
+        "updated": "令和7年11月5日"
+      },
+      "capitals": [
+        {
+          "id": "dj-djibouti",
+          "nameJa": "ジブチ",
+          "mofaText": "ジブチ",
+          "geonameid": 223817,
+          "geonamesName": "Djibouti"
+        }
+      ]
+    },
+    {
+      "code": "ZW",
+      "nameJa": "ジンバブエ",
+      "officialNameJa": "ジンバブエ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/zimbabwe/data.html",
+        "updated": "令和7年12月5日"
+      },
+      "capitals": [
+        {
+          "id": "zw-harare",
+          "nameJa": "ハラレ",
+          "mofaText": "ハラレ",
+          "geonameid": 890299,
+          "geonamesName": "Harare"
+        }
+      ]
+    },
+    {
+      "code": "SD",
+      "nameJa": "スーダン",
+      "officialNameJa": "スーダン共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/sudan/data.html",
+        "updated": "令和7年9月29日"
+      },
+      "capitals": [
+        {
+          "id": "sd-khartoum",
+          "nameJa": "ハルツーム",
+          "mofaText": "ハルツーム",
+          "geonameid": 379252,
+          "geonamesName": "Khartoum"
+        }
+      ]
+    },
+    {
+      "code": "SC",
+      "nameJa": "セーシェル",
+      "officialNameJa": "セーシェル共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/seychelles/data.html",
+        "updated": "令和7年4月16日"
+      },
+      "capitals": [
+        {
+          "id": "sc-victoria",
+          "nameJa": "ビクトリア",
+          "mofaText": "ビクトリア（マヘ島）",
+          "geonameid": 241131,
+          "geonamesName": "Victoria"
+        }
+      ]
+    },
+    {
+      "code": "GQ",
+      "nameJa": "赤道ギニア",
+      "officialNameJa": "赤道ギニア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/eq_guinea/data.html",
+        "updated": "令和8年11月11日"
+      },
+      "capitals": [
+        {
+          "id": "gq-ciudad-de-la-paz",
+          "nameJa": "シウダ・デ・ラ・パス",
+          "mofaText": "シウダ・デ・ラ・パス（Ciudad de la Paz）(2026年1月にマラボ（Malabo）からの移転が宣言された)（実質的首都機能は引き続きマラボ（Malabo）（ビオコ島北部に位置する））",
+          "geonameid": 12226438,
+          "geonamesName": "Ciudad de la Paz",
+          "note": "「実質的首都機能」のマラボは、首都欄で首都と書かれていないため訪れない（本人の決定（2026-12-04））"
+        }
+      ]
+    },
+    {
+      "code": "SN",
+      "nameJa": "セネガル",
+      "officialNameJa": "セネガル共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/senegal/data.html",
+        "updated": "令和8年6月16日"
+      },
+      "capitals": [
+        {
+          "id": "sn-dakar",
+          "nameJa": "ダカール",
+          "mofaText": "ダカール（Dakar）",
+          "geonameid": 2253354,
+          "geonamesName": "Dakar"
+        }
+      ]
+    },
+    {
+      "code": "SO",
+      "nameJa": "ソマリア",
+      "officialNameJa": "ソマリア連邦共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/somali/data.html",
+        "updated": "令和8年7月8日"
+      },
+      "capitals": [
+        {
+          "id": "so-mogadishu",
+          "nameJa": "モガディシュ",
+          "mofaText": "モガディシュ",
+          "geonameid": 53654,
+          "geonamesName": "Mogadishu"
+        }
+      ]
+    },
+    {
+      "code": "TZ",
+      "nameJa": "タンザニア",
+      "officialNameJa": "タンザニア連合共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/tanzania/data.html",
+        "updated": "令和7年12月3日"
+      },
+      "capitals": [
+        {
+          "id": "tz-dodoma",
+          "nameJa": "ドドマ",
+          "mofaText": "ドドマ（法律上の首都であり、国会議事堂が置かれている） （経済面で中心となっているのはダルエスサラーム）",
+          "geonameid": 160196,
+          "geonamesName": "Dodoma"
+        }
+      ]
+    },
+    {
+      "code": "TD",
+      "nameJa": "チャド",
+      "officialNameJa": "チャド共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/chad/data.html",
+        "updated": "令和8年5月12日"
+      },
+      "capitals": [
+        {
+          "id": "td-ndjamena",
+          "nameJa": "ウンジャメナ",
+          "mofaText": "ウンジャメナ（N'Djamena）",
+          "geonameid": 2427123,
+          "geonamesName": "N'Djamena"
+        }
+      ]
+    },
+    {
+      "code": "CF",
+      "nameJa": "中央アフリカ",
+      "officialNameJa": "中央アフリカ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/car/data.html",
+        "updated": "令和7年9月29日"
+      },
+      "capitals": [
+        {
+          "id": "cf-bangui",
+          "nameJa": "バンギ",
+          "mofaText": "バンギ",
+          "geonameid": 2389853,
+          "geonamesName": "Bangui"
+        }
+      ]
+    },
+    {
+      "code": "TN",
+      "nameJa": "チュニジア",
+      "officialNameJa": "チュニジア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/tunisia/data.html",
+        "updated": "令和8年8月26日"
+      },
+      "capitals": [
+        {
+          "id": "tn-tunis",
+          "nameJa": "チュニス",
+          "mofaText": "チュニス",
+          "geonameid": 2464470,
+          "geonamesName": "Tunis"
+        }
+      ]
+    },
+    {
+      "code": "TG",
+      "nameJa": "トーゴ",
+      "officialNameJa": "トーゴ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/togo/data.html",
+        "updated": "令和8年5月21日"
+      },
+      "capitals": [
+        {
+          "id": "tg-lome",
+          "nameJa": "ロメ",
+          "mofaText": "ロメ（Lomé）",
+          "geonameid": 2365267,
+          "geonamesName": "Lomé"
+        }
+      ]
+    },
+    {
+      "code": "NG",
+      "nameJa": "ナイジェリア",
+      "officialNameJa": "ナイジェリア連邦共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/nigeria/data.html",
+        "updated": "令和8年10月1日"
+      },
+      "capitals": [
+        {
+          "id": "ng-abuja",
+          "nameJa": "アブジャ",
+          "mofaText": "アブジャ（Abuja）（1991年12月ラゴスより遷都）",
+          "geonameid": 2352778,
+          "geonamesName": "Abuja"
+        }
+      ]
+    },
+    {
+      "code": "NA",
+      "nameJa": "ナミビア",
+      "officialNameJa": "ナミビア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/namibia/data.html",
+        "updated": "令和8年11月13日"
+      },
+      "capitals": [
+        {
+          "id": "na-windhoek",
+          "nameJa": "ウィントフック",
+          "mofaText": "ウィントフック",
+          "geonameid": 3352136,
+          "geonamesName": "Windhoek"
+        }
+      ]
+    },
+    {
+      "code": "NE",
+      "nameJa": "ニジェール",
+      "officialNameJa": "ニジェール共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/niger/data.html",
+        "updated": "令和5年7月21日"
+      },
+      "capitals": [
+        {
+          "id": "ne-niamey",
+          "nameJa": "ニアメ",
+          "mofaText": "ニアメ（Niamey）",
+          "geonameid": 2440485,
+          "geonamesName": "Niamey"
+        }
+      ]
+    },
+    {
+      "code": "BF",
+      "nameJa": "ブルキナファソ",
+      "officialNameJa": "ブルキナファソ",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/burkina/data.html",
+        "updated": "令和7年9月25日"
+      },
+      "capitals": [
+        {
+          "id": "bf-ouagadougou",
+          "nameJa": "ワガドゥグ",
+          "mofaText": "ワガドゥグ（Ouagadougou）",
+          "geonameid": 2357048,
+          "geonamesName": "Ouagadougou"
+        }
+      ]
+    },
+    {
+      "code": "BI",
+      "nameJa": "ブルンジ",
+      "officialNameJa": "ブルンジ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/brundi/data.html",
+        "updated": "令和8年3月24日"
+      },
+      "capitals": [
+        {
+          "id": "bi-gitega",
+          "nameJa": "ギテガ",
+          "mofaText": "ギテガ（経済の中心はブジュンブラ）",
+          "geonameid": 426272,
+          "geonamesName": "Gitega"
+        }
+      ]
+    },
+    {
+      "code": "BJ",
+      "nameJa": "ベナン",
+      "officialNameJa": "ベナン共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/benin/data.html",
+        "updated": "令和8年6月25日"
+      },
+      "capitals": [
+        {
+          "id": "bj-porto-novo",
+          "nameJa": "ポルトノボ",
+          "mofaText": "ポルトノボ（Porto-Novo） （実質的首都機能はコトヌ）",
+          "geonameid": 2392087,
+          "geonamesName": "Porto-Novo",
+          "note": "「実質的首都機能」のコトヌは、首都欄で首都と書かれていないため訪れない（本人の決定（2026-12-04））"
+        }
+      ]
+    },
+    {
+      "code": "BW",
+      "nameJa": "ボツワナ",
+      "officialNameJa": "ボツワナ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/botswana/data.html",
+        "updated": "令和8年6月4日"
+      },
+      "capitals": [
+        {
+          "id": "bw-gaborone",
+          "nameJa": "ハボローネ",
+          "mofaText": "ハボローネ（Gaborone）",
+          "geonameid": 933773,
+          "geonamesName": "Gaborone"
+        }
+      ]
+    },
+    {
+      "code": "MG",
+      "nameJa": "マダガスカル",
+      "officialNameJa": "マダガスカル共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/madagascar/data.html",
+        "updated": "令和8年5月14日"
+      },
+      "capitals": [
+        {
+          "id": "mg-antananarivo",
+          "nameJa": "アンタナナリボ",
+          "mofaText": "アンタナナリボ（Antananarivo）",
+          "geonameid": 1070940,
+          "geonamesName": "Antananarivo"
+        }
+      ]
+    },
+    {
+      "code": "MW",
+      "nameJa": "マラウイ",
+      "officialNameJa": "マラウイ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/malawi/data.html",
+        "updated": "令和8年3月24日"
+      },
+      "capitals": [
+        {
+          "id": "mw-lilongwe",
+          "nameJa": "リロングウェ",
+          "mofaText": "リロングウェ",
+          "geonameid": 927967,
+          "geonamesName": "Lilongwe"
+        }
+      ]
+    },
+    {
+      "code": "ML",
+      "nameJa": "マリ",
+      "officialNameJa": "マリ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/mali/data.html",
+        "updated": "令和7年9月25日"
+      },
+      "capitals": [
+        {
+          "id": "ml-bamako",
+          "nameJa": "バマコ",
+          "mofaText": "バマコ",
+          "geonameid": 2460596,
+          "geonamesName": "Bamako"
+        }
+      ]
+    },
+    {
+      "code": "ZA",
+      "nameJa": "南アフリカ",
+      "officialNameJa": "南アフリカ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/s_africa/data.html",
+        "updated": "令和8年5月26日"
+      },
+      "capitals": [
+        {
+          "id": "za-pretoria",
+          "nameJa": "プレトリア",
+          "mofaText": "プレトリア",
+          "geonameid": 964137,
+          "geonamesName": "Pretoria"
+        }
+      ]
+    },
+    {
+      "code": "SS",
+      "nameJa": "南スーダン",
+      "officialNameJa": "南スーダン共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/s_sudan/data.html",
+        "updated": "令和8年5月20日"
+      },
+      "capitals": [
+        {
+          "id": "ss-juba",
+          "nameJa": "ジュバ",
+          "mofaText": "ジュバ",
+          "geonameid": 373303,
+          "geonamesName": "Juba"
+        }
+      ]
+    },
+    {
+      "code": "MZ",
+      "nameJa": "モザンビーク",
+      "officialNameJa": "モザンビーク共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/mozambique/data.html",
+        "updated": "令和8年6月3日"
+      },
+      "capitals": [
+        {
+          "id": "mz-maputo",
+          "nameJa": "マプト",
+          "mofaText": "マプト（人口約110万人、2017年：モザンビーク国勢調査）",
+          "geonameid": 1040652,
+          "geonamesName": "Maputo"
+        }
+      ]
+    },
+    {
+      "code": "MU",
+      "nameJa": "モーリシャス",
+      "officialNameJa": "モーリシャス共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/mauritius/data.html",
+        "updated": "令和7年8月4日"
+      },
+      "capitals": [
+        {
+          "id": "mu-port-louis",
+          "nameJa": "ポートルイス",
+          "mofaText": "ポートルイス（Port Louis）",
+          "geonameid": 934154,
+          "geonamesName": "Port Louis"
+        }
+      ]
+    },
+    {
+      "code": "MR",
+      "nameJa": "モーリタニア",
+      "officialNameJa": "モーリタニア・イスラム共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/mauritania/data.html",
+        "updated": "令和8年10月21日"
+      },
+      "capitals": [
+        {
+          "id": "mr-nouakchott",
+          "nameJa": "ヌアクショット",
+          "mofaText": "ヌアクショット",
+          "geonameid": 2377450,
+          "geonamesName": "Nouakchott"
+        }
+      ]
+    },
+    {
+      "code": "MA",
+      "nameJa": "モロッコ",
+      "officialNameJa": "モロッコ王国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/morocco/data.html",
+        "updated": "令和8年8月14日"
+      },
+      "capitals": [
+        {
+          "id": "ma-rabat",
+          "nameJa": "ラバト",
+          "mofaText": "ラバト",
+          "geonameid": 2538475,
+          "geonamesName": "Rabat"
+        }
+      ]
+    },
+    {
+      "code": "LY",
+      "nameJa": "リビア",
+      "officialNameJa": "リビア国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/libya/data.html",
+        "updated": "令和6年2月5日"
+      },
+      "capitals": [
+        {
+          "id": "ly-tripoli",
+          "nameJa": "トリポリ",
+          "mofaText": "トリポリ",
+          "geonameid": 2210247,
+          "geonamesName": "Tripoli"
+        }
+      ]
+    },
+    {
+      "code": "LR",
+      "nameJa": "リベリア",
+      "officialNameJa": "リベリア共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/liberia/data.html",
+        "updated": "令和7年10月6日"
+      },
+      "capitals": [
+        {
+          "id": "lr-monrovia",
+          "nameJa": "モンロビア",
+          "mofaText": "モンロビア（Monrovia）",
+          "geonameid": 2274895,
+          "geonamesName": "Monrovia"
+        }
+      ]
+    },
+    {
+      "code": "RW",
+      "nameJa": "ルワンダ",
+      "officialNameJa": "ルワンダ共和国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/rwanda/data.html",
+        "updated": "令和7年12月8日"
+      },
+      "capitals": [
+        {
+          "id": "rw-kigali",
+          "nameJa": "キガリ",
+          "mofaText": "キガリ（Kigali）",
+          "geonameid": 202061,
+          "geonamesName": "Kigali"
+        }
+      ]
+    },
+    {
+      "code": "LS",
+      "nameJa": "レソト",
+      "officialNameJa": "レソト王国",
+      "region": "アフリカ",
+      "source": {
+        "url": "https://www.mofa.go.jp/mofaj/area/lesotho/data.html",
+        "updated": "令和8年5月27日"
+      },
+      "capitals": [
+        {
+          "id": "ls-maseru",
+          "nameJa": "マセル",
+          "mofaText": "マセル（Maseru）",
+          "geonameid": 932505,
+          "geonamesName": "Maseru"
+        }
+      ]
+    }
+  ]
+}

@@ -2,9 +2,9 @@
  * 実績の計算に使う、アプリのデータの情報（SPEC §17）。
  * ルートの中で赤道・180度経線を通る地点と、地域（外務省の地域区分）ごとの首都をまとめる。
  */
-import type { AchievementContext } from '../lib/achievements';
+import type { AchievementContext, PastRoute } from '../lib/achievements';
 import { routeCrossingPoints } from '../lib/crossings';
-import { capitalById, COUNTRIES, ROUTE, ROUTE_COVERS_WORLD } from './world';
+import { capitalById, COUNTRIES, LEGACY_ROUTE_ID, PAST_ROUTES, ROUTE, ROUTE_COVERS_WORLD } from './world';
 
 /** 地域ごとの首都ID。ルートに入っている首都だけを数える（地域が決まっていない日本は入らない） */
 function regionCapitals(): Map<string, Set<string>> {
@@ -27,4 +27,8 @@ export const ACHIEVEMENT_CONTEXT: AchievementContext = {
   crossingPoints: routeCrossingPoints(ROUTE, capitalById),
   regionCapitals: regionCapitals(),
   worldTourReady: ROUTE_COVERS_WORLD,
+  pastRoutes: new Map(
+    PAST_ROUTES.map((route): [string, PastRoute] => [route.id, { route, crossingPoints: routeCrossingPoints(route, capitalById) }]),
+  ),
+  legacyRouteId: LEGACY_ROUTE_ID,
 };

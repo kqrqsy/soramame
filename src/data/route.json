@@ -1,5 +1,5 @@
 {
-  "id": "asia-1",
+  "id": "world-1",
   "description": "東京から出発する周回ルート。scripts/build-route.ts で作ったもの。手で書きかえない",
   "stops": [
     "jp-tokyo",
@@ -14,15 +14,190 @@
     "th-bangkok",
     "kh-phnom-penh",
     "ph-manila",
-    "bn-bandar-seri-begawan",
+    "pw-ngerulmud",
+    "pg-port-moresby",
+    "sb-honiara",
+    "nr-yaren",
+    "fm-palikir",
+    "mh-majuro",
+    "ki-tarawa",
+    "tv-funafuti",
+    "ws-apia",
+    "ck-avarua",
+    "nu-alofi",
+    "to-nukualofa",
+    "fj-suva",
+    "vu-port-vila",
+    "nz-wellington",
+    "au-canberra",
     "tl-dili",
+    "bn-bandar-seri-begawan",
     "id-jakarta",
     "sg-singapore",
     "my-kuala-lumpur",
-    "lk-sri-jayawardenepura-kotte",
+    "mu-port-louis",
+    "mg-antananarivo",
+    "km-moroni",
+    "mw-lilongwe",
+    "zm-lusaka",
+    "zw-harare",
+    "mz-maputo",
+    "sz-mbabane",
+    "ls-maseru",
+    "za-pretoria",
+    "bw-gaborone",
+    "na-windhoek",
+    "ao-luanda",
+    "cd-kinshasa",
+    "cg-brazzaville",
+    "cf-bangui",
+    "td-ndjamena",
+    "cm-yaounde",
+    "gq-ciudad-de-la-paz",
+    "ga-libreville",
+    "st-sao-tome",
+    "ng-abuja",
+    "ne-niamey",
+    "bf-ouagadougou",
+    "ml-bamako",
+    "bj-porto-novo",
+    "tg-lome",
+    "gh-accra",
+    "ci-yamoussoukro",
+    "lr-monrovia",
+    "sl-freetown",
+    "gn-conakry",
+    "gw-bissau",
+    "gm-banjul",
+    "sn-dakar",
+    "mr-nouakchott",
+    "cv-praia",
+    "br-brasilia",
+    "py-asuncion",
+    "uy-montevideo",
+    "ar-buenos-aires",
+    "cl-santiago",
+    "bo-sucre",
+    "bo-la-paz",
+    "pe-lima",
+    "ec-quito",
+    "sv-san-salvador",
+    "gt-guatemala-city",
+    "mx-mexico-city",
+    "bz-belmopan",
+    "hn-tegucigalpa",
+    "ni-managua",
+    "cr-san-jose",
+    "pa-panama-city",
+    "co-bogota",
+    "ve-caracas",
+    "gy-georgetown",
+    "sr-paramaribo",
+    "bb-bridgetown",
+    "tt-port-of-spain",
+    "gd-saint-georges",
+    "vc-kingstown",
+    "lc-castries",
+    "dm-roseau",
+    "ag-saint-johns",
+    "kn-basseterre",
+    "do-santo-domingo",
+    "ht-port-au-prince",
+    "jm-kingston",
+    "cu-havana",
+    "bs-nassau",
+    "us-washington",
+    "ca-ottawa",
+    "is-reykjavik",
+    "ie-dublin",
+    "gb-london",
+    "fr-paris",
+    "ch-bern",
+    "li-vaduz",
+    "lu-luxembourg",
+    "be-brussels",
+    "nl-amsterdam",
+    "dk-copenhagen",
+    "no-oslo",
+    "se-stockholm",
+    "fi-helsinki",
+    "ee-tallinn",
+    "lv-riga",
+    "pl-warsaw",
+    "lt-vilnius",
+    "by-minsk",
+    "ru-moscow",
+    "ua-kyiv",
+    "md-chisinau",
+    "ro-bucharest",
+    "bg-sofia",
+    "xk-pristina",
+    "mk-skopje",
+    "al-tirana",
+    "me-podgorica",
+    "ba-sarajevo",
+    "rs-belgrade",
+    "hu-budapest",
+    "sk-bratislava",
+    "de-berlin",
+    "cz-prague",
+    "at-vienna",
+    "hr-zagreb",
+    "si-ljubljana",
+    "sm-san-marino",
+    "it-rome",
+    "va-vatican-city",
+    "mc-monaco",
+    "ad-andorra-la-vella",
+    "es-madrid",
+    "pt-lisbon",
+    "ma-rabat",
+    "dz-algiers",
+    "tn-tunis",
+    "ly-tripoli",
+    "mt-valletta",
+    "gr-athens",
+    "tr-ankara",
+    "am-yerevan",
+    "ge-tbilisi",
+    "az-baku",
+    "tm-ashgabat",
+    "ir-tehran",
+    "kw-kuwait-city",
+    "bh-manama",
+    "om-muscat",
+    "ae-abu-dhabi",
+    "qa-doha",
+    "sa-riyadh",
+    "iq-baghdad",
+    "sy-damascus",
+    "lb-beirut",
+    "cy-nicosia",
+    "jo-amman",
+    "il-jerusalem",
+    "eg-cairo",
+    "sd-khartoum",
+    "er-asmara",
+    "ye-sanaa",
+    "dj-djibouti",
+    "et-addis-ababa",
+    "ss-juba",
+    "ug-kampala",
+    "rw-kigali",
+    "bi-gitega",
+    "tz-dodoma",
+    "ke-nairobi",
+    "so-mogadishu",
+    "sc-victoria",
     "mv-male",
+    "lk-sri-jayawardenepura-kotte",
     "in-new-delhi",
     "pk-islamabad",
+    "af-kabul",
+    "tj-dushanbe",
+    "uz-tashkent",
+    "kg-bishkek",
+    "kz-astana",
     "mn-ulaanbaatar"
   ],
   "segments": [
@@ -105,23 +280,135 @@
     },
     {
       "from": "ph-manila",
-      "to": "bn-bandar-seri-begawan",
-      "km": 1266.4825404153812,
+      "to": "pw-ngerulmud",
+      "km": 1684.2457251606445,
       "crossesEquator": false,
       "crossesAntimeridian": false
     },
     {
-      "from": "bn-bandar-seri-begawan",
+      "from": "pw-ngerulmud",
+      "to": "pg-port-moresby",
+      "km": 2342.975091210755,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "pg-port-moresby",
+      "to": "sb-honiara",
+      "km": 1403.7900226117135,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sb-honiara",
+      "to": "nr-yaren",
+      "km": 1253.5175928090314,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "nr-yaren",
+      "to": "fm-palikir",
+      "km": 1279.2102582893829,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "fm-palikir",
+      "to": "mh-majuro",
+      "km": 1458.9929901827038,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mh-majuro",
+      "to": "ki-tarawa",
+      "km": 664.6919952656032,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ki-tarawa",
+      "to": "tv-funafuti",
+      "km": 1294.2064104135973,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tv-funafuti",
+      "to": "ws-apia",
+      "km": 1148.8801278134265,
+      "crossesEquator": false,
+      "crossesAntimeridian": true
+    },
+    {
+      "from": "ws-apia",
+      "to": "ck-avarua",
+      "km": 1511.832611073749,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ck-avarua",
+      "to": "nu-alofi",
+      "km": 1085.5828477609746,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "nu-alofi",
+      "to": "to-nukualofa",
+      "km": 598.1715949883155,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "to-nukualofa",
+      "to": "fj-suva",
+      "km": 746.0750604099264,
+      "crossesEquator": false,
+      "crossesAntimeridian": true
+    },
+    {
+      "from": "fj-suva",
+      "to": "vu-port-vila",
+      "km": 1070.5084790964436,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "vu-port-vila",
+      "to": "nz-wellington",
+      "km": 2690.239645158271,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "nz-wellington",
+      "to": "au-canberra",
+      "km": 2326.16659542968,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "au-canberra",
       "to": "tl-dili",
+      "km": 3816.002718921058,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tl-dili",
+      "to": "bn-bandar-seri-begawan",
       "km": 1904.3563082549379,
       "crossesEquator": true,
       "crossesAntimeridian": false
     },
     {
-      "from": "tl-dili",
+      "from": "bn-bandar-seri-begawan",
       "to": "id-jakarta",
-      "km": 2081.308774708389,
-      "crossesEquator": false,
+      "km": 1527.197046561093,
+      "crossesEquator": true,
       "crossesAntimeridian": false
     },
     {
@@ -140,22 +427,1100 @@
     },
     {
       "from": "my-kuala-lumpur",
-      "to": "lk-sri-jayawardenepura-kotte",
-      "km": 2447.5749173978033,
+      "to": "mu-port-louis",
+      "km": 5472.456378906341,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mu-port-louis",
+      "to": "mg-antananarivo",
+      "km": 1053.0336053929802,
       "crossesEquator": false,
       "crossesAntimeridian": false
     },
     {
-      "from": "lk-sri-jayawardenepura-kotte",
+      "from": "mg-antananarivo",
+      "to": "km-moroni",
+      "km": 923.8419841841751,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "km-moroni",
+      "to": "mw-lilongwe",
+      "km": 1056.778496099401,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mw-lilongwe",
+      "to": "zm-lusaka",
+      "km": 612.8495528198425,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "zm-lusaka",
+      "to": "zw-harare",
+      "km": 399.1607959178639,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "zw-harare",
+      "to": "mz-maputo",
+      "km": 918.512071485896,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mz-maputo",
+      "to": "sz-mbabane",
+      "km": 149.9026276476949,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sz-mbabane",
+      "to": "ls-maseru",
+      "km": 489.96855201912246,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ls-maseru",
+      "to": "za-pretoria",
+      "km": 403.19281481245116,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "za-pretoria",
+      "to": "bw-gaborone",
+      "km": 259.39003243645925,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bw-gaborone",
+      "to": "na-windhoek",
+      "km": 928.6844474469575,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "na-windhoek",
+      "to": "ao-luanda",
+      "km": 1580.2100932347423,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ao-luanda",
+      "to": "cd-kinshasa",
+      "km": 551.4800103526287,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cd-kinshasa",
+      "to": "cg-brazzaville",
+      "km": 7.618654150900537,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cg-brazzaville",
+      "to": "cf-bangui",
+      "km": 1025.8626678782898,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cf-bangui",
+      "to": "td-ndjamena",
+      "km": 943.8111286334225,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "td-ndjamena",
+      "to": "cm-yaounde",
+      "km": 995.0590922541237,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cm-yaounde",
+      "to": "gq-ciudad-de-la-paz",
+      "km": 264.33138254313576,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gq-ciudad-de-la-paz",
+      "to": "ga-libreville",
+      "km": 202.50367463504094,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ga-libreville",
+      "to": "st-sao-tome",
+      "km": 302.91242365363087,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "st-sao-tome",
+      "to": "ng-abuja",
+      "km": 973.3455701743969,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ng-abuja",
+      "to": "ne-niamey",
+      "km": 768.1970136681615,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ne-niamey",
+      "to": "bf-ouagadougou",
+      "km": 414.98054522426565,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bf-ouagadougou",
+      "to": "ml-bamako",
+      "km": 699.8066436333133,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ml-bamako",
+      "to": "bj-porto-novo",
+      "km": 1343.910878483056,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bj-porto-novo",
+      "to": "tg-lome",
+      "km": 158.1229554201372,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tg-lome",
+      "to": "gh-accra",
+      "km": 169.3347500721776,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gh-accra",
+      "to": "ci-yamoussoukro",
+      "km": 578.8835321367607,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ci-yamoussoukro",
+      "to": "lr-monrovia",
+      "km": 612.5244144425176,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "lr-monrovia",
+      "to": "sl-freetown",
+      "km": 362.5231764686243,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sl-freetown",
+      "to": "gn-conakry",
+      "km": 126.51317553595614,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gn-conakry",
+      "to": "gw-bissau",
+      "km": 333.0036303604103,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gw-bissau",
+      "to": "gm-banjul",
+      "km": 206.24625299887848,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gm-banjul",
+      "to": "sn-dakar",
+      "km": 166.6295927824915,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sn-dakar",
+      "to": "mr-nouakchott",
+      "km": 408.29177581246137,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mr-nouakchott",
+      "to": "cv-praia",
+      "km": 876.2923404256352,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cv-praia",
+      "to": "br-brasilia",
+      "km": 4342.241020902698,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "br-brasilia",
+      "to": "py-asuncion",
+      "km": 1462.084928887202,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "py-asuncion",
+      "to": "uy-montevideo",
+      "km": 1078.4692216792612,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "uy-montevideo",
+      "to": "ar-buenos-aires",
+      "km": 202.5610988083625,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ar-buenos-aires",
+      "to": "cl-santiago",
+      "km": 1137.3016992976368,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cl-santiago",
+      "to": "bo-sucre",
+      "km": 1690.5867258099495,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bo-sucre",
+      "to": "bo-la-paz",
+      "km": 415.6968541370277,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bo-la-paz",
+      "to": "pe-lima",
+      "km": 1077.171675145863,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "pe-lima",
+      "to": "ec-quito",
+      "km": 1323.9257733436227,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ec-quito",
+      "to": "sv-san-salvador",
+      "km": 1942.846706126337,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sv-san-salvador",
+      "to": "gt-guatemala-city",
+      "km": 177.85140529624312,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gt-guatemala-city",
+      "to": "mx-mexico-city",
+      "km": 1058.9832918021334,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mx-mexico-city",
+      "to": "bz-belmopan",
+      "km": 1120.0245523759872,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bz-belmopan",
+      "to": "hn-tegucigalpa",
+      "km": 390.112496703497,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "hn-tegucigalpa",
+      "to": "ni-managua",
+      "km": 240.1939974773908,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ni-managua",
+      "to": "cr-san-jose",
+      "km": 340.05248355536446,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cr-san-jose",
+      "to": "pa-panama-city",
+      "km": 511.5039140625363,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "pa-panama-city",
+      "to": "co-bogota",
+      "km": 773.2661408592212,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "co-bogota",
+      "to": "ve-caracas",
+      "km": 1028.1034189987058,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ve-caracas",
+      "to": "gy-georgetown",
+      "km": 1042.6532129134246,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gy-georgetown",
+      "to": "sr-paramaribo",
+      "km": 346.3483063862398,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sr-paramaribo",
+      "to": "bb-bridgetown",
+      "km": 941.5328992461339,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bb-bridgetown",
+      "to": "tt-port-of-spain",
+      "km": 341.06494609953097,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tt-port-of-spain",
+      "to": "gd-saint-georges",
+      "km": 156.22377486429556,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gd-saint-georges",
+      "to": "vc-kingstown",
+      "km": 135.16451020235672,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "vc-kingstown",
+      "to": "lc-castries",
+      "km": 96.46367592357988,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "lc-castries",
+      "to": "dm-roseau",
+      "km": 150.9256375967241,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "dm-roseau",
+      "to": "ag-saint-johns",
+      "km": 208.04468155245772,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ag-saint-johns",
+      "to": "kn-basseterre",
+      "km": 95.64160850791733,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "kn-basseterre",
+      "to": "do-santo-domingo",
+      "km": 769.5961359731799,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "do-santo-domingo",
+      "to": "ht-port-au-prince",
+      "km": 258.088753306865,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ht-port-au-prince",
+      "to": "jm-kingston",
+      "km": 474.2712706517695,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "jm-kingston",
+      "to": "cu-havana",
+      "km": 815.1187427222942,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cu-havana",
+      "to": "bs-nassau",
+      "km": 554.510975187349,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bs-nassau",
+      "to": "us-washington",
+      "km": 1538.8598999709945,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "us-washington",
+      "to": "ca-ottawa",
+      "km": 732.8719280630927,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ca-ottawa",
+      "to": "is-reykjavik",
+      "km": 3863.5929583838024,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "is-reykjavik",
+      "to": "ie-dublin",
+      "km": 1494.1296991153763,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ie-dublin",
+      "to": "gb-london",
+      "km": 461.9348865747344,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gb-london",
+      "to": "fr-paris",
+      "km": 343.7708867742598,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "fr-paris",
+      "to": "ch-bern",
+      "km": 435.01461081531653,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ch-bern",
+      "to": "li-vaduz",
+      "km": 158.61689186347755,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "li-vaduz",
+      "to": "lu-luxembourg",
+      "km": 371.382722575812,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "lu-luxembourg",
+      "to": "be-brussels",
+      "km": 187.42530594733384,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "be-brussels",
+      "to": "nl-amsterdam",
+      "km": 173.48126916420068,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "nl-amsterdam",
+      "to": "dk-copenhagen",
+      "km": 620.8666267549098,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "dk-copenhagen",
+      "to": "no-oslo",
+      "km": 483.2434702497553,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "no-oslo",
+      "to": "se-stockholm",
+      "km": 416.62847185924267,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "se-stockholm",
+      "to": "fi-helsinki",
+      "km": 395.6428660012788,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "fi-helsinki",
+      "to": "ee-tallinn",
+      "km": 82.08982799290102,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ee-tallinn",
+      "to": "lv-riga",
+      "km": 279.5672571384806,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "lv-riga",
+      "to": "pl-warsaw",
+      "km": 560.8919422780424,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "pl-warsaw",
+      "to": "lt-vilnius",
+      "km": 393.0967495476362,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "lt-vilnius",
+      "to": "by-minsk",
+      "km": 172.37772147738548,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "by-minsk",
+      "to": "ru-moscow",
+      "km": 675.2476634094389,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ru-moscow",
+      "to": "ua-kyiv",
+      "km": 755.0229118713859,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ua-kyiv",
+      "to": "md-chisinau",
+      "km": 402.0865745890504,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "md-chisinau",
+      "to": "ro-bucharest",
+      "km": 357.4065744006538,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ro-bucharest",
+      "to": "bg-sofia",
+      "km": 295.69591502469774,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bg-sofia",
+      "to": "xk-pristina",
+      "km": 176.3484689027545,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "xk-pristina",
+      "to": "mk-skopje",
+      "km": 78.27717494382449,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mk-skopje",
+      "to": "al-tirana",
+      "km": 153.23775812049288,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "al-tirana",
+      "to": "me-podgorica",
+      "km": 132.1121036630639,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "me-podgorica",
+      "to": "ba-sarajevo",
+      "km": 172.91770307553878,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ba-sarajevo",
+      "to": "rs-belgrade",
+      "km": 198.53719055483333,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "rs-belgrade",
+      "to": "hu-budapest",
+      "km": 319.0493360777088,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "hu-budapest",
+      "to": "sk-bratislava",
+      "km": 161.433635869226,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sk-bratislava",
+      "to": "de-berlin",
+      "km": 552.6451438926589,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "de-berlin",
+      "to": "cz-prague",
+      "km": 279.85393317565104,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cz-prague",
+      "to": "at-vienna",
+      "km": 252.61069310559827,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "at-vienna",
+      "to": "hr-zagreb",
+      "km": 267.8768118627249,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "hr-zagreb",
+      "to": "si-ljubljana",
+      "km": 116.90266827671489,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "si-ljubljana",
+      "to": "sm-san-marino",
+      "km": 285.433541578819,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sm-san-marino",
+      "to": "it-rome",
+      "km": 227.42618692211855,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "it-rome",
+      "to": "va-vatican-city",
+      "km": 4.882052405266763,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "va-vatican-city",
+      "to": "mc-monaco",
+      "km": 458.2519080851514,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mc-monaco",
+      "to": "ad-andorra-la-vella",
+      "km": 497.87872501153214,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ad-andorra-la-vella",
+      "to": "es-madrid",
+      "km": 493.37227612965876,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "es-madrid",
+      "to": "pt-lisbon",
+      "km": 503.2435741032932,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "pt-lisbon",
+      "to": "ma-rabat",
+      "km": 563.459049219723,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ma-rabat",
+      "to": "dz-algiers",
+      "km": 948.3307655514805,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "dz-algiers",
+      "to": "tn-tunis",
+      "km": 630.3655671151889,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tn-tunis",
+      "to": "ly-tripoli",
+      "km": 516.7717816244416,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ly-tripoli",
+      "to": "mt-valletta",
+      "km": 356.3942972123365,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mt-valletta",
+      "to": "gr-athens",
+      "km": 850.5219683345854,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "gr-athens",
+      "to": "tr-ankara",
+      "km": 817.6057427657266,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tr-ankara",
+      "to": "am-yerevan",
+      "km": 992.0512812385124,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "am-yerevan",
+      "to": "ge-tbilisi",
+      "km": 170.47733164126333,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ge-tbilisi",
+      "to": "az-baku",
+      "km": 448.5972051994973,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "az-baku",
+      "to": "tm-ashgabat",
+      "km": 779.8519414884386,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tm-ashgabat",
+      "to": "ir-tehran",
+      "km": 668.28845198652,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ir-tehran",
+      "to": "kw-kuwait-city",
+      "km": 774.0876079457661,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "kw-kuwait-city",
+      "to": "bh-manama",
+      "km": 433.34151277658685,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bh-manama",
+      "to": "om-muscat",
+      "km": 841.6737888458679,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "om-muscat",
+      "to": "ae-abu-dhabi",
+      "km": 418.60358297202714,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ae-abu-dhabi",
+      "to": "qa-doha",
+      "km": 303.64333461212107,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "qa-doha",
+      "to": "sa-riyadh",
+      "km": 489.20657677833435,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sa-riyadh",
+      "to": "iq-baghdad",
+      "km": 988.1735005858633,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "iq-baghdad",
+      "to": "sy-damascus",
+      "km": 752.645840429837,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sy-damascus",
+      "to": "lb-beirut",
+      "km": 84.56735393777846,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "lb-beirut",
+      "to": "cy-nicosia",
+      "km": 242.77127179171694,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cy-nicosia",
+      "to": "jo-amman",
+      "km": 430.8209102997369,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "jo-amman",
+      "to": "il-jerusalem",
+      "km": 71.86480003586655,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "il-jerusalem",
+      "to": "eg-cairo",
+      "km": 423.26942388334453,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "eg-cairo",
+      "to": "sd-khartoum",
+      "km": 1618.8383788752512,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sd-khartoum",
+      "to": "er-asmara",
+      "km": 686.272467613659,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "er-asmara",
+      "to": "ye-sanaa",
+      "km": 565.5872761093509,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ye-sanaa",
+      "to": "dj-djibouti",
+      "km": 434.1460905033211,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "dj-djibouti",
+      "to": "et-addis-ababa",
+      "km": 559.2447720041832,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "et-addis-ababa",
+      "to": "ss-juba",
+      "km": 916.7490932188592,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ss-juba",
+      "to": "ug-kampala",
+      "km": 516.3860026762849,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ug-kampala",
+      "to": "rw-kigali",
+      "km": 377.09539972941127,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "rw-kigali",
+      "to": "bi-gitega",
+      "km": 164.92450886694215,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bi-gitega",
+      "to": "tz-dodoma",
+      "km": 712.9027722901427,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tz-dodoma",
+      "to": "ke-nairobi",
+      "km": 556.5957808691061,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ke-nairobi",
+      "to": "so-mogadishu",
+      "km": 1017.3752617151957,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "so-mogadishu",
+      "to": "sc-victoria",
+      "km": 1345.3554013588525,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sc-victoria",
       "to": "mv-male",
+      "km": 2231.2859601161217,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mv-male",
+      "to": "lk-sri-jayawardenepura-kotte",
       "km": 769.3948466881251,
       "crossesEquator": false,
       "crossesAntimeridian": false
     },
     {
-      "from": "mv-male",
+      "from": "lk-sri-jayawardenepura-kotte",
       "to": "in-new-delhi",
-      "km": 2746.331975241921,
+      "km": 2433.693077703137,
       "crossesEquator": false,
       "crossesAntimeridian": false
     },
@@ -168,8 +1533,43 @@
     },
     {
       "from": "pk-islamabad",
+      "to": "af-kabul",
+      "km": 367.4069858705813,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "af-kabul",
+      "to": "tj-dushanbe",
+      "km": 447.00875959132566,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tj-dushanbe",
+      "to": "uz-tashkent",
+      "km": 305.72205367224245,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "uz-tashkent",
+      "to": "kg-bishkek",
+      "km": 478.03854756808875,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "kg-bishkek",
+      "to": "kz-astana",
+      "km": 954.0405955666679,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "kz-astana",
       "to": "mn-ulaanbaatar",
-      "km": 3218.931800530604,
+      "km": 2557.141984288057,
       "crossesEquator": false,
       "crossesAntimeridian": false
     },
@@ -181,5 +1581,5 @@
       "crossesAntimeridian": false
     }
   ],
-  "totalKm": 30447.13782872654
+  "totalKm": 154254.02048021543
 }

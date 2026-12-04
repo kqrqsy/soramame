@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import type { CountriesFile } from '../src/data/types.ts';
 import { buildRoute } from './lib/route.ts';
 
-const ROUTE_ID = 'asia-1';
+const ROUTE_ID = 'world-1';
 const START_CAPITAL_ID = 'jp-tokyo';
 
 const COUNTRIES_PATH = new URL('../src/data/countries.json', import.meta.url);

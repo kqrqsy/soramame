@@ -42,7 +42,10 @@ export interface CountryData {
 export interface CountriesFile {
   description: string;
   sources: {
-    regionList: { url: string; updated: string };
+    /** 外務省「国・地域」の入り口のページ */
+    regionIndexUrl: string;
+    /** 外務省の地域ページ（国の一覧と地域の出典）と、その更新日 */
+    regionLists: Array<{ region: string; url: string; updated: string }>;
     coordinates: { name: string; license: string; licenseUrl: string };
   };
   countries: CountryData[];

@@ -175,7 +175,7 @@ export const useTimerStore = create<TimerState>()((set, get) => {
             return visitNumber(stamps, arrival.capitalId, earlier);
           });
 
-          record = { ...finished, distanceKm, arrivals };
+          record = { ...finished, distanceKm, arrivals, routeId: advanced.state.routeId };
           completedLaps = advanced.completedLaps;
           await db.sessions.add(record);
           await saveTravelState(advanced.state);

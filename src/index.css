@@ -3051,3 +3051,16 @@ label.btn.is-disabled {
 .fan-work-notice {
   font-weight: 700;
 }
+
+/* ---------------- フェーズ9：全世界の旅 ---------------- */
+
+/* 全世界のルートに変わったときの、ホームのお知らせ（最初の作業を終えると消える） */
+.travel-restart {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #e8f3ff;
+  color: #1b4d80;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}

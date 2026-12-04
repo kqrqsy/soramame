@@ -18,7 +18,7 @@ function geonamesLine(id: number, name: string, lat: number, lon: number, featur
 function sourceWith(countries: SourceFile['countries']): SourceFile {
   return {
     checkedAt: '2026-12-04',
-    regionList: { url: 'https://example.com/asia', updated: '令和7年2月3日' },
+    regionLists: [{ region: 'アジア', url: 'https://example.com/asia', updated: '令和7年2月3日' }],
     coordinates: { name: 'GeoNames', license: 'CC BY 4.0', licenseUrl: 'https://example.com/license' },
     countries,
   };

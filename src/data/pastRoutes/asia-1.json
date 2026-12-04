@@ -1,0 +1,185 @@
+{
+  "id": "asia-1",
+  "description": "東京から出発する周回ルート。scripts/build-route.ts で作ったもの。手で書きかえない",
+  "stops": [
+    "jp-tokyo",
+    "kr-seoul",
+    "cn-beijing",
+    "bt-thimphu",
+    "np-kathmandu",
+    "bd-dhaka",
+    "mm-naypyidaw",
+    "vn-hanoi",
+    "la-vientiane",
+    "th-bangkok",
+    "kh-phnom-penh",
+    "ph-manila",
+    "bn-bandar-seri-begawan",
+    "tl-dili",
+    "id-jakarta",
+    "sg-singapore",
+    "my-kuala-lumpur",
+    "lk-sri-jayawardenepura-kotte",
+    "mv-male",
+    "in-new-delhi",
+    "pk-islamabad",
+    "mn-ulaanbaatar"
+  ],
+  "segments": [
+    {
+      "from": "jp-tokyo",
+      "to": "kr-seoul",
+      "km": 1152.5777422305543,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "kr-seoul",
+      "to": "cn-beijing",
+      "km": 953.3054920382241,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "cn-beijing",
+      "to": "bt-thimphu",
+      "km": 2819.7054050888432,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bt-thimphu",
+      "to": "np-kathmandu",
+      "km": 426.67308241555094,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "np-kathmandu",
+      "to": "bd-dhaka",
+      "km": 675.6495459839608,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bd-dhaka",
+      "to": "mm-naypyidaw",
+      "km": 737.2612384088869,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mm-naypyidaw",
+      "to": "vn-hanoi",
+      "km": 1022.0114548757377,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "vn-hanoi",
+      "to": "la-vientiane",
+      "km": 480.61591973615685,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "la-vientiane",
+      "to": "th-bangkok",
+      "km": 519.4061146187192,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "th-bangkok",
+      "to": "kh-phnom-penh",
+      "km": 537.3413780867941,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "kh-phnom-penh",
+      "to": "ph-manila",
+      "km": 1772.1489158534812,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "ph-manila",
+      "to": "bn-bandar-seri-begawan",
+      "km": 1266.4825404153812,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "bn-bandar-seri-begawan",
+      "to": "tl-dili",
+      "km": 1904.3563082549379,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "tl-dili",
+      "to": "id-jakarta",
+      "km": 2081.308774708389,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "id-jakarta",
+      "to": "sg-singapore",
+      "km": 898.2410872666826,
+      "crossesEquator": true,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "sg-singapore",
+      "to": "my-kuala-lumpur",
+      "km": 316.4988192860053,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "my-kuala-lumpur",
+      "to": "lk-sri-jayawardenepura-kotte",
+      "km": 2447.5749173978033,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "lk-sri-jayawardenepura-kotte",
+      "to": "mv-male",
+      "km": 769.3948466881251,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mv-male",
+      "to": "in-new-delhi",
+      "km": 2746.331975241921,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "in-new-delhi",
+      "to": "pk-islamabad",
+      "km": 692.0168486302028,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "pk-islamabad",
+      "to": "mn-ulaanbaatar",
+      "km": 3218.931800530604,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    },
+    {
+      "from": "mn-ulaanbaatar",
+      "to": "jp-tokyo",
+      "km": 3009.3036209695742,
+      "crossesEquator": false,
+      "crossesAntimeridian": false
+    }
+  ],
+  "totalKm": 30447.13782872654
+}

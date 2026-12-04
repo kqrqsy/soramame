@@ -53,11 +53,14 @@ describe('routeCrossingPoints（ルートの中で、赤道・180度経線を通
     expect(inLast[0]!.kmIntoSegment).toBeLessThan(inLast[1]!.kmIntoSegment);
   });
 
-  it('アプリのルート（asia-1）では、赤道を通る区間の印と一致する', () => {
+  it('アプリのルート（world-1）では、赤道・180度経線を通る区間の印と一致する（SPEC §5.4：赤道14回・180度経線2回）', () => {
     const real = routeCrossingPoints(ROUTE, (id) => capitalById(id));
-    const flagged = ROUTE.segments.flatMap((s, i) => (s.crossesEquator ? [i] : []));
-    expect(real.filter((p) => p.kind === 'equator').map((p) => p.segmentIndex)).toEqual(flagged);
-    expect(real.filter((p) => p.kind === 'antimeridian')).toEqual([]);
+    const equator = ROUTE.segments.flatMap((s, i) => (s.crossesEquator ? [i] : []));
+    const antimeridian = ROUTE.segments.flatMap((s, i) => (s.crossesAntimeridian ? [i] : []));
+    expect(real.filter((p) => p.kind === 'equator').map((p) => p.segmentIndex)).toEqual(equator);
+    expect(real.filter((p) => p.kind === 'antimeridian').map((p) => p.segmentIndex)).toEqual(antimeridian);
+    expect(equator).toHaveLength(14);
+    expect(antimeridian).toHaveLength(2);
   });
 });
 

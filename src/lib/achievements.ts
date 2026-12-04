@@ -45,11 +45,26 @@ export interface AchievementDef {
   available: boolean;
 }
 
+/** 以前のルート（記録をたどり直すときに使う） */
+export interface PastRoute {
+  route: RouteFile;
+  /** ルートの中の、赤道・180度経線を通る地点 */
+  crossingPoints: ReadonlyArray<CrossingPoint>;
+}
+
 /** 実績の計算に使う、データの情報 */
 export interface AchievementContext {
+  /** いまのルート */
   route: RouteFile;
-  /** ルートの中の、赤道・180度経線を通る地点（crossings.ts の routeCrossingPoints） */
+  /** いまのルートの中の、赤道・180度経線を通る地点（crossings.ts の routeCrossingPoints） */
   crossingPoints: ReadonlyArray<CrossingPoint>;
+  /**
+   * 以前のルート（ルートのID → ルート）。ルートを作り直したあとも、前の記録を前のルートでたどり直すため（フェーズ9）。
+   * 記録のルートが変わったところで、旅は新しいルートの出発地（東京）・0km からやり直す（SPEC §5.2）
+   */
+  pastRoutes?: ReadonlyMap<string, PastRoute>;
+  /** ルートのIDを持たない記録（フェーズ8まで）のルート。なければ、いまのルート */
+  legacyRouteId?: string;
   /** 地域（外務省の地域区分）ごとの首都ID */
   regionCapitals: ReadonlyMap<string, ReadonlySet<string>>;
   /** 世界一周を数えるか（全世界のルートになるフェーズ9から） */
@@ -57,7 +72,10 @@ export interface AchievementContext {
 }
 
 /** 実績の計算に使う、記録の項目 */
-export type AchievementRecord = Pick<SessionRecord, 'startAt' | 'endAt' | 'pauses' | 'activeSec' | 'distanceKm' | 'arrivals'>;
+export type AchievementRecord = Pick<
+  SessionRecord,
+  'startAt' | 'endAt' | 'pauses' | 'activeSec' | 'distanceKm' | 'arrivals' | 'routeId'
+>;
 /** 実績の計算に使う、ハガキの項目 */
 export type AchievementPostcard = Pick<PostcardRecord, 'at' | 'weatherStatus' | 'weather'>;
 
@@ -240,6 +258,12 @@ export function evaluateAchievements(
 
   // ---- 記録を、終えた順にたどる ----
   const sorted = [...records].sort((a, b) => a.endAt - b.endAt || a.startAt - b.startAt);
+  const current: PastRoute = { route: ctx.route, crossingPoints: ctx.crossingPoints };
+  const routeOf = (record: AchievementRecord): PastRoute | undefined => {
+    const id = record.routeId ?? ctx.legacyRouteId ?? ctx.route.id;
+    return id === ctx.route.id ? current : ctx.pastRoutes?.get(id);
+  };
+  let leg: PastRoute | undefined;
   let travel = initialTravelState(ctx.route);
   let equator = 0;
   let antimeridian = 0;
@@ -269,8 +293,14 @@ export function evaluateAchievements(
     const timeAtKm = (km: number) => timeAtActiveMs(record, activeMsForDistanceKm(km));
 
     // 旅：赤道・180度経線・世界一周（旅の進み具合を、記録の距離でたどり直す）
-    if (record.distanceKm && record.distanceKm > 0) {
-      for (const crossing of crossingsDuring(travel, ctx.route, record.distanceKm, ctx.crossingPoints)) {
+    // 記録のルートが変わったら、新しいルートの出発地・0km からたどる。知らないルートの記録はたどらない
+    const recordRoute = record.distanceKm && record.distanceKm > 0 ? routeOf(record) : undefined;
+    if (recordRoute && recordRoute !== leg) {
+      leg = recordRoute;
+      travel = initialTravelState(leg.route);
+    }
+    if (recordRoute && record.distanceKm) {
+      for (const crossing of crossingsDuring(travel, recordRoute.route, record.distanceKm, recordRoute.crossingPoints)) {
         const when = timeAtKm(crossing.kmIntoAdvance);
         if (crossing.kind === 'equator') {
           equator += 1;
@@ -280,8 +310,8 @@ export function evaluateAchievements(
           update('antimeridian-1', antimeridian, 1, when);
         }
       }
-      const advanced = advanceTravel(travel, ctx.route, record.distanceKm);
-      if (ctx.worldTourReady) {
+      const advanced = advanceTravel(travel, recordRoute.route, record.distanceKm);
+      if (ctx.worldTourReady && recordRoute === current) {
         for (const arrival of advanced.arrivals) {
           if (arrival.stopIndex !== travel.lapStartIndex) continue;
           laps += 1;

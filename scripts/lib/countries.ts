@@ -7,7 +7,9 @@ import type { CapitalData, CountryData } from '../../src/data/types.ts';
 /** 元データ（scripts/data/*.source.json）の形 */
 export interface SourceFile {
   checkedAt: string;
-  regionList: { url: string; updated: string; note?: string };
+  /** 外務省の地域ページ（国の一覧と地域の出典） */
+  regionLists: Array<{ region: string; url: string; updated: string }>;
+  regionNote?: string;
   coordinates: { name: string; license: string; licenseUrl: string; file?: string; downloadedAt?: string };
   countries: Array<{
     code: string;

@@ -4,6 +4,7 @@
  * データそのものは scripts/build-countries.ts・scripts/build-route.ts で作る。
  */
 import countriesJson from './countries.json';
+import asiaRouteJson from './pastRoutes/asia-1.json';
 import routeJson from './route.json';
 import { formatKm } from '../lib/format';
 import { interpolateGreatCircle, type LatLon } from '../lib/geo';
@@ -17,14 +18,36 @@ export const COUNTRIES: ReadonlyArray<CountryData> = countriesFile.countries
   .filter((country) => country.verified)
   .map((country) => ({ ...country, capitals: country.capitals.filter((capital) => capital.verified) }));
 
-/** 周回ルート */
+/** 周回ルート（フェーズ9から、全世界の首都をめぐる world-1） */
 export const ROUTE: RouteFile = routeJson as RouteFile;
 
 /**
- * いまのルートが全世界をめぐるルートか。フェーズ9で全世界のルートにしたら true にする。
+ * いまのルートが全世界をめぐるルートか。
  * 実績「世界一周」は、これが true のときだけ数える（アジアだけのルートの周は数えない。SPEC §17）
  */
-export const ROUTE_COVERS_WORLD = false;
+export const ROUTE_COVERS_WORLD = true;
+
+/**
+ * 以前のルート。前の記録をたどり直して実績（赤道の通過など）を数えるのに使う（フェーズ9）。
+ * アジアのルート（asia-1）は、フェーズ2〜8で使っていたもの
+ */
+export const PAST_ROUTES: ReadonlyArray<RouteFile> = [asiaRouteJson as RouteFile];
+
+/** ルートのIDを持たない記録（フェーズ8まで）のルート */
+export const LEGACY_ROUTE_ID = 'asia-1';
+
+/**
+ * 図鑑の世界地図で、座標ではなく名前で塗る国の形（首都のID → 地図のデータ（Natural Earth）の国名）。
+ * 座標で選ぶと、地図のデータの分け方のせいで別の形になってしまう首都（フェーズ9で確認）
+ */
+export const MAP_SHAPE_OVERRIDES: Readonly<Record<string, string>> = {
+  // 座標が、地図のデータでは「Palestine」の形に入る
+  'il-jerusalem': 'Israel',
+  // 座標が、地図のデータでは「N. Cyprus」の形に入る
+  'cy-nicosia': 'Cyprus',
+  // 座標が、地図のデータでは「Italy」の形に入る
+  'va-vatican-city': 'Vatican',
+};
 
 /** データの出典（設定画面のクレジットに出す） */
 export const WORLD_SOURCES = countriesFile.sources;

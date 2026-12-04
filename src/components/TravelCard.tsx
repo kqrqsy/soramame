@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from '../config/gameConfig';
 import { capitalLabel, capitalName, ROUTE } from '../data/world';
+import { useTravelRestartPending } from '../hooks/useTravelState';
 import { formatKm } from '../lib/format';
 import { travelPosition, type TravelState } from '../lib/travel';
 
@@ -9,6 +10,7 @@ interface Props {
 
 /** ホームの「現在地」（SPEC §5） */
 export function TravelCard({ state }: Props) {
+  const restarted = useTravelRestartPending();
   if (!state) {
     return (
       <div className="card travel-card">
@@ -28,6 +30,11 @@ export function TravelCard({ state }: Props) {
         <span className="card-label">現在地</span>
         <span className="travel-lap">{state.lap}周目</span>
       </div>
+      {restarted && (
+        <p className="travel-restart">
+          全世界の旅が始まりました！東京から出発します。これまでの記録・スタンプ・おみやげは、そのまま残っています。
+        </p>
+      )}
 
       {moving ? (
         <>

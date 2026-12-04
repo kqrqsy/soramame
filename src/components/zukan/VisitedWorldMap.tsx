@@ -1,6 +1,6 @@
 import { geoGraticule, geoPath } from 'd3-geo';
 import { useMemo, useState } from 'react';
-import { capitalById, ROUTE, ROUTE_COUNTRIES } from '../../data/world';
+import { capitalById, MAP_SHAPE_OVERRIDES, ROUTE, ROUTE_COUNTRIES } from '../../data/world';
 import { useStamps } from '../../hooks/useCollection';
 import { useWorldShapes } from '../../hooks/useWorldShapes';
 import type { LatLon } from '../../lib/geo';
@@ -34,11 +34,16 @@ export function VisitedWorldMap() {
   );
   const visitedCountries = ROUTE_COUNTRIES.filter((country) => country.capitals.some((c) => stamps?.has(c.id)));
 
+  // 訪れた国の形は、地図のデータ・訪れた首都が変わったときだけ探し直す（表示の範囲を切り替えても探し直さない）
+  const visited = useMemo(
+    () => (shapes ? visitedFeatureIndexes(shapes.countries.features, visitedCapitals, MAP_SHAPE_OVERRIDES) : new Set<number>()),
+    [shapes, visitedCapitals],
+  );
+
   // 国の形の線は、表示の範囲・地図のデータ・訪れた国が変わったときだけ計算し直す
   const drawing = useMemo(() => {
     const projection = scope === 'route' ? overviewProjection(routePoints, width, height, PADDING) : worldProjection(width, height);
     const path = geoPath(projection);
-    const visited = shapes ? visitedFeatureIndexes(shapes.countries.features, visitedCapitals) : new Set<number>();
     return {
       sphere: path({ type: 'Sphere' }) ?? '',
       graticule: path(geoGraticule().step([30, 30])()) ?? '',
@@ -51,7 +56,7 @@ export function VisitedWorldMap() {
         return xy ? [{ id: c.id, x: xy[0], y: xy[1] }] : [];
       }),
     };
-  }, [scope, width, height, shapes, visitedCapitals]);
+  }, [scope, width, height, shapes, visitedCapitals, visited]);
 
   return (
     <div className="card zukan-card">

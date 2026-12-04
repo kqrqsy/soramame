@@ -156,6 +156,60 @@ describe('evaluateAchievements（記録から、達成した実績と達成し�
       });
     });
 
+    describe('ルートが変わったとき（フェーズ9：アジアのルート → 全世界のルート。SPEC §5.2）', () => {
+      /** 前のルート：x →(100km)→ y →(100km)→ x。x→y の 30km のところで赤道を通る */
+      const oldRoute: RouteFile = {
+        id: 'old-1',
+        description: '',
+        stops: ['x', 'y'],
+        segments: [
+          { from: 'x', to: 'y', km: 100, crossesEquator: true, crossesAntimeridian: false },
+          { from: 'y', to: 'x', km: 100, crossesEquator: false, crossesAntimeridian: false },
+        ],
+        totalKm: 200,
+      };
+      const switched: AchievementContext = {
+        ...ctx,
+        worldTourReady: true,
+        pastRoutes: new Map([['old-1', { route: oldRoute, crossingPoints: [{ kind: 'equator', segmentIndex: 0, kmIntoSegment: 30 }] }]]),
+        legacyRouteId: 'old-1',
+      };
+      const onRoute = (r: AchievementRecord, routeId: string): AchievementRecord => ({ ...r, routeId });
+
+      it('ルートIDのない記録は前のルートで、ルートIDのある記録はそのルートでたどる', () => {
+        const d1 = at(2026, 12, 4, 9);
+        const d2 = at(2026, 12, 5, 9);
+        // 1日目：前のルートを40km（30kmで赤道）。2日目：新しいルートを60km
+        const result = evaluateAchievements(
+          [record(d1, 2, { travel: true }), onRoute(record(d2, 3, { travel: true }), 'test-1')],
+          [],
+          switched,
+        );
+        expect(result.get('equator-1')).toEqual({ achievedAt: d1 + 1.5 * MIN, progress: 2 });
+        // 新しいルートは出発地（a）・0km から始めるので、a→b の 50km のところで2回目の赤道
+        expect(result.get('equator-10')).toEqual({ achievedAt: null, progress: 2 });
+      });
+
+      it('新しいルートでは、出発地から1周したら世界一周（前のルートで進んだ距離は数えない）', () => {
+        const d1 = at(2026, 12, 4, 9);
+        const d2 = at(2026, 12, 5, 9);
+        const records = [record(d1, 2, { travel: true }), onRoute(record(d2, 15, { travel: true }), 'test-1')];
+        expect(evaluateAchievements(records, [], switched).get('world-1')).toEqual({ achievedAt: d2 + 15 * MIN, progress: 1 });
+      });
+
+      it('前のルートの周は、世界一周に数えない', () => {
+        const d1 = at(2026, 12, 4, 9);
+        const result = evaluateAchievements([record(d1, 10, { travel: true })], [], switched); // 前のルートを1周（200km）
+        expect(result.get('world-1')).toEqual({ achievedAt: null, progress: 0 });
+      });
+
+      it('知らないルートの記録は、旅の実績をたどらない', () => {
+        const d1 = at(2026, 12, 4, 9);
+        const result = evaluateAchievements([onRoute(record(d1, 3, { travel: true }), 'unknown-1')], [], switched);
+        expect(result.get('equator-1')).toEqual({ achievedAt: null, progress: 0 });
+      });
+    });
+
     it('世界一周は、全世界のルートになるまで数えない', () => {
       const start = at(2026, 12, 4, 9);
       const lap = [record(start, 15, { travel: true })]; // 300km＝1周

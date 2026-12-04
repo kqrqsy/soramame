@@ -7,15 +7,17 @@
  *      （リポジトリには入れない。ライセンスは CC BY 4.0）
  *   2. npm run data:countries -- <展開した cities15000.txt のパス>
  *
- * 元データ（国名・首都名など、外務省で確認した内容）は scripts/data/asia.source.json に手で書く。
+ * 元データ（国名・首都名など、外務省で確認した内容）は scripts/data/world.source.json に手で書く。
  * 座標は GeoNames から取り、番号・地名・国コードが元データと一致するか照合する。
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { CountriesFile } from '../src/data/types.ts';
 import { buildCountries, parseGeonamesLine, type GeonamesRow, type SourceFile } from './lib/countries.ts';
 
-const SOURCE_PATH = new URL('./data/asia.source.json', import.meta.url);
+const SOURCE_PATH = new URL('./data/world.source.json', import.meta.url);
 const OUTPUT_PATH = new URL('../src/data/countries.json', import.meta.url);
+/** 外務省「国・地域」の入り口のページ（設定画面のクレジットに出す） */
+const REGION_INDEX_URL = 'https://www.mofa.go.jp/mofaj/area/index.html';
 
 const geonamesPath = process.argv[2];
 if (!geonamesPath) {
@@ -39,7 +41,8 @@ const { countries, problems } = buildCountries(source, geonames);
 const output: CountriesFile = {
   description: '国・首都データ。scripts/build-countries.ts で作ったもの。手で書きかえず、元データ（scripts/data/）を直して作り直す',
   sources: {
-    regionList: { url: source.regionList.url, updated: source.regionList.updated },
+    regionIndexUrl: REGION_INDEX_URL,
+    regionLists: source.regionLists,
     coordinates: { name: source.coordinates.name, license: source.coordinates.license, licenseUrl: source.coordinates.licenseUrl },
   },
   countries,

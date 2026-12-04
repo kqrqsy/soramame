@@ -63,6 +63,8 @@ export interface SessionRecord extends StartOptions {
   distanceKm?: number;
   /** 着いた首都（着いた順）。旅を始める前（フェーズ1）の記録にはない */
   arrivals?: SessionArrival[];
+  /** 旅を進めたルートのID（フェーズ9から）。これより前の記録にはなく、アジアのルート（asia-1）で進んだ */
+  routeId?: string;
 }
 
 /** セッションを始める */
