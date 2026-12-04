@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import beanFlyingUrl from '../assets/bean-flying.svg';
 import { capitalLabel } from '../data/world';
+import { characterArtUrl, useCharacterArt } from '../hooks/useCharacters';
 import { formatLocalDate, formatLocalTime } from '../lib/format';
 import type { PostcardWeather } from '../lib/postcard';
 import { WEATHER_LABELS, type SkyPhase, type WeatherCategory } from '../lib/weather';
@@ -102,15 +102,18 @@ interface Props {
   weather: PostcardWeather | null;
   /** 天気を取っている途中か */
   loading?: boolean;
+  /** 着いたときに飛んでいたキャラ（ハガキに残した番号）。null・ない・削除したキャラは仮キャラで描く */
+  characterId?: number | null;
   className?: string;
 }
 
 /**
  * 到着ポストカードの絵（SPEC §14.2）。保存した「首都・日時・天気・空の色・気温」から、そのつど描く。
- * キャラは、オリジナルの仮キャラ「羽の生えたコーヒー豆」（SPEC §9.3）。
+ * キャラは、着いたときに飛んでいたキャラの「飛行中」の画像（SPEC §9.3）。仮キャラは「羽の生えたコーヒー豆」。
  */
-export function PostcardArt({ capitalId, at, weather, loading = false, className }: Props) {
+export function PostcardArt({ capitalId, at, weather, loading = false, characterId = null, className }: Props) {
   const id = useId().replace(/:/g, '');
+  const character = useCharacterArt(characterId);
   const phase: SkyPhase | 'unknown' = weather ? weather.skyPhase : 'unknown';
   const category = weather?.weatherCat ?? null;
   const night = phase === 'night';
@@ -230,8 +233,8 @@ export function PostcardArt({ capitalId, at, weather, loading = false, className
         )}
         {category === 'thunder' && <path d="M206 78 l-12 22 h10 l-8 20 l22 -28 h-11 l9 -14Z" fill="#ffe66b" />}
 
-        {/* 羽の生えたコーヒー豆 */}
-        <image href={beanFlyingUrl} x={112} y={66} width={56} height={56} />
+        {/* 着いたときに飛んでいたキャラ（仮キャラは羽の生えたコーヒー豆） */}
+        <image href={characterArtUrl(character, 'flying')} x={112} y={66} width={56} height={56} />
 
         {/* 消印（どんな空の色の上でも読めるよう、うすい白の丸を敷く） */}
         <circle cx={40} cy={38} r={25} fill="#ffffff" opacity={0.6} />

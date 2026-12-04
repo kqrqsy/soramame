@@ -1,8 +1,8 @@
 import { geoGraticule, geoPath, type GeoProjection } from 'd3-geo';
 import { memo, useMemo } from 'react';
-import beanFlyingUrl from '../assets/bean-flying.svg';
 import type { Aura } from '../data/auras';
 import { capitalById, capitalName, ROUTE, segmentLabel } from '../data/world';
+import { characterArtUrl, useCurrentCharacter } from '../hooks/useCharacters';
 import { useWorldShapes } from '../hooks/useWorldShapes';
 import { interpolateGreatCircle, type LatLon } from '../lib/geo';
 import { MAP_HEIGHT, MAP_WIDTH, segmentProjection, toLonLat } from '../lib/mapView';
@@ -44,6 +44,8 @@ interface Props {
 
 /** 作業中の2D地図：いまの区間と、飛んでいるキャラ（SPEC §13） */
 export function TravelMap({ position, aura = null, sky = 'day', weather = null }: Props) {
+  // 地図の上を飛ぶのは、使っているキャラの「飛行中」の画像（SPEC §9.3）
+  const character = useCurrentCharacter();
   const shapes = useWorldShapes();
   const from = capitalById(position.fromId);
   const to = capitalById(position.toId);
@@ -105,7 +107,7 @@ export function TravelMap({ position, aura = null, sky = 'day', weather = null }
         {currentXY && (
           <image
             className="map-character"
-            href={beanFlyingUrl}
+            href={characterArtUrl(character, 'flying')}
             width={CHARACTER_SIZE}
             height={CHARACTER_SIZE}
             x={-CHARACTER_SIZE / 2}

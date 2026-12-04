@@ -2775,3 +2775,277 @@ button.souvenir-slot {
   font-weight: 700;
   color: #7a5a00;
 }
+
+/* ---------------- キャラ（フェーズ8。SPEC §9） ---------------- */
+
+/* 見た目には出さず、読み上げや操作のためだけに置く（ファイルを選ぶ入力など） */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ホームのキャラ（登録したキャラの画像は、形がいろいろなので白い丸の中に収める） */
+.hero-icon.is-character {
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+  padding: 4px;
+}
+
+.hero-icon-placeholder {
+  width: 72px;
+  height: 72px;
+}
+
+/* オーラ／キャラの切り替え */
+.aura-views {
+  margin-top: -4px;
+}
+
+/* キャラの一覧 */
+.character-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.character-current {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.character-current-icon {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--sky-100);
+  object-fit: contain;
+  padding: 4px;
+}
+
+.character-current-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--sky-700);
+}
+
+.character-list {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.character-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.character-item:last-child {
+  border-bottom: none;
+}
+
+.character-item-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--sky-50);
+  object-fit: contain;
+}
+
+/* まだ解放していないキャラは、色を薄くして見せる */
+.character-item.is-locked .character-item-icon {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.character-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.character-item-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.character-item-note {
+  font-size: 0.78rem;
+  color: var(--text-sub);
+}
+
+.character-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.character-item-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bean-100);
+  color: var(--bean-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.character-notice {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff7e0;
+  border: 1px solid #f0d48a;
+  color: #5c4500;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+/* キャラの登録・変更 */
+.character-form {
+  text-align: left;
+}
+
+.character-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.character-slots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.character-slot {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* 透明な部分がわかるよう、市松模様の上に見本を出す */
+.character-slot-preview {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: repeating-conic-gradient(#eef3f7 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.character-slot-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.character-slot-empty {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
+
+.character-slot-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.character-slot-label {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.character-slot-required {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sky-100);
+  color: var(--sky-700);
+  font-size: 0.72rem;
+}
+
+.character-slot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.character-slot-actions .btn-text {
+  align-self: center;
+}
+
+label.btn {
+  cursor: pointer;
+}
+
+label.btn.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.character-form-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.character-form-actions .btn {
+  flex: 1;
+}
+
+/* 休憩中（登録したキャラ）：カフェの色の背景に、休憩中の画像 */
+.rest-character-scene {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #f6e3c8 0%, #fbefdc 62%, #c99a6b 62%, #b5865a 100%);
+}
+
+.rest-character {
+  width: 72%;
+  height: 86%;
+  object-fit: contain;
+}
+
+/* 到着のお知らせ：到着ポーズと「○○に到着！」 */
+.arrival-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.arrival-pose {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+}
+
+/* 設定：東方Projectの二次創作であること */
+.fan-work-notice {
+  font-weight: 700;
+}

@@ -27,6 +27,7 @@ export function PostcardAlbum() {
               at={card.at}
               weather={card.weather}
               loading={card.weatherStatus === 'pending'}
+              characterId={card.characterId}
             />
             <span className="postcard-album-caption">{card.lap}周目</span>
           </li>

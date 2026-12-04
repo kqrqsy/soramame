@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import { Icon } from '../components/Icon';
 import { LoginCard } from '../components/LoginCard';
 import { TravelCard } from '../components/TravelCard';
+import { characterArtUrl, useCharacters } from '../hooks/useCharacters';
 import { useLoginStreaks } from '../hooks/useLoginStreaks';
 import { useNow } from '../hooks/useNow';
 import { useEquippedTitle } from '../hooks/useRecords';
@@ -27,14 +28,25 @@ export function HomeScreen({ onStart, onOpenAura }: Props) {
   const streaks = useLoginStreaks(now);
   const wallet = useWallet();
   const title = useEquippedTitle();
+  const { current, loaded } = useCharacters();
   const cost = GAME_CONFIG.gacha.cost;
 
   return (
     <section className="screen home">
+      {/* 使っているキャラ（SPEC §3）と、選んでいる称号（キャラ名の下。SPEC §17）。読み込むまでは場所だけ空けておく */}
       <div className="hero">
-        <img className="hero-icon" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width={72} height={72} />
-        <h1 className="hero-title">そらまめ</h1>
-        {/* 選んでいる称号（SPEC §17）。キャラができるフェーズ8からは、キャラ名の下に出す */}
+        {loaded ? (
+          <img
+            className={current.id === null ? 'hero-icon' : 'hero-icon is-character'}
+            src={characterArtUrl(current, 'icon')}
+            alt=""
+            width={72}
+            height={72}
+          />
+        ) : (
+          <span className="hero-icon-placeholder" />
+        )}
+        <h1 className="hero-title">{loaded ? current.name : ' '}</h1>
         {title && <p className="hero-badge">{title}</p>}
       </div>
 

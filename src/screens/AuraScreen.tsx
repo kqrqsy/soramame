@@ -3,6 +3,7 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import { AuraIcon, AuraPreview } from '../components/AuraCanvas';
 import { AuraDetailDialog } from '../components/AuraDetailDialog';
 import { AuraResultDialog } from '../components/AuraResultDialog';
+import { CharacterPanel } from '../components/characters/CharacterPanel';
 import { Icon } from '../components/Icon';
 import { RarityBadge } from '../components/RarityBadge';
 import { AURAS, auraById, RARITIES, RARITY_LABELS, type Aura, type Rarity } from '../data/auras';
@@ -29,8 +30,20 @@ function percent(rate: number): string {
   return `${Math.round(rate * 1000) / 10}%`;
 }
 
-/** オーラの画面：豆とかけら、ガチャ、装備、持っているオーラ、かけらで交換（SPEC §7・§8） */
+/** 上の切り替え：オーラ／キャラ（どちらも豆を使う。SPEC §8・§9） */
+type View = 'aura' | 'character';
+
+const VIEWS: Array<{ id: View; label: string }> = [
+  { id: 'aura', label: 'オーラ' },
+  { id: 'character', label: 'キャラ' },
+];
+
+/**
+ * オーラの画面：豆とかけら、ガチャ、装備、持っているオーラ、かけらで交換（SPEC §7・§8）。
+ * 上の切り替えで「キャラ」にすると、キャラの切り替え・登録・解放（SPEC §9）。
+ */
 export function AuraScreen() {
+  const [view, setView] = useState<View>('aura');
   const wallet = useWallet();
   const owned = useOwnedAuras();
   const equipped = useEquippedAura();
@@ -89,7 +102,22 @@ export function AuraScreen() {
 
   return (
     <section className="screen aura-screen">
-      <h1 className="screen-title">オーラ</h1>
+      <h1 className="screen-title">{view === 'aura' ? 'オーラ' : 'キャラ'}</h1>
+
+      <div className="segmented aura-views" role="tablist" aria-label="オーラとキャラの切り替え">
+        {VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            aria-selected={v.id === view}
+            className={v.id === view ? 'segment is-selected' : 'segment'}
+            onClick={() => setView(v.id)}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
 
       <div className="wallet-row">
         <div className="card wallet-item">
@@ -107,103 +135,109 @@ export function AuraScreen() {
       </div>
       {working && <p className="card-note">いまの作業でたまる豆は、作業を終えたときに入ります。</p>}
 
-      <div className="card gacha-card">
-        <div className="gacha-head">
-          <h2 className="section-title">ガチャ</h2>
-          <span className="card-note">1回 {cost}粒</span>
-        </div>
-        <button type="button" className="btn btn-primary btn-large btn-block" disabled={!canPull} onClick={handlePull}>
-          <Icon name="sparkle" />
-          ガチャを引く
-        </button>
-        {wallet && beans < cost && (
-          <p className="card-note">
-            あと{cost - beans}粒で引けます。豆は、50km進むごとに1粒、首都に着くと5粒もらえます。
-          </p>
-        )}
-        <details className="rate-details">
-          <summary>出る確率</summary>
-          <ul className="rate-list">
-            {RARITIES.map((rarity) => (
-              <li key={rarity}>
-                <span>{rarity === 'SECRET' && !secretOpen ? HIDDEN_NAME : RARITY_LABELS[rarity]}</span>
-                <span>{percent(GAME_CONFIG.gacha.rates[rarity])}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="card-note">同じレア度の中では、どれも同じ確率です。もう持っているオーラが出たら、かけらになります。</p>
-        </details>
-      </div>
-
-      <div className="card equipped-card">
-        <div className="equipped-head">
-          <div className="card-label">装備中のオーラ</div>
-          {equipped && (
-            <button type="button" className="btn btn-text" onClick={() => handleEquip(null)}>
-              外す
-            </button>
-          )}
-        </div>
-        {equipped ? (
-          <>
-            <AuraPreview aura={equipped} className="equipped-preview" />
-            <div className="aura-result-name">
-              <RarityBadge rarity={equipped.rarity} />
-              <span>{equipped.name}</span>
+      {view === 'character' ? (
+        <CharacterPanel />
+      ) : (
+        <>
+          <div className="card gacha-card">
+            <div className="gacha-head">
+              <h2 className="section-title">ガチャ</h2>
+              <span className="card-note">1回 {cost}粒</span>
             </div>
-            <p className="card-note">作業中の地図で、キャラの通った跡に出ます。</p>
-          </>
-        ) : (
-          <p className="card-note">
-            {equipped === undefined
-              ? '…'
-              : 'いまは何も装備していません。オーラを手に入れると、空いているときは自動で装備します。'}
-          </p>
-        )}
-      </div>
+            <button type="button" className="btn btn-primary btn-large btn-block" disabled={!canPull} onClick={handlePull}>
+              <Icon name="sparkle" />
+              ガチャを引く
+            </button>
+            {wallet && beans < cost && (
+              <p className="card-note">
+                あと{cost - beans}粒で引けます。豆は、50km進むごとに1粒、首都に着くと5粒もらえます。
+              </p>
+            )}
+            <details className="rate-details">
+              <summary>出る確率</summary>
+              <ul className="rate-list">
+                {RARITIES.map((rarity) => (
+                  <li key={rarity}>
+                    <span>{rarity === 'SECRET' && !secretOpen ? HIDDEN_NAME : RARITY_LABELS[rarity]}</span>
+                    <span>{percent(GAME_CONFIG.gacha.rates[rarity])}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="card-note">同じレア度の中では、どれも同じ確率です。もう持っているオーラが出たら、かけらになります。</p>
+            </details>
+          </div>
 
-      <div className="card">
-        <h2 className="section-title">持っているオーラ</h2>
-        {owned && owned.length === 0 && <p className="card-note">まだありません。ガチャを引いてみましょう。</p>}
-        {shownRarities.map((rarity) => (
-          <OwnedGroup
-            key={rarity}
-            rarity={rarity}
-            ownedIds={ownedIds}
-            equippedId={equipped?.id ?? null}
-            onSelect={setDetailId}
-          />
-        ))}
-      </div>
+          <div className="card equipped-card">
+            <div className="equipped-head">
+              <div className="card-label">装備中のオーラ</div>
+              {equipped && (
+                <button type="button" className="btn btn-text" onClick={() => handleEquip(null)}>
+                  外す
+                </button>
+              )}
+            </div>
+            {equipped ? (
+              <>
+                <AuraPreview aura={equipped} className="equipped-preview" />
+                <div className="aura-result-name">
+                  <RarityBadge rarity={equipped.rarity} />
+                  <span>{equipped.name}</span>
+                </div>
+                <p className="card-note">作業中の地図で、キャラの通った跡に出ます。</p>
+              </>
+            ) : (
+              <p className="card-note">
+                {equipped === undefined
+                  ? '…'
+                  : 'いまは何も装備していません。オーラを手に入れると、空いているときは自動で装備します。'}
+              </p>
+            )}
+          </div>
 
-      <details className="card exchange-card">
-        <summary className="section-title">かけらで交換</summary>
-        <p className="card-note">まだ持っていないオーラを選んで、かけらと交換できます。</p>
-        {targets.length === 0 ? (
-          <p className="card-note">交換できるオーラはありません。</p>
-        ) : (
-          <ul className="exchange-list">
-            {targets.map((aura) => {
-              const price = exchangeCost(aura);
-              return (
-                <li key={aura.id} className="exchange-row">
-                  <RarityBadge rarity={aura.rarity} />
-                  <span className="exchange-name">{aura.rarity === 'SECRET' ? HIDDEN_NAME : aura.name}</span>
-                  <span className="exchange-cost">かけら{price}</span>
-                  <button
-                    type="button"
-                    className="btn btn-secondary exchange-button"
-                    disabled={busy || fragments < price}
-                    onClick={() => handleExchange(aura)}
-                  >
-                    交換
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </details>
+          <div className="card">
+            <h2 className="section-title">持っているオーラ</h2>
+            {owned && owned.length === 0 && <p className="card-note">まだありません。ガチャを引いてみましょう。</p>}
+            {shownRarities.map((rarity) => (
+              <OwnedGroup
+                key={rarity}
+                rarity={rarity}
+                ownedIds={ownedIds}
+                equippedId={equipped?.id ?? null}
+                onSelect={setDetailId}
+              />
+            ))}
+          </div>
+
+          <details className="card exchange-card">
+            <summary className="section-title">かけらで交換</summary>
+            <p className="card-note">まだ持っていないオーラを選んで、かけらと交換できます。</p>
+            {targets.length === 0 ? (
+              <p className="card-note">交換できるオーラはありません。</p>
+            ) : (
+              <ul className="exchange-list">
+                {targets.map((aura) => {
+                  const price = exchangeCost(aura);
+                  return (
+                    <li key={aura.id} className="exchange-row">
+                      <RarityBadge rarity={aura.rarity} />
+                      <span className="exchange-name">{aura.rarity === 'SECRET' ? HIDDEN_NAME : aura.name}</span>
+                      <span className="exchange-cost">かけら{price}</span>
+                      <button
+                        type="button"
+                        className="btn btn-secondary exchange-button"
+                        disabled={busy || fragments < price}
+                        onClick={() => handleExchange(aura)}
+                      >
+                        交換
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </details>
+        </>
+      )}
 
       {result && (
         <AuraResultDialog

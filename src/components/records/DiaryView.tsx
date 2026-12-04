@@ -131,6 +131,7 @@ function DiaryDay({
                 at={card.at}
                 weather={card.weather}
                 loading={card.weatherStatus === 'pending'}
+                characterId={card.characterId}
               />
             </li>
           ))}

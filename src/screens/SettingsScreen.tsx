@@ -11,7 +11,7 @@ import { MINUTES_ERROR_MESSAGES, parseMinutes, sortedPresets } from '../lib/pres
 import { safely } from '../lib/safely';
 import { TAG_NAME_ERROR_MESSAGES, visibleTags, type Tag } from '../lib/tags';
 
-/** 設定画面：タグの管理、カウントダウンのプリセットの管理、データの出典（SPEC §3-12） */
+/** 設定画面：タグの管理、カウントダウンのプリセットの管理、東方Projectの二次創作であることの表示、データの出典（SPEC §3-12・§9.3） */
 export function SettingsScreen() {
   return (
     <section className="screen settings">
@@ -24,7 +24,31 @@ export function SettingsScreen() {
           記録はこのスマホの中だけに保存されます。ブラウザのデータを消すと、記録も消えるので注意してください。
         </p>
       </section>
+      <FanWorkNotice />
       <Credits />
+    </section>
+  );
+}
+
+// ---------------- 東方Projectの二次創作であること（SPEC §9.2・§9.3） ----------------
+
+function FanWorkNotice() {
+  return (
+    <section className="card settings-section">
+      <h2 className="section-title">東方Projectについて</h2>
+      <p className="fan-work-notice">本アプリは東方Project（上海アリス幻樂団）の二次創作です。</p>
+      <ul className="credit-list">
+        <li>上海アリス幻樂団の公式の作品ではありません。</li>
+        <li>
+          キャラクターの画像はアプリに入っていません。自分のスマホから読み込んだ画像を、このスマホの中だけに保存して表示します。
+        </li>
+        <li>仮キャラ「そらまめ」（羽の生えたコーヒー豆）は、このアプリのオリジナルです。</li>
+        <li>
+          <a href="https://touhou-project.news/guideline/" target="_blank" rel="noreferrer">
+            東方Project 二次創作ガイドライン
+          </a>
+        </li>
+      </ul>
     </section>
   );
 }
