@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { usePostcards } from '../../hooks/useCollection';
+import { postcardTiltDeg } from '../../lib/postcard';
 import { PostcardArt } from '../PostcardArt';
 
 /** 一度に出すハガキの枚数（多いと絵を描くのに時間がかかるため） */
 const PAGE_SIZE = 12;
 
-/** ポストカード図鑑（SPEC §11・§14.2）：首都に着いた瞬間の空のハガキを、新しい順に並べる */
+/**
+ * ポストカード図鑑（SPEC §11・§14.2）：首都に着いた瞬間の空のハガキを、新しい順に並べる。
+ * DESIGN.md §5.3：白いふちを付け、1枚ずつ少し傾ける（-3〜3度。ハガキのidから決めるので毎回同じ）
+ */
 export function PostcardAlbum() {
   const cards = usePostcards();
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -21,14 +25,20 @@ export function PostcardAlbum() {
       )}
       <ul className="postcard-album">
         {cards.slice(0, limit).map((card) => (
-          <li key={card.id} className="postcard-album-item">
-            <PostcardArt
-              capitalId={card.capitalId}
-              at={card.at}
-              weather={card.weather}
-              loading={card.weatherStatus === 'pending'}
-              characterId={card.characterId}
-            />
+          <li
+            key={card.id}
+            className="postcard-album-item"
+            style={{ '--tilt': `${postcardTiltDeg(card.id)}deg` } as CSSProperties}
+          >
+            <div className="postcard-album-frame">
+              <PostcardArt
+                capitalId={card.capitalId}
+                at={card.at}
+                weather={card.weather}
+                loading={card.weatherStatus === 'pending'}
+                characterId={card.characterId}
+              />
+            </div>
             <span className="postcard-album-caption">{card.lap}周目</span>
           </li>
         ))}

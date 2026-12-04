@@ -216,6 +216,10 @@ export const GAME_CONFIG = {
     ticketTearMs: 400,
     /** 半券を右へなぞって切るときの、なぞる長さ（px。DESIGN.md §5.2） */
     ticketSwipePx: 40,
+    /** ポストカード図鑑で、ハガキを傾けるいちばん大きな角度（度。-3〜3度。DESIGN.md §5.3） */
+    postcardTiltDeg: 3,
+    /** スタンプ帳の1ページに押すスタンプの数（見開きの左右1列ずつ。DESIGN.md §5.3） */
+    stampsPerPage: 4,
   },
   /** 旅だより（作業中の画面の下の帯。DESIGN.md §6） */
   ticker: {

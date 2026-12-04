@@ -3,6 +3,7 @@
  * 画像そのものではなく「首都・日時・天気・空の色・気温」を保存し、表示するときに描き直す。
  * 描くのは src/components/PostcardArt.tsx。
  */
+import { GAME_CONFIG } from '../config/gameConfig';
 import type { SessionArrival } from './session';
 import { skyPhaseAt, weatherCategory, type SkyPhase, type WeatherCategory, type WeatherSnapshot } from './weather';
 
@@ -78,4 +79,18 @@ export function postcardFromArrival(
   }
   if (pending?.status === 'failed') return { ...base, weatherStatus: 'failed', weather: null };
   return { ...base, weatherStatus: 'pending', weather: null };
+}
+
+/**
+ * ポストカード図鑑で、ハガキを少し傾ける角度（度。DESIGN.md §5.3）。
+ * ハガキのidから決めるので、毎回同じ傾き。-3〜3度（gameConfig の ui.postcardTiltDeg）を0.5度きざみで。
+ * id がまだないときは傾けない
+ */
+export function postcardTiltDeg(id: number | undefined): number {
+  if (id === undefined) return 0;
+  const max = GAME_CONFIG.ui.postcardTiltDeg;
+  const steps = max * 4 + 1; // 0.5度きざみの数（-3, -2.5, …, 3 の13とおり）
+  // となりのidでも角度がばらけるように、かけ算でまぜる
+  const mixed = Math.imul(Math.trunc(id) ^ 0x5bd1e995, 0x9e3779b1) >>> 0;
+  return (mixed % steps) / 2 - max;
 }

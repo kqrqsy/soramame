@@ -20,7 +20,7 @@ export function SouvenirStamp({ souvenir }: { souvenir: ArrivalSouvenir }) {
   const ready = data !== undefined;
   return (
     <div className={`souvenir-stamp is-${souvenir.kind}`}>
-      <div className="souvenir-stamp-paper">
+      <div className="souvenir-stamp-paper perforated">
         <SouvenirIcon star={souvenir.star} state={ready ? 'owned' : 'notReady'} size={36} />
         <span className="souvenir-stamp-stars" aria-label={`★${souvenir.star}`}>
           {'★'.repeat(souvenir.star)}

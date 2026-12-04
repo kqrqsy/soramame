@@ -43,6 +43,8 @@ function AuraGroup({ rarity, byId }: { rarity: Rarity; byId: ReadonlyMap<string,
   const all = AURAS.filter((aura) => aura.rarity === rarity);
   const mine = all.filter((aura) => byId.has(aura.id)).length;
   const secret = rarity === 'SECRET';
+  // カードの上の辺に引く、レア度の色の線（DESIGN.md §5.3）
+  const edge = `rarity-edge-${rarity.toLowerCase()}`;
   return (
     <div className={secret ? 'owned-group is-secret' : 'owned-group'}>
       <div className="owned-group-head">
@@ -57,7 +59,7 @@ function AuraGroup({ rarity, byId }: { rarity: Rarity; byId: ReadonlyMap<string,
           const row = byId.get(aura.id);
           if (row) {
             return (
-              <li key={aura.id} className="owned-tile zukan-tile">
+              <li key={aura.id} className={`owned-tile zukan-tile ${edge}`}>
                 <AuraIcon aura={aura} />
                 <span className="owned-name">{aura.name}</span>
                 <span className="zukan-date">{formatDayDate(row.obtainedAt)}</span>
@@ -66,7 +68,7 @@ function AuraGroup({ rarity, byId }: { rarity: Rarity; byId: ReadonlyMap<string,
           }
           if (secret) {
             return (
-              <li key={aura.id} className="owned-tile zukan-tile is-unknown">
+              <li key={aura.id} className={`owned-tile zukan-tile ${edge} is-unknown`}>
                 <span className="aura-icon is-hidden" aria-hidden="true">
                   ？
                 </span>
@@ -75,7 +77,7 @@ function AuraGroup({ rarity, byId }: { rarity: Rarity; byId: ReadonlyMap<string,
             );
           }
           return (
-            <li key={aura.id} className="owned-tile zukan-tile is-unknown">
+            <li key={aura.id} className={`owned-tile zukan-tile ${edge} is-unknown`}>
               <AuraIcon aura={aura} className="is-silhouette" />
               <span className="owned-name">{aura.name}</span>
               <span className="zukan-date">まだ</span>

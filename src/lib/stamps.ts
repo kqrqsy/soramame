@@ -67,3 +67,28 @@ export function stampLines(name: string): string[] {
   if (current !== '') lines.push(current);
   return lines.map((line) => line.replace(/・$/, ''));
 }
+
+/** パスポートの見開き（左のページと右のページ） */
+export interface PassportSpread {
+  left: { number: number; ids: string[] };
+  right: { number: number; ids: string[] };
+}
+
+/**
+ * スタンプ帳を、パスポートの見開きに分ける（DESIGN.md §5.3）。
+ * 首都の並びはそのままで、1ページに perPage 個ずつ入れ、2ページで1つの見開きにする。
+ * ページが奇数のときは、最後の見開きの右のページを空にする
+ */
+export function passportSpreads(capitalIds: ReadonlyArray<string>, perPage: number): PassportSpread[] {
+  const size = Math.max(1, Math.floor(perPage));
+  const pages: string[][] = [];
+  for (let i = 0; i < capitalIds.length; i += size) pages.push(capitalIds.slice(i, i + size));
+  const spreads: PassportSpread[] = [];
+  for (let i = 0; i < pages.length; i += 2) {
+    spreads.push({
+      left: { number: i + 1, ids: pages[i]! },
+      right: { number: i + 2, ids: pages[i + 1] ?? [] },
+    });
+  }
+  return spreads;
+}

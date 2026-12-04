@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionRecord } from './session';
-import { stampLines, stampsFromSessions, visitNumber } from './stamps';
+import { passportSpreads, stampLines, stampsFromSessions, visitNumber } from './stamps';
 
 function session(arrivals: Array<{ capitalId: string; at: number }> | undefined): SessionRecord {
   return {
@@ -59,5 +59,31 @@ describe('stampLines（スタンプの中に書く首都名を、行に分ける
   it('長い名前は「・」のところで分け、行の終わりの「・」は書かない', () => {
     expect(stampLines('バンダル・スリ・ブガワン')).toEqual(['バンダル', 'スリ・ブガワン']);
     expect(stampLines('スリ・ジャヤワルダナプラ・コッテ')).toEqual(['スリ', 'ジャヤワルダナプラ', 'コッテ']);
+  });
+});
+
+describe('passportSpreads（スタンプ帳を、パスポートの見開きに分ける。DESIGN.md §5.3）', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+
+  it('1ページに perPage 個ずつ入れ、2ページで1つの見開きにする。ページ番号は1から', () => {
+    const spreads = passportSpreads(ids, 2);
+    expect(spreads).toEqual([
+      { left: { number: 1, ids: ['a', 'b'] }, right: { number: 2, ids: ['c', 'd'] } },
+      { left: { number: 3, ids: ['e', 'f'] }, right: { number: 4, ids: ['g'] } },
+    ]);
+  });
+
+  it('ページが奇数のときは、最後の見開きの右のページを空（ids なし）にする', () => {
+    const spreads = passportSpreads(['a', 'b', 'c'], 3);
+    expect(spreads).toEqual([{ left: { number: 1, ids: ['a', 'b', 'c'] }, right: { number: 2, ids: [] } }]);
+  });
+
+  it('首都がないときは、見開きもない', () => {
+    expect(passportSpreads([], 4)).toEqual([]);
+  });
+
+  it('首都の順番は変えない（全部をつなげると、もとの並びになる）', () => {
+    const spreads = passportSpreads(ids, 3);
+    expect(spreads.flatMap((s) => [...s.left.ids, ...s.right.ids])).toEqual(ids);
   });
 });

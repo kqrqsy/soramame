@@ -12,6 +12,7 @@ import { SouvenirIcon, SouvenirStars } from '../SouvenirIcon';
  * - まだ持っていないおみやげ：影（シルエット）と「？？？」
  * - 出典を確かめていない★：「準備中」
  * 国は、ルートで初めて通る順に並べる。
+ * DESIGN.md §5.3：1つずつ切手の枠（ふちがギザギザ）に入れ、★は赤
  */
 export function SouvenirZukan() {
   const owned = useOwnedSouvenirs();
@@ -50,7 +51,7 @@ export function SouvenirZukan() {
                   if (data && row) {
                     return (
                       <li key={star}>
-                        <button type="button" className="souvenir-slot" onClick={() => setDetail({ data, row })}>
+                        <button type="button" className="souvenir-slot perforated" onClick={() => setDetail({ data, row })}>
                           <SouvenirIcon star={star} />
                           <SouvenirStars star={star} />
                           <span className="souvenir-slot-name">{data.name}</span>
@@ -60,7 +61,7 @@ export function SouvenirZukan() {
                   }
                   return (
                     <li key={star}>
-                      <div className="souvenir-slot is-unknown">
+                      <div className="souvenir-slot perforated is-unknown">
                         <SouvenirIcon star={star} state={data ? 'silhouette' : 'notReady'} />
                         <SouvenirStars star={star} />
                         <span className="souvenir-slot-name">{data ? '？？？' : '準備中'}</span>

@@ -2384,7 +2384,20 @@ button {
   }
 }
 
-/* おみやげの切手（ふちがギザギザ。CSS の mask で作る） */
+/* 切手のふち（ギザギザ。CSS の mask で作る）。到着の入国カードのおみやげと、おみやげ図鑑で使う */
+.perforated {
+  --edge: 4px;
+  -webkit-mask:
+    radial-gradient(var(--edge), transparent 98%, var(--ink)) round calc(-1.5 * var(--edge)) calc(-1.5 * var(--edge)) /
+      calc(3 * var(--edge)) calc(3 * var(--edge)),
+    linear-gradient(var(--ink) 0 0) no-repeat 50% / calc(100% - 3 * var(--edge)) calc(100% - 3 * var(--edge));
+  mask:
+    radial-gradient(var(--edge), transparent 98%, var(--ink)) round calc(-1.5 * var(--edge)) calc(-1.5 * var(--edge)) /
+      calc(3 * var(--edge)) calc(3 * var(--edge)),
+    linear-gradient(var(--ink) 0 0) no-repeat 50% / calc(100% - 3 * var(--edge)) calc(100% - 3 * var(--edge));
+}
+
+/* おみやげの切手 */
 .souvenir-stamp {
   position: relative;
   flex: 0 0 auto;
@@ -2392,7 +2405,6 @@ button {
 }
 
 .souvenir-stamp-paper {
-  --edge: 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2402,14 +2414,6 @@ button {
   background: var(--paper-card);
   color: var(--ink);
   text-align: center;
-  -webkit-mask:
-    radial-gradient(var(--edge), transparent 98%, var(--ink)) round calc(-1.5 * var(--edge)) calc(-1.5 * var(--edge)) /
-      calc(3 * var(--edge)) calc(3 * var(--edge)),
-    linear-gradient(var(--ink) 0 0) no-repeat 50% / calc(100% - 3 * var(--edge)) calc(100% - 3 * var(--edge));
-  mask:
-    radial-gradient(var(--edge), transparent 98%, var(--ink)) round calc(-1.5 * var(--edge)) calc(-1.5 * var(--edge)) /
-      calc(3 * var(--edge)) calc(3 * var(--edge)),
-    linear-gradient(var(--ink) 0 0) no-repeat 50% / calc(100% - 3 * var(--edge)) calc(100% - 3 * var(--edge));
 }
 
 .souvenir-stamp-stars {
@@ -2662,6 +2666,39 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* オーラ図鑑のカードの上の辺に、レア度の色の線（DESIGN.md §5.3） */
+.zukan-tile {
+  overflow: hidden;
+}
+
+.zukan-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--rarity-line, transparent);
+}
+
+.rarity-edge-n {
+  --rarity-line: var(--rarity-n);
+}
+
+.rarity-edge-r {
+  --rarity-line: var(--rarity-r);
+}
+
+.rarity-edge-sr {
+  --rarity-line: var(--rarity-sr);
+}
+
+.rarity-edge-ssr {
+  --rarity-line: var(--rarity-ssr);
+}
+
+.rarity-edge-secret {
+  --rarity-line: var(--secret-purple);
+}
+
 .zukan-tile.is-unknown .owned-name {
   color: var(--text-muted);
 }
@@ -2719,6 +2756,7 @@ button {
   gap: 6px;
 }
 
+/* おみやげ1つ分の切手（DESIGN.md §5.3）。ふちは .perforated、内側に細い枠 */
 .souvenir-slot {
   width: 100%;
   height: 100%;
@@ -2726,10 +2764,11 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 8px 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-card);
+  padding: calc(var(--edge) * 2.5);
+  border: 0;
+  background: var(--surface-deep);
+  outline: 1px solid var(--line);
+  outline-offset: calc(var(--edge) * -2);
   font: inherit;
   font-size: 0.75rem;
   line-height: 1.3;
@@ -2741,9 +2780,21 @@ button.souvenir-slot {
   cursor: pointer;
 }
 
+button.souvenir-slot:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.souvenir-slot .souvenir-stars {
+  color: var(--ticket-red);
+}
+
 .souvenir-slot.is-unknown {
-  background: var(--surface-deep);
+  outline-style: dashed;
   color: var(--text-muted);
+}
+
+.souvenir-slot.is-unknown .souvenir-stars {
+  opacity: 0.6;
 }
 
 .souvenir-slot-name {
@@ -2860,18 +2911,66 @@ button.souvenir-slot {
   font-size: 0.8rem;
 }
 
-/* スタンプ帳（パスポート風） */
+/* スタンプ帳：パスポートの見開き（DESIGN.md §5.3）。左右のページを並べ、まん中に折り目の影 */
+.passport {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.passport-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--paper-line);
+  border-radius: var(--radius-ticket);
+  background: var(--paper-card);
+  box-shadow: 0 1px 0 var(--paper-line);
+  overflow: hidden;
+}
+
+.passport-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-3) var(--space-1) var(--space-2);
+  background: repeating-linear-gradient(180deg, transparent 0 27px, var(--accent-soft) 27px 28px);
+}
+
+/* 折り目：左のページの右はし・右のページの左はしを、少し暗くする */
+.passport-page.is-left {
+  border-right: 1px solid var(--paper-line);
+  box-shadow: inset -10px 0 12px -10px var(--fold-shadow);
+}
+
+.passport-page.is-right {
+  box-shadow: inset 10px 0 12px -10px var(--fold-shadow);
+}
+
+.passport-page-number {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  font-size: var(--fs-11);
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.passport-page.is-left .passport-page-number {
+  text-align: left;
+  padding-left: var(--space-2);
+}
+
+.passport-page.is-right .passport-page-number {
+  text-align: right;
+  padding-right: var(--space-2);
+}
+
 .stamp-page {
   list-style: none;
-  padding: 12px 8px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 10px 6px;
-  border-radius: 12px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 27px, var(--accent-soft) 27px 28px),
-    var(--paper-card);
-  border: 1px solid var(--paper-line);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .stamp-slot {
@@ -2902,24 +3001,33 @@ button.souvenir-slot {
   color: var(--text-muted);
 }
 
-/* ポストカード図鑑 */
+/* ポストカード図鑑（DESIGN.md §5.3）：白いふちを付け、1枚ずつ少し傾ける（--tilt はハガキのidから決める） */
 .postcard-album {
   list-style: none;
-  padding: 0;
+  padding: var(--space-2) var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-5);
 }
 
 .postcard-album-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
+}
+
+.postcard-album-frame {
+  padding: 6px;
+  background: var(--white);
+  border-radius: 3px;
+  box-shadow: 0 2px 6px var(--card-shadow);
+  transform: rotate(var(--tilt, 0deg));
 }
 
 .postcard-album-caption {
   font-size: 0.8rem;
   color: var(--text-sub);
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

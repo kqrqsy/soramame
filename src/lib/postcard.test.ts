@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { postcardFromArrival, postcardWeatherAt } from './postcard';
+import { GAME_CONFIG } from '../config/gameConfig';
+import { postcardFromArrival, postcardTiltDeg, postcardWeatherAt } from './postcard';
 import type { WeatherSnapshot } from './weather';
 
 const MIN = 60 * 1000;
@@ -69,5 +70,31 @@ describe('作業を終えたときに作るハガキ', () => {
   it('ハガキに描くキャラ（着いたときに飛んでいたキャラ）を残す。null は仮キャラ', () => {
     expect(postcardFromArrival(arrival, undefined, 7)).toMatchObject({ characterId: 7 });
     expect(postcardFromArrival(arrival, undefined, null)).toMatchObject({ characterId: null });
+  });
+});
+
+describe('postcardTiltDeg（ポストカード図鑑で、ハガキを少し傾ける角度。DESIGN.md §5.3）', () => {
+  const max = GAME_CONFIG.ui.postcardTiltDeg;
+
+  it('傾きは -3〜3度の中に入る', () => {
+    expect(max).toBe(3);
+    for (let id = 0; id < 500; id++) {
+      const tilt = postcardTiltDeg(id);
+      expect(tilt).toBeGreaterThanOrEqual(-max);
+      expect(tilt).toBeLessThanOrEqual(max);
+    }
+  });
+
+  it('同じハガキ（同じid）は、毎回同じ傾き', () => {
+    expect(postcardTiltDeg(42)).toBe(postcardTiltDeg(42));
+  });
+
+  it('となりのハガキどうしで、傾きがばらける（全部が同じ角度にはならない）', () => {
+    const tilts = new Set(Array.from({ length: 12 }, (_, id) => postcardTiltDeg(id + 1)));
+    expect(tilts.size).toBeGreaterThan(3);
+  });
+
+  it('id がまだないハガキは、傾けない', () => {
+    expect(postcardTiltDeg(undefined)).toBe(0);
   });
 });

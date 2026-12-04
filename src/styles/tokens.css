@@ -110,6 +110,9 @@
   --glass-panel: rgb(58 44 34 / 0.9);
   --white: #ffffff;
   --white-soft: rgb(255 255 255 / 0.35);
+  /* 紙の上の影（図鑑のハガキ・パスポートの折り目。DESIGN.md にない色。自分で決めた） */
+  --card-shadow: rgb(31 42 68 / 0.18);
+  --fold-shadow: rgb(31 42 68 / 0.22);
 
   /* ---------- 役割の色（A案） ---------- */
   --surface-bg: var(--lounge-bg);
