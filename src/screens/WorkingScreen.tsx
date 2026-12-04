@@ -93,10 +93,15 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
         <span className="mode-label">{isCountdown ? `カウントダウン ${plannedMin}分` : '計時モード'}</span>
         {paused && <span className="status-badge">休憩中</span>}
         <span className="spacer" />
-        <span className="bean-chip" aria-label="持っている豆">
+        <span className="bean-chip">
           <Icon name="bean" size={16} />
+          <span className="sr-only">持っている豆</span>
           {wallet ? `${wallet.beans.toLocaleString()}粒` : '…'}
-          {pendingBeans > 0 && <span className="bean-pending">+{pendingBeans}</span>}
+          {pendingBeans > 0 && (
+            <span className="bean-pending">
+              <span className="sr-only">、この作業でたまっている豆</span>+{pendingBeans}
+            </span>
+          )}
         </span>
       </div>
 
