@@ -20,6 +20,12 @@ export const COUNTRIES: ReadonlyArray<CountryData> = countriesFile.countries
 /** 周回ルート */
 export const ROUTE: RouteFile = routeJson as RouteFile;
 
+/**
+ * いまのルートが全世界をめぐるルートか。フェーズ9で全世界のルートにしたら true にする。
+ * 実績「世界一周」は、これが true のときだけ数える（アジアだけのルートの周は数えない。SPEC §17）
+ */
+export const ROUTE_COVERS_WORLD = false;
+
 /** データの出典（設定画面のクレジットに出す） */
 export const WORLD_SOURCES = countriesFile.sources;
 

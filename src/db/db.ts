@@ -6,6 +6,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { ArrivalWeather, PostcardRecord } from '../lib/postcard';
 import type { CountdownPreset } from '../lib/presets';
+import type { RankId } from '../lib/rank';
 import type { ActiveSession, SessionRecord } from '../lib/session';
 import type { OwnedSouvenirRow, SouvenirDraw } from '../lib/souvenir';
 import type { Tag } from '../lib/tags';
@@ -67,6 +68,18 @@ export interface PendingArrivalRow extends ArrivalWeather {
   souvenir?: SouvenirDraw;
 }
 
+/** 出し終えた月曜朝のリザルト（SPEC §16.2・§19 weekResults）。同じ週のリザルトを二度出さないために覚えておく */
+export interface WeekResultRow {
+  /** どの週か（その週の月曜日の日のキー。例：'2026-11-30'） */
+  weekKey: string;
+  /** 出したときの、その週の作業時間（ミリ秒） */
+  ms: number;
+  /** 出したときの段位 */
+  rank: RankId;
+  /** 出した時刻 */
+  shownAt: number;
+}
+
 export interface SettingRow {
   key: string;
   value: unknown;
@@ -84,6 +97,7 @@ export class SoramameDB extends Dexie {
   postcards!: EntityTable<PostcardRecord, 'id'>;
   pendingArrivals!: EntityTable<PendingArrivalRow, 'key'>;
   souvenirs!: EntityTable<OwnedSouvenirRow, 'id'>;
+  weekResults!: EntityTable<WeekResultRow, 'weekKey'>;
 
   constructor() {
     super('soramame');
@@ -117,6 +131,11 @@ export class SoramameDB extends Dexie {
     // フェーズ6：持っているおみやげを追加（SPEC §10。スタンプは記録から計算するので、表は作らない）
     this.version(5).stores({
       souvenirs: 'id',
+    });
+
+    // フェーズ7：出し終えた月曜朝のリザルトを追加（SPEC §16.2。実績は記録から計算するので、表は作らない）
+    this.version(6).stores({
+      weekResults: 'weekKey',
     });
 
     // データベースを初めて作ったときだけ、見本のタグとプリセットを入れる

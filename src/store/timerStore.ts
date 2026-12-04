@@ -5,6 +5,7 @@
  * セッションを終えたときに、実働時間の分だけ旅を進め、着いた首都を記録し、豆を渡す（SPEC §5.3・§5.5・§7.1）。
  * 着いた首都のハガキも、このときに作る（作業中に取った天気を使う。SPEC §14.2）。
  * 着いた首都で引いたおみやげも、このときに持ち物に入れる（作業中に引いていればそれを使う。SPEC §10）。
+ * 新しく達成した実績と、更新した自己ベストも、このときに求めて結果に出す（SPEC §16.3・§17）。
  */
 import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
@@ -13,11 +14,14 @@ import { setLastCountdownMinutes } from '../db/settings';
 import { drawArrivalSouvenir } from '../db/souvenirRepo';
 import { loadTravelState, saveTravelState } from '../db/travelRepo';
 import { loadWallet, saveWallet } from '../db/walletRepo';
+import { ACHIEVEMENT_CONTEXT } from '../data/achievementContext';
 import { ROUTE } from '../data/world';
+import { evaluateAchievements, newlyAchieved } from '../lib/achievements';
 import { sessionBeans, type SessionBeans } from '../lib/beans';
 import { postcardFromArrival } from '../lib/postcard';
 import { settleSouvenirs, type OwnedSouvenirRow, type SouvenirGain } from '../lib/souvenir';
 import { stampsFromSessions, visitNumber } from '../lib/stamps';
+import { bestUpdates, personalBests, type BestUpdate } from '../lib/stats';
 import {
   countdownFinishAt,
   createActiveSession,
@@ -55,6 +59,10 @@ export interface FinishResult {
   completedLaps: number[];
   /** もらった豆 */
   beans: SessionBeans;
+  /** この作業で新しく達成した実績のID（実績の一覧の順） */
+  achievements: string[];
+  /** この作業で更新した自己ベスト */
+  bestUpdates: BestUpdate[];
 }
 
 interface TimerState {
@@ -112,6 +120,8 @@ export const useTimerStore = create<TimerState>()((set, get) => {
         let completedLaps: number[] = [];
         let visits: number[] = [];
         let beans: SessionBeans = { distance: 0, arrival: 0, souvenir: 0, total: 0 };
+        let achievements: string[] = [];
+        let updates: BestUpdate[] = [];
         // 1分未満のセッションは記録しないので、旅も進めず、豆も渡さない
         if (recorded) {
           const distanceKm = distanceKmForActiveSec(finished.activeSec);
@@ -143,8 +153,12 @@ export const useTimerStore = create<TimerState>()((set, get) => {
             souvenir: { ...gains[i]!.draw, kind: settled.kinds[i]! },
           }));
 
+          // この記録を入れる前の記録とハガキ（スタンプ・実績・自己ベストを、前と比べるのに使う）
+          const previousSessions = await db.sessions.toArray();
+          const previousPostcards = await db.postcards.toArray();
+
           // スタンプ帳：それぞれの到着が何回目の訪問か（この記録を入れる前の記録から数える）
-          const stamps = stampsFromSessions(await db.sessions.toArray());
+          const stamps = stampsFromSessions(previousSessions);
           visits = arrivals.map((arrival, i) => {
             const earlier = arrivals.slice(0, i).filter((a) => a.capitalId === arrival.capitalId).length;
             return visitNumber(stamps, arrival.capitalId, earlier);
@@ -167,11 +181,18 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           // 着いた首都のハガキ。作業中に着いた瞬間に取った天気があれば、それを使う
           const postcards = arrivals.map((arrival, index) => postcardFromArrival(arrival, pendingOf[index]));
           if (postcards.length > 0) await db.postcards.bulkAdd(postcards);
+
+          // 実績と自己ベスト：この記録を入れる前と後で比べる
+          achievements = newlyAchieved(
+            evaluateAchievements(previousSessions, previousPostcards, ACHIEVEMENT_CONTEXT),
+            evaluateAchievements([...previousSessions, record], [...previousPostcards, ...postcards], ACHIEVEMENT_CONTEXT),
+          );
+          updates = bestUpdates(personalBests(previousSessions), personalBests([...previousSessions, record]));
         }
         // 作業中に覚えていた到着は、ハガキにしたので（記録しないときは不要なので）消す
         await db.pendingArrivals.clear();
         await db.activeSession.delete(ACTIVE_SESSION_KEY);
-        return { record, completedLaps, visits, beans };
+        return { record, completedLaps, visits, beans, achievements, updates };
       });
 
       if (!outcome) {
@@ -194,6 +215,8 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           completedLaps: outcome.completedLaps,
           visits: outcome.visits,
           beans: outcome.beans,
+          achievements: outcome.achievements,
+          bestUpdates: outcome.updates,
         },
       });
     })().finally(() => {

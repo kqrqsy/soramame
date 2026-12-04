@@ -148,5 +148,24 @@ export const GAME_CONFIG = {
   characterUnlock: { firstFree: true, baseCost: 300, step: 100 },
   souvenirRates: { 1: 0.5, 2: 0.3, 3: 0.2 },
   weeklyRankHours: { silver: 14, gold: 21, platinum: 28, diamond: 35 },
+  /** 実績（フェーズ7。SPEC §17）。それぞれ、この数に届いたら達成 */
+  achievements: {
+    /** 赤道を通った回数 */
+    equatorCrossings: [1, 10],
+    /** 世界一周の周回数（全世界のルートになるフェーズ9から数える） */
+    worldLaps: [1, 3],
+    /** 連続ログインの日数 */
+    loginStreakDays: [7, 30, 100],
+    /** 1日（朝4:00〜翌朝4:00）の作業時間（時間） */
+    dayHours: [3, 5, 8],
+    /** 累計の作業時間（時間） */
+    totalHours: [100, 500, 1000],
+    /** 雨（雷雨を含む）の首都に着いた回数 */
+    rainArrivals: [10],
+    /** ゴールド以上の週が続いた数 */
+    goldStreakWeeks: [4],
+  },
+  /** 記録のカレンダー（ヒートマップ）の色の段階の境目（時間）。0分の日は色なし（SPEC §15） */
+  heatmapHours: [1, 2, 3, 5],
   tropicLatitude: 23.4,
 } as const;

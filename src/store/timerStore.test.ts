@@ -444,3 +444,41 @@ describe('おみやげ（SPEC §10・§18.3）', () => {
     expect(await db.souvenirs.count()).toBe(0);
   });
 });
+
+describe('実績と自己ベスト（SPEC §16.3・§17）', () => {
+  it('作業を終えて新しく達成した実績を、結果に出す', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 3 * 60 * MIN);
+    expect(store().result?.achievements).toContain('day-3h');
+    expect(store().result?.achievements).not.toContain('day-5h');
+  });
+
+  it('前の作業で達成していた実績は、もう出さない', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 3 * 60 * MIN);
+    await store().start(stopwatchOptions, T0 + 4 * 60 * MIN);
+    await store().finish(T0 + 4 * 60 * MIN + 10 * MIN);
+    expect(store().result?.achievements).toEqual([]);
+  });
+
+  it('自己ベストを更新したら結果に出す（初めての記録では出さない）', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 30 * MIN);
+    expect(store().result?.bestUpdates).toEqual([]);
+
+    await store().start(stopwatchOptions, T0 + 60 * MIN);
+    await store().finish(T0 + 60 * MIN + 45 * MIN);
+    expect(store().result?.bestUpdates).toEqual([
+      { kind: 'session', ms: 45 * MIN, previousMs: 30 * MIN },
+      { kind: 'day', ms: 75 * MIN, previousMs: 30 * MIN },
+      { kind: 'week', ms: 75 * MIN, previousMs: 30 * MIN },
+    ]);
+  });
+
+  it('1分未満で記録しない作業では、どちらも出さない', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 30 * SEC);
+    expect(store().result?.achievements).toEqual([]);
+    expect(store().result?.bestUpdates).toEqual([]);
+  });
+});
