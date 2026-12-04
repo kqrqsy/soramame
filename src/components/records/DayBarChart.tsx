@@ -5,8 +5,9 @@ const HOUR_MS = 60 * 60 * 1000;
 
 /** グラフの大きさ（SVG の座標）と余白 */
 const W = 320;
-const H = 150;
-const PAD = { left: 26, right: 4, top: 8, bottom: 20 };
+const H = 164;
+/** 上の余白には、目盛りの単位（時間）を出す */
+const PAD = { left: 26, right: 4, top: 22, bottom: 20 };
 /** 棒の太さの上限（太くしすぎず、すき間を空ける） */
 const MAX_BAR = 24;
 /** 棒の先の角の丸み */
@@ -47,7 +48,8 @@ function barPath(x: number, y: number, width: number, height: number): string {
 /**
  * 日ごとの作業時間の縦棒グラフ（週・月の統計。SPEC §15）。
  * 1つの系列なので凡例は出さず、見出しで何のグラフかを示す。
- * 棒を押す（またはマウスをのせる）と、その日の時間を上に出す。数字は「数字で見る」の表でも見られる。
+ * 棒を押す（またはマウスをのせる）と、その日の時間を上に出す（もう一度押しても消さない。マウスでは、のせたときに
+ * 選ばれるので、押して消えると困るため）。数字は「数字で見る」の表でも見られる。
  */
 export function DayBarChart({ bars, todayKey, label }: { bars: DayBar[]; todayKey: string; label: string }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -81,7 +83,7 @@ export function DayBarChart({ bars, todayKey, label }: { bars: DayBar[]; todayKe
             </text>
           </g>
         ))}
-        <text className="day-chart-axis" x={2} y={PAD.top + 2} textAnchor="start" dominantBaseline="hanging">
+        <text className="day-chart-axis" x={2} y={4} textAnchor="start" dominantBaseline="hanging">
           時間
         </text>
         {bars.map((bar, i) => {
@@ -117,7 +119,7 @@ export function DayBarChart({ bars, todayKey, label }: { bars: DayBar[]; todayKe
                 tabIndex={0}
                 role="button"
                 aria-label={`${formatDayLabel(bar.dayKey)} ${formatDuration(bar.ms)}`}
-                onClick={() => setSelected(isSelected ? null : bar.dayKey)}
+                onClick={() => setSelected(bar.dayKey)}
                 onPointerEnter={(e) => {
                   if (e.pointerType === 'mouse') setSelected(bar.dayKey);
                 }}
