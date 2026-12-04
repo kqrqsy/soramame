@@ -114,3 +114,8 @@ export function formatLocalDate(ts: number, utcOffsetSec: number): string {
   const d = localDate(ts, utcOffsetSec);
   return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
 }
+
+/** 確率の表示（例：0.59 → 59%、0.025 → 2.5%）。小数第1位まで */
+export function formatPercent(rate: number): string {
+  return `${Math.round(rate * 1000) / 10}%`;
+}

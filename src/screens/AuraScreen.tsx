@@ -13,6 +13,7 @@ import { useEquippedAura, useOwnedAuras } from '../hooks/useAuras';
 import { useNow } from '../hooks/useNow';
 import { useTravelState } from '../hooks/useTravelState';
 import { useWallet } from '../hooks/useWallet';
+import { formatPercent } from '../lib/format';
 import { exchangeCost, exchangeTargets, ownsSecret, pickupAura } from '../lib/gacha';
 import { safely } from '../lib/safely';
 import { activeMsAt, type ActiveSession } from '../lib/session';
@@ -30,10 +31,6 @@ interface ResultState {
 
 /** まだ持っていないシークレットは、名前を出さない（SPEC §8.4） */
 const HIDDEN_NAME = '？？？';
-
-function percent(rate: number): string {
-  return `${Math.round(rate * 1000) / 10}%`;
-}
 
 /** 季節ピックアップの表示を新しくする間隔（ミリ秒）。作業中は現在地が動くので、ときどき見直す */
 const SEASON_REFRESH_MS = 60_000;
@@ -193,7 +190,7 @@ export function AuraScreen() {
                 {RARITIES.map((rarity) => (
                   <li key={rarity}>
                     <span>{rarity === 'SECRET' && !secretOpen ? HIDDEN_NAME : RARITY_LABELS[rarity]}</span>
-                    <span>{percent(GAME_CONFIG.gacha.rates[rarity])}</span>
+                    <span>{formatPercent(GAME_CONFIG.gacha.rates[rarity])}</span>
                   </li>
                 ))}
               </ul>

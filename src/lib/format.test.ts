@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBytes, formatClock, formatDateTime, formatDayDate, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatMonthLabel, formatShortDay, formatTime, formatTimeJa, formatWeekRange } from './format';
+import { formatBytes, formatClock, formatDateTime, formatDayDate, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatMonthLabel, formatPercent, formatShortDay, formatTime, formatTimeJa, formatWeekRange } from './format';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -135,5 +135,18 @@ describe('formatBytes（ファイルの大きさ）', () => {
   it('1MB 以上は MB（小数1けた）', () => {
     expect(formatBytes(1024 * 1024)).toBe('1.0MB');
     expect(formatBytes(1024 * 1024 * 2.46)).toBe('2.5MB');
+  });
+});
+
+describe('formatPercent（確率の表示）', () => {
+  it('小数の確率を、%で出す', () => {
+    expect(formatPercent(0.59)).toBe('59%');
+    expect(formatPercent(0.01)).toBe('1%');
+    expect(formatPercent(1)).toBe('100%');
+  });
+
+  it('小数第1位まで出す（それより細かいところは四捨五入）', () => {
+    expect(formatPercent(0.025)).toBe('2.5%');
+    expect(formatPercent(1 / 3)).toBe('33.3%');
   });
 });

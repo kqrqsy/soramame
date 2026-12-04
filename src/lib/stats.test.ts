@@ -3,6 +3,7 @@ import type { SessionRecord } from './session';
 import {
   bestUpdates,
   dailyTotals,
+  heatmapLegendLabels,
   heatmapLevel,
   monthlyTotals,
   periodTotalMs,
@@ -170,5 +171,11 @@ describe('heatmapLevel（カレンダーの色の段階。境目は gameConfig �
     expect(heatmapLevel(5 * HOUR - 1)).toBe(4);
     expect(heatmapLevel(5 * HOUR)).toBe(5);
     expect(heatmapLevel(12 * HOUR)).toBe(5);
+  });
+});
+
+describe('heatmapLegendLabels（カレンダーの色の段階の説明）', () => {
+  it('境目が1・2・3・5時間なら、6段階', () => {
+    expect(heatmapLegendLabels()).toEqual(['なし', '1時間未満', '1〜2時間', '2〜3時間', '3〜5時間', '5時間以上']);
   });
 });

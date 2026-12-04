@@ -179,3 +179,14 @@ export function heatmapLevel(ms: number): number {
   if (ms <= 0) return 0;
   return 1 + GAME_CONFIG.heatmapHours.filter((h) => ms >= h * 60 * 60 * 1000).length;
 }
+
+/** カレンダーの色の段階の説明（凡例。heatmapLevel の 0〜5 の順）。境目は gameConfig の heatmapHours */
+export function heatmapLegendLabels(): string[] {
+  const hours = GAME_CONFIG.heatmapHours;
+  return [
+    'なし',
+    `${hours[0]}時間未満`,
+    ...hours.slice(0, -1).map((h, i) => `${h}〜${hours[i + 1]}時間`),
+    `${hours[hours.length - 1]}時間以上`,
+  ];
+}

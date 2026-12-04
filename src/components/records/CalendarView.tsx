@@ -1,26 +1,14 @@
 import { useState } from 'react';
-import { GAME_CONFIG } from '../../config/gameConfig';
 import { useNow } from '../../hooks/useNow';
 import { useAllSessions, useDailyTotals } from '../../hooks/useRecords';
 import { formatDayLabel, formatDuration, formatMonthLabel } from '../../lib/format';
-import { heatmapLevel, periodTotalMs, workedDays } from '../../lib/stats';
+import { heatmapLegendLabels, heatmapLevel, periodTotalMs, workedDays } from '../../lib/stats';
 import { addMonths, dayKeyOf, monthDayKeys, monthKeyOf, weekdayOfKey } from '../../lib/time';
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日'];
 
 /** 日付が変わったことに気づくための、描き直しの間隔 */
 const REFRESH_MS = 60 * 1000;
-
-/** 色の段階の説明（凡例）。境目は gameConfig の heatmapHours */
-function legendLabels(): string[] {
-  const hours = GAME_CONFIG.heatmapHours;
-  return [
-    'なし',
-    `${hours[0]}時間未満`,
-    ...hours.slice(0, -1).map((h, i) => `${h}〜${hours[i + 1]}時間`),
-    `${hours[hours.length - 1]}時間以上`,
-  ];
-}
 
 /**
  * カレンダーのヒートマップ（SPEC §15）：日ごとの作業時間で色の濃さを変える。
@@ -43,7 +31,7 @@ export function CalendarView() {
   const total = periodTotalMs(daily, { kind: 'month', key: monthKey });
   const worked = workedDays(daily, { kind: 'month', key: monthKey });
   const current = selected && selected.startsWith(monthKey) ? selected : null;
-  const labels = legendLabels();
+  const labels = heatmapLegendLabels();
 
   const move = (n: number) => {
     setOffset(offset + n);
