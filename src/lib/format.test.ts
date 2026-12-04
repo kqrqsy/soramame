@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDayDate, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatMonthLabel, formatShortDay, formatTime, formatTimeJa, formatWeekRange } from './format';
+import { formatBytes, formatClock, formatDateTime, formatDayDate, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatMonthLabel, formatShortDay, formatTime, formatTimeJa, formatWeekRange } from './format';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -112,5 +112,28 @@ describe('記録の画面の見出し', () => {
 
   it('短い日付（月/日）', () => {
     expect(formatShortDay('2026-12-04')).toBe('12/4');
+  });
+});
+
+describe('formatDateTime（バックアップを書き出した日時。端末の時計のまま）', () => {
+  it('年/月/日 時:分', () => {
+    expect(formatDateTime(new Date(2026, 11, 4, 9, 5).getTime())).toBe('2026/12/4 9:05');
+  });
+
+  it('朝4:00より前でも、その日の日付（日付の区切りは使わない）', () => {
+    expect(formatDateTime(new Date(2026, 11, 5, 2, 30).getTime())).toBe('2026/12/5 2:30');
+  });
+});
+
+describe('formatBytes（ファイルの大きさ）', () => {
+  it('1MB 未満は KB（切り上げ）', () => {
+    expect(formatBytes(0)).toBe('1KB');
+    expect(formatBytes(1500)).toBe('2KB');
+    expect(formatBytes(1024 * 1023)).toBe('1023KB');
+  });
+
+  it('1MB 以上は MB（小数1けた）', () => {
+    expect(formatBytes(1024 * 1024)).toBe('1.0MB');
+    expect(formatBytes(1024 * 1024 * 2.46)).toBe('2.5MB');
   });
 });

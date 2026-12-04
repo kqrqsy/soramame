@@ -3086,3 +3086,34 @@ label.btn.is-disabled {
   font-size: 1.9rem;
   line-height: 1;
 }
+
+/* 設定：バックアップ（書き出し・読み込み） */
+.backup-title {
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+.backup-working {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff4e0;
+  color: #8a4b08;
+  font-size: 0.85rem;
+}
+
+.backup-prepared {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #eef7ee;
+}
+
+.backup-file {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  word-break: break-all;
+}

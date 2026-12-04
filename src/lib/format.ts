@@ -75,6 +75,20 @@ export function formatDayDate(ts: number): string {
   return `${y}/${m}/${d}`;
 }
 
+/** 日時の表示（例：2026/12/4 9:05）。端末の時計のまま（日付の区切りの朝4:00は使わない）。バックアップを書き出した日時に使う */
+export function formatDateTime(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${formatTime(ts)}`;
+}
+
+/** ファイルの大きさの表示（例：820KB、2.5MB） */
+export function formatBytes(bytes: number): string {
+  const KB = 1024;
+  const MB = KB * 1024;
+  if (bytes < MB) return `${Math.max(1, Math.ceil(bytes / KB))}KB`;
+  return `${(bytes / MB).toFixed(1)}MB`;
+}
+
 /**
  * 距離の表示（例：1,158km）
  * rounding：「あと○km」では 'ceil'（切り上げ）にすると、着くまで 0km と出ない

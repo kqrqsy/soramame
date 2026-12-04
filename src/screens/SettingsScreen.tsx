@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { BackupSettings } from '../components/BackupSettings';
 import { ColorPicker } from '../components/ColorPicker';
 import { Icon } from '../components/Icon';
 import { WORLD_SOURCES } from '../data/world';
@@ -11,19 +12,14 @@ import { MINUTES_ERROR_MESSAGES, parseMinutes, sortedPresets } from '../lib/pres
 import { safely } from '../lib/safely';
 import { TAG_NAME_ERROR_MESSAGES, visibleTags, type Tag } from '../lib/tags';
 
-/** 設定画面：タグの管理、カウントダウンのプリセットの管理、東方Projectの二次創作であることの表示、データの出典（SPEC §3-12・§9.3） */
+/** 設定画面：タグの管理、カウントダウンのプリセットの管理、バックアップ、東方Projectの二次創作であることの表示、データの出典（SPEC §3-12・§9.3） */
 export function SettingsScreen() {
   return (
     <section className="screen settings">
       <h1 className="screen-title">設定</h1>
       <TagSettings />
       <PresetSettings />
-      <section className="card settings-section">
-        <h2 className="section-title">データについて</h2>
-        <p className="card-note">
-          記録はこのスマホの中だけに保存されます。ブラウザのデータを消すと、記録も消えるので注意してください。
-        </p>
-      </section>
+      <BackupSettings />
       <FanWorkNotice />
       <Credits />
     </section>
