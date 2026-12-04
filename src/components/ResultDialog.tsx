@@ -1,6 +1,9 @@
 import { GAME_CONFIG } from '../config/gameConfig';
+import { ACHIEVEMENT_CONTEXT } from '../data/achievementContext';
 import { capitalLabel } from '../data/world';
+import { achievementDefs } from '../lib/achievements';
 import { formatDuration, formatKm, formatTime, formatTimeJa } from '../lib/format';
+import type { BestUpdate } from '../lib/stats';
 import type { FinishResult } from '../store/timerStore';
 import { SouvenirLine } from './SouvenirLine';
 
@@ -17,6 +20,13 @@ function beansDetail(beans: FinishResult['beans']): string {
   return `（${parts.join('・')}）`;
 }
 
+/** 自己ベストの種類の名前 */
+const BEST_LABELS: Record<BestUpdate['kind'], string> = {
+  session: '1回の作業',
+  day: '1日の作業',
+  week: '1週間の作業',
+};
+
 /** 着いた首都の、スタンプの一言 */
 function visitLabel(visit: number | undefined): string | null {
   if (visit === undefined) return null;
@@ -26,6 +36,7 @@ function visitLabel(visit: number | undefined): string | null {
 /**
  * 作業を終えたときに出る結果のお知らせ。
  * 着いた首都ごとに、手に入れたおみやげとスタンプも出す（アプリを閉じている間に着いた首都の分も、ここで見られる。SPEC §14.1）
+ * 新しく達成した実績と、更新した自己ベストも出す（SPEC §16.3・§17）
  */
 export function ResultDialog({ result, onClose }: Props) {
   let title = 'おつかれさまでした';
@@ -37,6 +48,9 @@ export function ResultDialog({ result, onClose }: Props) {
   const message = result.recorded
     ? `実働 ${formatDuration(result.activeSec * 1000)} を記録しました`
     : `${minMinutes}分未満のため、記録しませんでした`;
+
+  const defs = result.achievements.length > 0 ? achievementDefs(ACHIEVEMENT_CONTEXT) : [];
+  const achieved = result.achievements.flatMap((id) => defs.filter((d) => d.id === id));
 
   return (
     <div className="dialog-backdrop" role="presentation">
@@ -80,6 +94,36 @@ export function ResultDialog({ result, onClose }: Props) {
                 {lap}周目を回りきりました！
               </p>
             ))}
+          </div>
+        )}
+
+        {achieved.length > 0 && (
+          <div className="result-awards">
+            <p className="result-travel-title">実績達成！</p>
+            <ul className="result-award-list">
+              {achieved.map((def) => (
+                <li key={def.id}>
+                  <span className="result-award-name">★ {def.name}</span>
+                  <span className="result-award-sub">称号「{def.title}」が選べます</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {result.bestUpdates.length > 0 && (
+          <div className="result-awards">
+            <p className="result-travel-title">自己ベスト更新！</p>
+            <ul className="result-award-list">
+              {result.bestUpdates.map((update) => (
+                <li key={update.kind}>
+                  <span className="result-award-name">
+                    {BEST_LABELS[update.kind]} {formatDuration(update.ms)}
+                  </span>
+                  <span className="result-award-sub">これまで {formatDuration(update.previousMs)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

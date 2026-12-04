@@ -3,6 +3,7 @@ import type { SessionRecord } from './session';
 import {
   bestUpdates,
   dailyTotals,
+  heatmapLevel,
   monthlyTotals,
   periodTotalMs,
   personalBests,
@@ -155,5 +156,19 @@ describe('bestUpdates（作業を終えたときの「自己ベスト更新」�
 
   it('初めての記録では「更新」と出さない', () => {
     expect(bestUpdates(personalBests([]), before)).toEqual([]);
+  });
+});
+
+describe('heatmapLevel（カレンダーの色の段階。境目は gameConfig の heatmapHours＝1・2・3・5時間）', () => {
+  it('0分は0、1時間未満は1、5時間以上は5', () => {
+    expect(heatmapLevel(0)).toBe(0);
+    expect(heatmapLevel(1)).toBe(1);
+    expect(heatmapLevel(HOUR - 1)).toBe(1);
+    expect(heatmapLevel(HOUR)).toBe(2);
+    expect(heatmapLevel(2 * HOUR)).toBe(3);
+    expect(heatmapLevel(3 * HOUR)).toBe(4);
+    expect(heatmapLevel(5 * HOUR - 1)).toBe(4);
+    expect(heatmapLevel(5 * HOUR)).toBe(5);
+    expect(heatmapLevel(12 * HOUR)).toBe(5);
   });
 });

@@ -2037,3 +2037,740 @@ button.souvenir-slot {
     animation: none;
   }
 }
+
+/* ---------------- 記録・統計・カレンダー・実績・リザルト（フェーズ7。SPEC §15〜§17） ---------------- */
+
+/* 中身が多いダイアログ（実績達成など）は、画面に収まらなければ中を動かして見る */
+.dialog {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+
+.btn-small {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+/* ホームの称号 */
+.hero-badge {
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: #fff7e0;
+  border: 1px solid #f0d48a;
+  color: #7a5a00;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.records-tabs .segment {
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 0.82rem;
+}
+
+/* 旅日記 */
+.diary {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.day-travel {
+  margin-top: -6px;
+  padding: 0 4px;
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.diary-arrivals {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--sky-100);
+}
+
+.diary-section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sky-700);
+}
+
+.diary-arrival-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.diary-arrival {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.diary-arrival .souvenir-line {
+  font-size: 0.85rem;
+}
+
+.diary-postcards {
+  list-style: none;
+  padding: 2px 2px 6px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.diary-postcard {
+  flex: 0 0 210px;
+  scroll-snap-align: start;
+}
+
+/* 統計 */
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stats-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.period-nav-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--sky-700);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.period-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.period-nav-label {
+  flex: 1;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.stats-total {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.week-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.week-rank-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rank-scale {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 10px;
+  font-size: 0.7rem;
+  color: var(--text-sub);
+}
+
+/* 段位の札（名前を必ず出すので、色だけで区別しない） */
+.rank-badge {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.rank-badge.is-large {
+  padding: 6px 26px;
+  font-size: 1.5rem;
+}
+
+.rank-bronze {
+  background: #f5e6d8;
+  border-color: #dcb796;
+  color: #7a4a24;
+}
+
+.rank-silver {
+  background: #eceff2;
+  border-color: #c3ccd3;
+  color: #4b5660;
+}
+
+.rank-gold {
+  background: #fdf1c7;
+  border-color: #e8c55a;
+  color: #7a5a00;
+}
+
+.rank-platinum {
+  background: #d9f3ef;
+  border-color: #86cfc5;
+  color: #1d6660;
+}
+
+.rank-diamond {
+  background: #dcebff;
+  border-color: #84b9f3;
+  color: #1757ac;
+}
+
+.stats-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.stats-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  margin: 0;
+}
+
+.stats-list dt {
+  color: var(--text-sub);
+  font-size: 0.85rem;
+}
+
+.stats-list dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.stats-list-sub {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-sub);
+}
+
+/* 日ごとの棒グラフ（1つの系列なので1色。線は細く目立たせない） */
+.day-chart-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-height: 1.6em;
+}
+
+.day-chart-readout strong {
+  font-size: 1.05rem;
+}
+
+.day-chart-readout span {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.day-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.day-chart-grid {
+  stroke: #e6edf2;
+  stroke-width: 1;
+}
+
+.day-chart-baseline {
+  stroke: #c5d2dc;
+  stroke-width: 1;
+}
+
+.day-chart-axis,
+.day-chart-tick {
+  font-size: 9px;
+  fill: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-chart-tick.is-today {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+.day-chart-bar {
+  fill: #257de0;
+  transition: fill 0.15s;
+}
+
+.day-chart-bar.is-selected {
+  fill: #1757ac;
+}
+
+.day-chart-hit {
+  fill: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.day-chart-hit:focus-visible {
+  stroke: var(--sky-700);
+  stroke-width: 1.5;
+}
+
+.day-chart-table summary {
+  font-size: 0.8rem;
+  color: var(--sky-700);
+  cursor: pointer;
+}
+
+.day-chart-table table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.day-chart-table th,
+.day-chart-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+
+.day-chart-table th {
+  text-align: left;
+  color: var(--text-sub);
+}
+
+.day-chart-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* タグ別 */
+.tag-bars {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tag-bar-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.tag-bar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.tag-bar-name .tag-dot {
+  flex: none;
+  background: #b7c3cc;
+}
+
+.tag-bar-value {
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-bar-share {
+  margin-left: 6px;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--text-sub);
+}
+
+.tag-bar-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sky-100);
+  overflow: hidden;
+}
+
+.tag-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: #b7c3cc;
+}
+
+/* カレンダー（ヒートマップ）。色は1つの色相を薄い→濃いの5段階（配色チェック済み） */
+.calendar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calendar-summary {
+  text-align: center;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-sub);
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}
+
+.calendar-day:disabled {
+  cursor: default;
+}
+
+.level-0 {
+  background: #eef3f7;
+  color: var(--text-sub);
+}
+
+.level-1 {
+  background: #84b9f3;
+  color: #13263a;
+}
+
+.level-2 {
+  background: #519ced;
+  color: #0d1d2e;
+}
+
+.level-3 {
+  background: #2370cd;
+  color: #fff;
+}
+
+.level-4 {
+  background: #1757ac;
+  color: #fff;
+}
+
+.level-5 {
+  background: #0e3d7e;
+  color: #fff;
+}
+
+.calendar-day.is-today {
+  box-shadow: inset 0 0 0 2px var(--bean-500);
+  font-weight: 700;
+}
+
+.calendar-day.is-selected {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.calendar-day.is-future {
+  background: transparent;
+  color: #c3ccd3;
+}
+
+.calendar-readout {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 1.6em;
+}
+
+.calendar-legend {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  font-size: 0.72rem;
+  color: var(--text-sub);
+}
+
+.calendar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.calendar-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* 実績 */
+.achievements {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.title-card-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #7a5a00;
+}
+
+.achievement-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.achievement-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.achievement {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.achievement:last-child {
+  border-bottom: none;
+}
+
+.achievement-mark {
+  flex: none;
+  width: 1.4em;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: #c3ccd3;
+  text-align: center;
+}
+
+.achievement.is-achieved .achievement-mark {
+  color: #e0a800;
+}
+
+.achievement-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.achievement-name {
+  font-weight: 700;
+}
+
+.achievement.is-locked .achievement-name,
+.achievement.is-locked .achievement-desc {
+  color: var(--text-sub);
+}
+
+.achievement-tag {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eceff2;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.achievement-desc {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.achievement-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 0.8rem;
+}
+
+.achievement-date {
+  color: var(--text-sub);
+}
+
+.achievement-title {
+  font-weight: 700;
+  color: #7a5a00;
+}
+
+.achievement-equipped {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff7e0;
+  border: 1px solid #f0d48a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7a5a00;
+}
+
+.achievement-done .btn-text {
+  align-self: center;
+  min-height: 30px;
+}
+
+.achievement-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.achievement-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sky-100);
+  overflow: hidden;
+}
+
+.achievement-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sky-500);
+}
+
+.achievement-count {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 作業終了の結果：実績達成・自己ベスト更新 */
+.result-awards {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff7e0;
+  text-align: left;
+}
+
+.result-awards .result-travel-title {
+  color: #7a5a00;
+}
+
+.result-award-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.result-award-list li {
+  display: flex;
+  flex-direction: column;
+}
+
+.result-award-name {
+  font-weight: 700;
+}
+
+.result-award-sub {
+  font-size: 0.78rem;
+  color: var(--text-sub);
+}
+
+/* 月曜朝のリザルト */
+.week-result-range {
+  color: var(--text-sub);
+  font-size: 0.9rem;
+  margin-top: -6px;
+}
+
+.week-result-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.week-result-total {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.week-result-up {
+  font-weight: 700;
+  color: var(--bean-700);
+}
+
+.week-result-down {
+  color: var(--text-sub);
+}
+
+.week-result-best {
+  font-weight: 700;
+  color: #7a5a00;
+}

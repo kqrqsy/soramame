@@ -126,3 +126,17 @@ export function weekDayKeys(weekKey: string): string[] {
 export function monthKeyOf(dayKey: string): string {
   return dayKey.slice(0, 7);
 }
+
+/** 月のキー（例：'2026-12'）の、1日から月末までの日のキー */
+export function monthDayKeys(monthKey: string): string[] {
+  const [y, m] = monthKey.split('-').map(Number);
+  const days = new Date(Date.UTC(y ?? 0, m ?? 1, 0)).getUTCDate();
+  return Array.from({ length: days }, (_, i) => `${monthKey}-${String(i + 1).padStart(2, '0')}`);
+}
+
+/** 月のキーを n か月進めたキー（n がマイナスなら戻す） */
+export function addMonths(monthKey: string, n: number): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  const date = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1 + n, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+}

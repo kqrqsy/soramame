@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { BottomNav, type Tab } from './components/BottomNav';
 import { ResultDialog } from './components/ResultDialog';
+import { WeekResultDialog } from './components/WeekResultDialog';
 import { requestPersistentStorage } from './db/db';
+import { markWeekResultShown } from './db/recordRepo';
 import { fillPendingPostcards } from './db/weatherRepo';
 import { useCountdownWatcher } from './hooks/useCountdownWatcher';
+import { useWeekResultToShow } from './hooks/useWeekResult';
 import { playChime } from './lib/sound';
 import { AuraScreen } from './screens/AuraScreen';
-import { HistoryScreen } from './screens/HistoryScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { RecordsScreen } from './screens/RecordsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { StartScreen } from './screens/StartScreen';
 import { WorkingScreen } from './screens/WorkingScreen';
@@ -36,6 +39,9 @@ export function App() {
 
   // カウントダウンが0になったら終了させる（どの画面を開いていても動く）
   useCountdownWatcher(active);
+
+  // 月曜朝のリザルト（SPEC §16.2）。作業中と、作業終了の結果を出している間は出さない
+  const weekResult = useWeekResultToShow(loaded && active === null && result === null);
 
   // 起動したとき・作業を終えたとき：天気をまだ取っていないハガキの天気を取る
   // （閉じている間に着いた首都などは、処理した時点の天気を使う。SPEC §14.2）。取れなくてもアプリは止めない
@@ -83,11 +89,20 @@ export function App() {
         {tab === 'home' && homeContent}
         {tab === 'aura' && <AuraScreen />}
         {tab === 'zukan' && <ZukanScreen />}
-        {tab === 'history' && <HistoryScreen />}
+        {tab === 'history' && <RecordsScreen />}
         {tab === 'settings' && <SettingsScreen />}
       </main>
 
       <BottomNav current={tab} onChange={setTab} working={active !== null} />
+
+      {weekResult && (
+        <WeekResultDialog
+          result={weekResult}
+          onClose={() => {
+            markWeekResultShown(weekResult, Date.now()).catch((error: unknown) => console.error(error));
+          }}
+        />
+      )}
 
       {result && (
         <ResultDialog

@@ -4,7 +4,9 @@ import {
   dayKeyOf,
   dayStartOf,
   dayStartOfKey,
+  monthDayKeys,
   monthKeyOf,
+  addMonths,
   nextDayStartOf,
   splitIntervalsByDay,
   weekDayKeys,
@@ -201,5 +203,22 @@ describe('月の区切り（日のキーの年・月。月初めの0:00〜3:59�
 
   it('1月1日の3:00は、前の年の12月31日に属するので12月', () => {
     expect(monthKeyOf(dayKeyOf(at(2027, 1, 1, 3, 0)))).toBe('2026-12');
+  });
+});
+
+describe('月の日付（カレンダー）', () => {
+  it('その月の日のキーを1日から月末まで', () => {
+    const days = monthDayKeys('2026-02');
+    expect(days).toHaveLength(28);
+    expect(days[0]).toBe('2026-02-01');
+    expect(days[27]).toBe('2026-02-28');
+    expect(monthDayKeys('2028-02')).toHaveLength(29);
+    expect(monthDayKeys('2026-12')).toHaveLength(31);
+  });
+
+  it('月を進める・戻す（年をまたいでも）', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01');
+    expect(addMonths('2026-01', -1)).toBe('2025-12');
+    expect(addMonths('2026-05', 0)).toBe('2026-05');
   });
 });

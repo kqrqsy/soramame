@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDayDate, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatTime, formatTimeJa } from './format';
+import { formatClock, formatDayDate, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatMonthLabel, formatShortDay, formatTime, formatTimeJa, formatWeekRange } from './format';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -97,5 +97,20 @@ describe('現地時刻の表示（天気の utc_offset_seconds を使う。SPEC 
   it('日付も時差を足して出す（日付が変わる場合も）', () => {
     expect(formatLocalDate(utc, 9 * 3600)).toBe('2026年12月4日');
     expect(formatLocalDate(utc, -5 * 3600)).toBe('2026年12月3日');
+  });
+});
+
+describe('記録の画面の見出し', () => {
+  it('週の範囲（月曜〜日曜）', () => {
+    expect(formatWeekRange('2026-11-30')).toBe('11月30日〜12月6日');
+    expect(formatWeekRange('2026-12-28')).toBe('12月28日〜1月3日');
+  });
+
+  it('月の見出し', () => {
+    expect(formatMonthLabel('2026-12')).toBe('2026年12月');
+  });
+
+  it('短い日付（月/日）', () => {
+    expect(formatShortDay('2026-12-04')).toBe('12/4');
   });
 });

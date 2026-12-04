@@ -1,7 +1,7 @@
 /**
  * 画面に出す時間・日付の書き方
  */
-import { dayKeyOf, dayStartOfKey } from './time';
+import { addDays, dayKeyOf, dayStartOfKey } from './time';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -44,6 +44,29 @@ export function formatTimeJa(ts: number): string {
 export function formatDayLabel(dayKey: string): string {
   const d = new Date(dayStartOfKey(dayKey));
   return `${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}）`;
+}
+
+/** 日のキーから「月日」（例：12月4日）。カレンダーの日付だけで決める */
+function monthDay(dayKey: string): string {
+  const [, m, d] = dayKey.split('-').map(Number);
+  return `${m}月${d}日`;
+}
+
+/** 週の範囲（例：11月30日〜12月6日）。weekKey はその週の月曜日の日のキー */
+export function formatWeekRange(weekKey: string): string {
+  return `${monthDay(weekKey)}〜${monthDay(addDays(weekKey, 6))}`;
+}
+
+/** 月の見出し（例：2026年12月） */
+export function formatMonthLabel(monthKey: string): string {
+  const [y, m] = monthKey.split('-').map(Number);
+  return `${y}年${m}月`;
+}
+
+/** 短い日付（例：12/4）。グラフの目盛りなどに使う */
+export function formatShortDay(dayKey: string): string {
+  const [, m, d] = dayKey.split('-').map(Number);
+  return `${m}/${d}`;
 }
 
 /** その時刻が入る日の日付（例：2026/12/4）。日付の区切りは朝4:00（SPEC §6）。入手日・初到着日に使う */

@@ -3,6 +3,7 @@
  * 日は朝4:00、週は月曜4:00で区切る（区切りの計算は time.ts）。
  * 4:00をまたぐ作業は、日ごとに分けて数える（SPEC §4.4）。
  */
+import { GAME_CONFIG } from '../config/gameConfig';
 import { activeMsByDay, type SessionRecord } from './session';
 import { monthKeyOf, weekKeyOfDay } from './time';
 
@@ -168,4 +169,13 @@ export function bestUpdates(before: PersonalBests, after: PersonalBests): BestUp
   return pairs.flatMap(([kind, prev, next]) =>
     prev && next && next.ms > prev.ms ? [{ kind, ms: next.ms, previousMs: prev.ms }] : [],
   );
+}
+
+/**
+ * カレンダー（ヒートマップ）の色の段階。0：作業なし、1〜：境目（gameConfig の heatmapHours）をこえるごとに1つ上がる。
+ * 境目が 1・2・3・5時間なら、1：1時間未満、2：1〜2時間、3：2〜3時間、4：3〜5時間、5：5時間以上
+ */
+export function heatmapLevel(ms: number): number {
+  if (ms <= 0) return 0;
+  return 1 + GAME_CONFIG.heatmapHours.filter((h) => ms >= h * 60 * 60 * 1000).length;
 }
