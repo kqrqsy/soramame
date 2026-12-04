@@ -4,6 +4,7 @@
  */
 import Dexie, { type EntityTable } from 'dexie';
 import { GAME_CONFIG } from '../config/gameConfig';
+import type { ArrivalWeather, PostcardRecord } from '../lib/postcard';
 import type { CountdownPreset } from '../lib/presets';
 import type { ActiveSession, SessionRecord } from '../lib/session';
 import type { Tag } from '../lib/tags';
@@ -44,6 +45,25 @@ export interface OwnedAuraRow {
   count: number;
 }
 
+/**
+ * 作業中に着いた首都（SPEC §19 pendingArrivals）。着いた瞬間にハガキを出し、そのときの天気を覚えておく。
+ * 旅を進めて記録するのは作業を終えたときなので、ハガキ（postcards）もそのときに、これをもとに作る。
+ */
+export interface PendingArrivalRow extends ArrivalWeather {
+  /** 「作業を始めた時刻:この作業で何番目に着いたか」 */
+  key: string;
+  /** どの作業で着いたか（作業を始めた時刻） */
+  sessionStartAt: number;
+  /** この作業で何番目に着いたか（0から） */
+  index: number;
+  capitalId: string;
+  lap: number;
+  /** 着いた時刻 */
+  at: number;
+  /** ハガキを出し終えたか */
+  shown: boolean;
+}
+
 export interface SettingRow {
   key: string;
   value: unknown;
@@ -58,6 +78,8 @@ export class SoramameDB extends Dexie {
   travel!: EntityTable<TravelRow, 'key'>;
   wallet!: EntityTable<WalletRow, 'key'>;
   auras!: EntityTable<OwnedAuraRow, 'id'>;
+  postcards!: EntityTable<PostcardRecord, 'id'>;
+  pendingArrivals!: EntityTable<PendingArrivalRow, 'key'>;
 
   constructor() {
     super('soramame');
@@ -80,6 +102,12 @@ export class SoramameDB extends Dexie {
     this.version(3).stores({
       wallet: 'key',
       auras: 'id',
+    });
+
+    // フェーズ5：到着ポストカードと、作業中に着いた首都（天気を覚えておく）を追加（SPEC §14.2）
+    this.version(4).stores({
+      postcards: '++id, at, capitalId, weatherStatus',
+      pendingArrivals: 'key, sessionStartAt',
     });
 
     // データベースを初めて作ったときだけ、見本のタグとプリセットを入れる

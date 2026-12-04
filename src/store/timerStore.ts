@@ -3,6 +3,7 @@
  * 開始・一時停止・再開・終了のたびに、必ずデータベースへ保存する。
  * そのため、アプリが強制終了されても、開き直したときに続きから復元できる（SPEC §4.2）。
  * セッションを終えたときに、実働時間の分だけ旅を進め、着いた首都を記録し、豆を渡す（SPEC §5.3・§5.5・§7.1）。
+ * 着いた首都のハガキも、このときに作る（作業中に取った天気を使う。SPEC §14.2）。
  */
 import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
@@ -12,6 +13,7 @@ import { loadTravelState, saveTravelState } from '../db/travelRepo';
 import { loadWallet, saveWallet } from '../db/walletRepo';
 import { ROUTE } from '../data/world';
 import { sessionBeans, type SessionBeans } from '../lib/beans';
+import { postcardFromArrival } from '../lib/postcard';
 import {
   countdownFinishAt,
   createActiveSession,
@@ -94,7 +96,8 @@ export const useTimerStore = create<TimerState>()((set, get) => {
       const finished = finishSession(session, endAt);
       const recorded = shouldRecord(finished.activeSec);
 
-      const outcome = await db.transaction('rw', [db.sessions, db.activeSession, db.travel, db.wallet], async () => {
+      const tables = [db.sessions, db.activeSession, db.travel, db.wallet, db.postcards, db.pendingArrivals];
+      const outcome = await db.transaction('rw', tables, async () => {
         const current = await db.activeSession.get(ACTIVE_SESSION_KEY);
         // ほかの画面（別のタブなど）ですでに終わっていたら、何もしない
         if (!current || current.startAt !== session.startAt) return null;
@@ -124,7 +127,17 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           });
           const wallet = await loadWallet();
           await saveWallet({ ...wallet, beans: wallet.beans + beans.total });
+
+          // 着いた首都のハガキ。作業中に着いた瞬間に取った天気があれば、それを使う
+          const pending = await db.pendingArrivals.where('sessionStartAt').equals(session.startAt).toArray();
+          const postcards = arrivals.map((arrival, index) => {
+            const row = pending.find((r) => r.index === index && r.capitalId === arrival.capitalId);
+            return postcardFromArrival(arrival, row);
+          });
+          if (postcards.length > 0) await db.postcards.bulkAdd(postcards);
         }
+        // 作業中に覚えていた到着は、ハガキにしたので（記録しないときは不要なので）消す
+        await db.pendingArrivals.clear();
         await db.activeSession.delete(ACTIVE_SESSION_KEY);
         return { record, completedLaps, beans };
       });

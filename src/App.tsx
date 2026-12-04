@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BottomNav, type Tab } from './components/BottomNav';
 import { ResultDialog } from './components/ResultDialog';
 import { requestPersistentStorage } from './db/db';
+import { fillPendingPostcards } from './db/weatherRepo';
 import { useCountdownWatcher } from './hooks/useCountdownWatcher';
 import { playChime } from './lib/sound';
 import { AuraScreen } from './screens/AuraScreen';
@@ -34,6 +35,13 @@ export function App() {
 
   // カウントダウンが0になったら終了させる（どの画面を開いていても動く）
   useCountdownWatcher(active);
+
+  // 起動したとき・作業を終えたとき：天気をまだ取っていないハガキの天気を取る
+  // （閉じている間に着いた首都などは、処理した時点の天気を使う。SPEC §14.2）。取れなくてもアプリは止めない
+  useEffect(() => {
+    if (!loaded) return;
+    fillPendingPostcards().catch((error: unknown) => console.error(error));
+  }, [loaded, result]);
 
   // アプリを開いている間に0になったときだけ、音を鳴らす（SPEC §4.1）
   useEffect(() => {

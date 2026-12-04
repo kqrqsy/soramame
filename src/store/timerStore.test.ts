@@ -4,9 +4,12 @@ import { db } from '../db/db';
 import { getLastCountdownMinutes } from '../db/settings';
 import { loadTravelState } from '../db/travelRepo';
 import { loadWallet } from '../db/walletRepo';
+import { recordArrivals } from '../db/weatherRepo';
 import { ROUTE } from '../data/world';
+import { postcardWeatherAt } from '../lib/postcard';
 import type { StartOptions } from '../lib/session';
 import { activeMsForDistanceKm } from '../lib/travel';
+import type { WeatherSnapshot } from '../lib/weather';
 import { useTimerStore } from './timerStore';
 
 const SEC = 1000;
@@ -302,5 +305,57 @@ describe('豆の獲得（SPEC §7.1）', () => {
     await store().start(stopwatchOptions, T0);
     await store().finish(T0 + 59 * SEC);
     expect((await loadWallet()).beans).toBe(0);
+  });
+});
+
+describe('到着ポストカード（SPEC §14.2）', () => {
+  const firstKm = ROUTE.segments[0]!.km;
+  const seoulAt = T0 + activeMsForDistanceKm(firstKm);
+  const rain: WeatherSnapshot = {
+    latitude: 37.57,
+    longitude: 126.98,
+    fetchedAt: seoulAt,
+    observedAt: seoulAt,
+    weatherCode: 63,
+    temperatureC: 6.5,
+    isDay: true,
+    utcOffsetSec: 9 * 3600,
+    sunrises: [],
+    sunsets: [],
+  };
+
+  it('作業中に取った天気で、着いた首都のハガキを作る。作業中に覚えていた到着は消す', async () => {
+    await store().start(stopwatchOptions, T0);
+    await recordArrivals(T0, [{ index: 0, capitalId: 'kr-seoul', lap: 1, at: seoulAt }], async () => [rain]);
+    await store().finish(T0 + 60 * MIN);
+
+    const cards = await db.postcards.toArray();
+    expect(cards).toEqual([
+      {
+        id: cards[0]!.id,
+        capitalId: 'kr-seoul',
+        at: seoulAt,
+        lap: 1,
+        weatherStatus: 'ok',
+        weather: postcardWeatherAt(seoulAt, rain),
+      },
+    ]);
+    expect(await db.pendingArrivals.count()).toBe(0);
+  });
+
+  it('作業中に天気を取っていない到着（閉じている間に着いたなど）は、あとで天気を取る印を付ける', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN);
+    expect(await db.postcards.toArray()).toMatchObject([{ capitalId: 'kr-seoul', weatherStatus: 'pending', weather: null }]);
+  });
+
+  it('1分未満で記録しない作業では、ハガキを作らず、覚えていた到着も消す', async () => {
+    // 前の作業で、ソウルの手前1kmまで来ていたことにする
+    await db.travel.put({ key: 'current', routeId: ROUTE.id, lap: 1, fromIndex: 0, progressKm: firstKm - 1, totalKm: firstKm - 1, lapStartIndex: 0 });
+    await store().start(stopwatchOptions, T0);
+    await recordArrivals(T0, [{ index: 0, capitalId: 'kr-seoul', lap: 1, at: T0 + 3 * SEC }], async () => [rain]);
+    await store().finish(T0 + 30 * SEC);
+    expect(await db.postcards.count()).toBe(0);
+    expect(await db.pendingArrivals.count()).toBe(0);
   });
 });
