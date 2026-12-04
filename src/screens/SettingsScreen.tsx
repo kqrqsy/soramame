@@ -62,6 +62,17 @@ function Credits() {
           </a>
           （パブリックドメイン）のデータを使用
         </li>
+        <li>
+          天気データ：
+          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Open-Meteo.com
+          </a>
+          （
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+            CC BY 4.0
+          </a>
+          ）
+        </li>
       </ul>
     </section>
   );

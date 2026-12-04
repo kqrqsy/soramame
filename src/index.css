@@ -604,15 +604,58 @@ button {
 
 /* 地図（または休憩中のカフェ）と現在地 */
 .map-card {
+  position: relative;
   padding: 0;
   overflow: hidden;
 }
 
+/*
+ * 地図の色。空の色（朝焼け・昼・夕焼け・夜。SPEC §12.3）で変える。
+ * 何も付いていないときは昼の色
+ */
 .travel-map {
+  --map-ocean: #cfe7f6;
+  --map-land: #eef2d9;
+  --map-border: #b9b493;
+  --map-graticule: #ffffff;
+  --map-route: var(--sky-700);
+  --map-capital-fill: #ffffff;
+  --map-label: var(--text);
+  --map-label-halo: #ffffff;
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 3 / 2;
+}
+
+.travel-map.sky-dawn {
+  --map-ocean: #f2d3d6;
+  --map-land: #f8e6d0;
+  --map-border: #c9a58e;
+  --map-graticule: #fff5f2;
+  --map-route: #9a5b74;
+  --map-label: #4b2f3c;
+}
+
+.travel-map.sky-dusk {
+  --map-ocean: #e3b3a8;
+  --map-land: #f1d2b3;
+  --map-border: #b58a72;
+  --map-graticule: #fbe3d6;
+  --map-route: #7d4a6b;
+  --map-label: #3e2632;
+  --map-label-halo: #fff3ea;
+}
+
+.travel-map.sky-night {
+  --map-ocean: #1f3358;
+  --map-land: #34486c;
+  --map-border: #63789e;
+  --map-graticule: #8fa3c7;
+  --map-route: #a9c9ef;
+  --map-capital-fill: #e6eefa;
+  --map-label: #f1f5ff;
+  --map-label-halo: #14213d;
 }
 
 /* 地図・オーラ・キャラの3枚を、同じ大きさで重ねる */
@@ -622,6 +665,11 @@ button {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* 天気の演出（雨・雪・霧・雷・雲）。押しても地図の操作のじゃまをしない */
+.weather-canvas {
+  pointer-events: none;
 }
 
 /* オーラの粒：白っぽい粒も明るい地図の上で見えるよう、うっすら影をつける */
@@ -639,31 +687,33 @@ button {
 }
 
 .map-ocean {
-  fill: #cfe7f6;
+  fill: var(--map-ocean);
+  transition: fill 2s;
 }
 
 .map-graticule {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--map-graticule);
   stroke-width: 0.6;
   opacity: 0.7;
 }
 
 .map-land {
-  fill: #eef2d9;
+  fill: var(--map-land);
   stroke: none;
+  transition: fill 2s;
 }
 
 .map-borders {
   fill: none;
-  stroke: #b9b493;
+  stroke: var(--map-border);
   stroke-width: 0.6;
   stroke-linejoin: round;
 }
 
 .map-route-rest {
   fill: none;
-  stroke: var(--sky-700);
+  stroke: var(--map-route);
   stroke-width: 2;
   stroke-dasharray: 5 5;
   stroke-linecap: round;
@@ -678,14 +728,14 @@ button {
 }
 
 .map-capital-other {
-  fill: #ffffff;
-  stroke: var(--sky-700);
+  fill: var(--map-capital-fill);
+  stroke: var(--map-route);
   stroke-width: 1;
   opacity: 0.8;
 }
 
 .map-capital circle {
-  fill: #ffffff;
+  fill: var(--map-capital-fill);
   stroke-width: 2.5;
 }
 
@@ -700,8 +750,8 @@ button {
 .map-capital text {
   font-size: 12px;
   font-weight: 700;
-  fill: var(--text);
-  stroke: #ffffff;
+  fill: var(--map-label);
+  stroke: var(--map-label-halo);
   stroke-width: 3px;
   stroke-linejoin: round;
   paint-order: stroke;
@@ -1421,4 +1471,124 @@ button {
 
 .credit-list a {
   color: var(--sky-700);
+}
+
+/* ---------------- 天気・空（フェーズ5。SPEC §12） ---------------- */
+
+/* 作業中の画面の、天気・気温・現地時刻 */
+.weather-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+
+.weather-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.weather-now svg {
+  color: var(--sky-700);
+}
+
+.weather-local {
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-stale {
+  font-size: 0.8rem;
+}
+
+/* ---------------- 到着ポストカード（SPEC §14.2） ---------------- */
+
+/* 作業中に首都に着いた瞬間に、地図の上に出すハガキ */
+.arrival-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgb(20 40 60 / 0.55);
+  animation: arrival-in 0.35s ease-out;
+}
+
+.arrival-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+.postcard-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgb(10 30 50 / 0.35);
+  background: #ffffff;
+}
+
+.arrival-card {
+  width: min(100%, 300px);
+  animation: arrival-card-in 0.5s ease-out;
+}
+
+.arrival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+}
+
+.arrival-actions .btn-text {
+  color: #ffffff;
+}
+
+.arrival-close {
+  min-height: 36px;
+  padding: 6px 18px;
+}
+
+@keyframes arrival-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes arrival-card-in {
+  from {
+    transform: translateY(12px) rotate(-3deg) scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival-overlay,
+  .arrival-card {
+    animation: none;
+  }
+
+  .map-ocean,
+  .map-land {
+    transition: none;
+  }
 }

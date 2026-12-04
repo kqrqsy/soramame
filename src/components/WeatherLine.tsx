@@ -1,0 +1,69 @@
+import { GAME_CONFIG } from '../config/gameConfig';
+import { formatLocalTime } from '../lib/format';
+import {
+  SKY_LABELS,
+  skyPhaseAt,
+  WEATHER_LABELS,
+  weatherCategory,
+  type SkyPhase,
+  type WeatherCategory,
+  type WeatherSnapshot,
+} from '../lib/weather';
+import { Icon, type IconName } from './Icon';
+
+/** 天気のアイコン（晴れの夜は月） */
+export function weatherIconName(category: WeatherCategory | null, sky: SkyPhase): IconName | null {
+  switch (category) {
+    case 'clear':
+      return sky === 'night' ? 'moon' : 'sun';
+    case 'cloudy':
+      return 'cloud';
+    case 'fog':
+      return 'fog';
+    case 'rain':
+      return 'rain';
+    case 'snow':
+      return 'snow';
+    case 'thunder':
+      return 'thunder';
+    default:
+      return null;
+  }
+}
+
+/** 取ってからの時間の表示（例：40分前、3時間前） */
+function ageLabel(minutes: number): string {
+  return minutes < 60 ? `${minutes}分前` : `${Math.floor(minutes / 60)}時間前`;
+}
+
+/**
+ * 作業中の画面の天気・気温・現地時刻（SPEC §13・§12.1）。
+ * 通信できないときは最後に取った天気を出し、古ければ「○分前の天気」と添える。一度も取れていなければ「天気不明」。
+ */
+export function WeatherLine({ weather, now }: { weather: WeatherSnapshot | null | undefined; now: number }) {
+  if (weather === undefined) return <div className="weather-line">…</div>;
+  if (weather === null) {
+    return (
+      <div className="weather-line">
+        <span className="weather-now">天気不明</span>
+      </div>
+    );
+  }
+
+  const category = weatherCategory(weather.weatherCode);
+  const sky = skyPhaseAt(now, weather);
+  const icon = weatherIconName(category, sky);
+  const ageMin = Math.floor((now - weather.fetchedAt) / 60000);
+  return (
+    <div className="weather-line">
+      <span className="weather-now">
+        {icon && <Icon name={icon} size={18} />}
+        {category ? WEATHER_LABELS[category] : '天気不明'} {Math.round(weather.temperatureC)}℃
+      </span>
+      <span className="weather-local">
+        現地 {formatLocalTime(now, weather.utcOffsetSec)}（{SKY_LABELS[sky]}）
+      </span>
+      {ageMin >= GAME_CONFIG.weather.staleNoteMin && <span className="weather-stale">{ageLabel(ageMin)}の天気</span>}
+    </div>
+  );
+}

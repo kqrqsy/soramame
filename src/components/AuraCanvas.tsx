@@ -3,27 +3,10 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import type { Aura, AuraEffect, ShapeKind } from '../data/auras';
 import { createParticleSystem, particleAlpha, stepParticles, type Emitter } from '../lib/particles';
 import { drawParticle } from './auraShapes';
-
-/** キャンバスの細かさの上限（画面の画素の何倍まで描くか。上げすぎるとスマホが重くなる） */
-const MAX_PIXEL_RATIO = 2;
+import { beginFrame, fitCanvas, prefersReducedMotion } from './canvasUtils';
 
 /** 動きを減らす設定（OSの「視差効果を減らす」など）のとき、止まった絵を描くまでに進める回数 */
 const STILL_FRAME_STEPS = 15;
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-}
-
-/** キャンバスの画素数を、表示されている大きさに合わせる */
-function fitCanvas(canvas: HTMLCanvasElement) {
-  const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-  const w = Math.max(1, Math.round(canvas.clientWidth * ratio));
-  const h = Math.max(1, Math.round(canvas.clientHeight * ratio));
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-}
 
 interface Props {
   /** 描くオーラ。null なら何も描かない */
@@ -62,10 +45,7 @@ export function AuraCanvas({ effect, width, height, emitter, className }: Props)
     const maxAlpha = effect.alpha ?? 1;
 
     const draw = () => {
-      fitCanvas(canvas);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+      beginFrame(ctx, canvas, width, height);
       for (const p of system.particles) drawParticle(ctx, effect, p, p.x, p.y, particleAlpha(p, maxAlpha));
     };
 

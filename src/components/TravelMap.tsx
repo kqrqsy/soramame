@@ -8,8 +8,10 @@ import { interpolateGreatCircle, type LatLon } from '../lib/geo';
 import { MAP_HEIGHT, MAP_WIDTH, segmentProjection, toLonLat } from '../lib/mapView';
 import type { TravelPosition } from '../lib/travel';
 import type { Emitter } from '../lib/particles';
+import type { SkyPhase, WeatherCategory } from '../lib/weather';
 import type { WorldShapes } from '../lib/worldShapes';
 import { AuraCanvas } from './AuraCanvas';
+import { WeatherCanvas } from './WeatherCanvas';
 
 /** 地図の上のキャラの大きさ（地図の座標で） */
 const CHARACTER_SIZE = 44;
@@ -34,10 +36,14 @@ interface Props {
   position: TravelPosition;
   /** 装備中のオーラ。キャラの通った跡に描く（SPEC §13） */
   aura?: Aura | null;
+  /** 空の色。地図の海と陸の色を変える（SPEC §12.3） */
+  sky?: SkyPhase;
+  /** 天気。雨・雪・霧・雷・雲を地図に重ねる（SPEC §12.2）。わからなければ null */
+  weather?: WeatherCategory | null;
 }
 
 /** 作業中の2D地図：いまの区間と、飛んでいるキャラ（SPEC §13） */
-export function TravelMap({ position, aura = null }: Props) {
+export function TravelMap({ position, aura = null, sky = 'day', weather = null }: Props) {
   const shapes = useWorldShapes();
   const from = capitalById(position.fromId);
   const to = capitalById(position.toId);
@@ -75,12 +81,19 @@ export function TravelMap({ position, aura = null }: Props) {
   const headingWest = view.fromXY && view.toXY ? view.toXY.x < view.fromXY.x : false;
   const emitter = currentXY ? { ...currentXY, ...headingAt(view.projection, from, to, position.fraction) } : null;
 
-  // 地図・オーラ・キャラの3枚を重ねる（オーラがキャラの後ろに見えるように）
+  // 地図・天気・オーラ・キャラの4枚を重ねる（雲の上をキャラが飛び、オーラがキャラの後ろに見えるように）
   return (
-    <div className="travel-map" role="img" aria-label={`地図：${segmentLabel(position)}`}>
+    <div className={`travel-map sky-${sky}`} role="img" aria-label={`地図：${segmentLabel(position)}`}>
       <svg className="travel-map-layer" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
         <MapLayer view={view} shapes={shapes} from={from} to={to} traveled={traveled} />
       </svg>
+      <WeatherCanvas
+        className="travel-map-layer weather-canvas"
+        category={weather}
+        sky={sky}
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
+      />
       <AuraCanvas
         className="travel-map-layer aura-canvas"
         effect={aura?.effect ?? null}
