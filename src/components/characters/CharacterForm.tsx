@@ -155,7 +155,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
             </ul>
             <p className="field-note">
               背景が透明なPNGで、正方形（512×512px くらい）がおすすめです。選んだ画像は小さくしてから保存します。
-              入れていない画像のところには、飛行中の画像が出ます。
+              入れていない画像のところには、飛行中の画像が出ます。飛行中の画像は右向きがおすすめです（西へ飛ぶときは、左右を反対にして出します）。
             </p>
 
             <p className="character-notice">
