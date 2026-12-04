@@ -9,6 +9,7 @@
  */
 import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { getCurrentCharacterId } from '../db/characterRepo';
 import { ACTIVE_SESSION_KEY, db } from '../db/db';
 import { setLastCountdownMinutes } from '../db/settings';
 import { drawArrivalSouvenir } from '../db/souvenirRepo';
@@ -110,7 +111,17 @@ export const useTimerStore = create<TimerState>()((set, get) => {
       const finished = finishSession(session, endAt);
       const recorded = shouldRecord(finished.activeSec);
 
-      const tables = [db.sessions, db.activeSession, db.travel, db.wallet, db.postcards, db.pendingArrivals, db.souvenirs];
+      const tables = [
+        db.sessions,
+        db.activeSession,
+        db.travel,
+        db.wallet,
+        db.postcards,
+        db.pendingArrivals,
+        db.souvenirs,
+        db.settings,
+        db.characters,
+      ];
       const outcome = await db.transaction('rw', tables, async () => {
         const current = await db.activeSession.get(ACTIVE_SESSION_KEY);
         // ほかの画面（別のタブなど）ですでに終わっていたら、何もしない
@@ -178,8 +189,14 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           const wallet = await loadWallet();
           await saveWallet({ ...wallet, beans: wallet.beans + beans.total });
 
-          // 着いた首都のハガキ。作業中に着いた瞬間に取った天気があれば、それを使う
-          const postcards = arrivals.map((arrival, index) => postcardFromArrival(arrival, pendingOf[index]));
+          // 着いた首都のハガキ。作業中に着いた瞬間に取った天気があれば、それを使う。
+          // キャラは、着いた瞬間に覚えたキャラ（覚えていなければ、いま使っているキャラ）
+          const currentCharacterId = await getCurrentCharacterId();
+          const postcards = arrivals.map((arrival, index) => {
+            const pendingRow = pendingOf[index];
+            const characterId = pendingRow?.characterId !== undefined ? pendingRow.characterId : currentCharacterId;
+            return postcardFromArrival(arrival, pendingRow, characterId);
+          });
           if (postcards.length > 0) await db.postcards.bulkAdd(postcards);
 
           // 実績と自己ベスト：この記録を入れる前と後で比べる

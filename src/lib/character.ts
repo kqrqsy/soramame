@@ -1,0 +1,71 @@
+/**
+ * キャラクター（SPEC §9）の計算
+ * - 解放に必要な豆（§9.4）
+ * - 1キャラに登録する画像と、足りない画像の代わり（§9.3）
+ * - キャラ名の決まり、読み込んだ画像を縮める大きさ
+ * キャラの画像は本人が端末から読み込むもので、アプリには入れない（コードでキャラの絵を描かない）。
+ */
+import { GAME_CONFIG } from '../config/gameConfig';
+
+/** 1キャラに登録する画像の種類 */
+export type CharacterImageKind = 'flying' | 'resting' | 'arrival' | 'icon';
+
+/** 1キャラ分の画像。飛行中だけは必ずある */
+export interface CharacterImages<T> {
+  flying: T;
+  resting: T | null;
+  arrival: T | null;
+  icon: T | null;
+}
+
+/** 登録する画像の一覧（登録の画面に、この順に出す） */
+export const CHARACTER_IMAGE_SLOTS: ReadonlyArray<{ kind: CharacterImageKind; label: string; required: boolean; usage: string }> = [
+  { kind: 'flying', label: '飛行中', required: true, usage: '作業中の地図と、到着のハガキに出ます' },
+  { kind: 'resting', label: '休憩中', required: false, usage: '休憩中（カフェ）の画面に出ます' },
+  { kind: 'arrival', label: '到着ポーズ', required: false, usage: '首都に着いたときのお知らせに出ます' },
+  { kind: 'icon', label: 'アイコン', required: false, usage: 'ホームと、キャラの一覧に出ます' },
+];
+
+/** その場面で使う画像。登録していなければ、飛行中の画像を代わりに使う */
+export function characterImage<T>(images: CharacterImages<T>, kind: CharacterImageKind): T {
+  return images[kind] ?? images.flying;
+}
+
+/**
+ * 次に解放するキャラの豆。unlocksSoFar は、これまでに解放した人数（削除しても減らない）。
+ * 最初の1人は無料（登録した時点で解放する）。2人目は baseCost、そこから1人ごとに step ずつ上がる。
+ */
+export function unlockCost(unlocksSoFar: number): number {
+  const { firstFree, baseCost, step } = GAME_CONFIG.characterUnlock;
+  if (firstFree) return unlocksSoFar <= 0 ? 0 : baseCost + step * (unlocksSoFar - 1);
+  return baseCost + step * Math.max(0, unlocksSoFar);
+}
+
+/** キャラ名の前後の空白を取る */
+export function normalizeCharacterName(name: string): string {
+  return name.trim();
+}
+
+export type CharacterNameError = 'empty' | 'tooLong';
+
+export const CHARACTER_NAME_ERROR_MESSAGES: Record<CharacterNameError, string> = {
+  empty: '名前を入れてください',
+  tooLong: `名前は${GAME_CONFIG.character.nameMaxLength}文字までです`,
+};
+
+/** キャラ名の決まりに合わないとき、その理由。合っていれば null */
+export function characterNameError(name: string): CharacterNameError | null {
+  const normalized = normalizeCharacterName(name);
+  if (normalized.length === 0) return 'empty';
+  if ([...normalized].length > GAME_CONFIG.character.nameMaxLength) return 'tooLong';
+  return null;
+}
+
+/** 画像を縮めるときの大きさ。長いほうの辺を maxPx 以下にし、縦横の比は変えない（大きくはしない） */
+export function fitWithin(width: number, height: number, maxPx: number): { width: number; height: number } {
+  const scale = Math.min(1, maxPx / Math.max(width, height));
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}

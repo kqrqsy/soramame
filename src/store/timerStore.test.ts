@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { registerCharacter, setCurrentCharacterId } from '../db/characterRepo';
 import { db } from '../db/db';
 import { getLastCountdownMinutes } from '../db/settings';
 import { loadTravelState } from '../db/travelRepo';
@@ -353,9 +354,30 @@ describe('到着ポストカード（SPEC §14.2）', () => {
         lap: 1,
         weatherStatus: 'ok',
         weather: postcardWeatherAt(seoulAt, rain),
+        characterId: null,
       },
     ]);
     expect(await db.pendingArrivals.count()).toBe(0);
+  });
+
+  it('ハガキには、着いたときに飛んでいたキャラを残す（そのあと切り替えても変わらない。SPEC §9.3）', async () => {
+    const flying = new Blob(['flying'], { type: 'image/png' });
+    const registered = await registerCharacter({ name: 'まめ', images: { flying, resting: null, arrival: null, icon: null } }, T0);
+    if (!registered.ok) throw new Error('登録できなかった');
+    await store().start(stopwatchOptions, T0);
+    await recordArrivals(T0, [{ index: 0, capitalId: 'kr-seoul', lap: 1, at: seoulAt }], async () => [rain]);
+    await setCurrentCharacterId(null);
+    await store().finish(T0 + 60 * MIN);
+    expect(await db.postcards.toArray()).toMatchObject([{ capitalId: 'kr-seoul', characterId: registered.id }]);
+  });
+
+  it('作業中に覚えていない到着（閉じている間に着いたなど）は、作業を終えたときのキャラを残す', async () => {
+    const flying = new Blob(['flying'], { type: 'image/png' });
+    const registered = await registerCharacter({ name: 'まめ', images: { flying, resting: null, arrival: null, icon: null } }, T0);
+    if (!registered.ok) throw new Error('登録できなかった');
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN);
+    expect(await db.postcards.toArray()).toMatchObject([{ capitalId: 'kr-seoul', characterId: registered.id }]);
   });
 
   it('作業中に天気を取っていない到着（閉じている間に着いたなど）は、あとで天気を取る印を付ける', async () => {

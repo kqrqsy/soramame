@@ -41,27 +41,33 @@ describe('作業を終えたときに作るハガキ', () => {
   const arrival = { capitalId: 'kr-seoul', at: T0 + 18 * HOUR, lap: 1 };
 
   it('作業中に天気を取れていれば、その天気で作る', () => {
-    expect(postcardFromArrival(arrival, { status: 'ok', weather: snow })).toEqual({
+    expect(postcardFromArrival(arrival, { status: 'ok', weather: snow }, null)).toEqual({
       capitalId: 'kr-seoul',
       at: T0 + 18 * HOUR,
       lap: 1,
       weatherStatus: 'ok',
       weather: postcardWeatherAt(T0 + 18 * HOUR, snow),
+      characterId: null,
     });
   });
 
   it('作業中に天気を取れなかったときは「天気不明」のまま', () => {
-    expect(postcardFromArrival(arrival, { status: 'failed', weather: null })).toMatchObject({
+    expect(postcardFromArrival(arrival, { status: 'failed', weather: null }, null)).toMatchObject({
       weatherStatus: 'failed',
       weather: null,
     });
   });
 
   it('まだ天気を取っていない（閉じている間に着いた・取っている途中だった）ときは、あとで取る印を付ける', () => {
-    expect(postcardFromArrival(arrival, undefined)).toMatchObject({ weatherStatus: 'pending', weather: null });
-    expect(postcardFromArrival(arrival, { status: 'loading', weather: null })).toMatchObject({
+    expect(postcardFromArrival(arrival, undefined, null)).toMatchObject({ weatherStatus: 'pending', weather: null });
+    expect(postcardFromArrival(arrival, { status: 'loading', weather: null }, null)).toMatchObject({
       weatherStatus: 'pending',
       weather: null,
     });
+  });
+
+  it('ハガキに描くキャラ（着いたときに飛んでいたキャラ）を残す。null は仮キャラ', () => {
+    expect(postcardFromArrival(arrival, undefined, 7)).toMatchObject({ characterId: 7 });
+    expect(postcardFromArrival(arrival, undefined, null)).toMatchObject({ characterId: null });
   });
 });

@@ -4,6 +4,7 @@ import { souvenirFor } from '../data/souvenirData';
 import type { LatLon } from '../lib/geo';
 import type { WeatherFetcher } from '../lib/weatherApi';
 import type { WeatherSnapshot } from '../lib/weather';
+import { registerCharacter, setCurrentCharacterId } from './characterRepo';
 import { db } from './db';
 import {
   fillPendingPostcards,
@@ -117,6 +118,22 @@ describe('作業中に首都に着いたとき（首都到着時）', () => {
     await recordArrivals(T0, [seoul], fakeFetcher().fetcher, () => 0.1);
     await recordArrivals(T0, [seoul], fakeFetcher().fetcher, () => 0.95);
     expect((await db.pendingArrivals.get(`${T0}:0`))?.souvenir?.star).toBe(1);
+  });
+
+  it('着いた首都を覚えるときに、そのとき使っているキャラを覚える（ハガキに描く。SPEC §14.2）', async () => {
+    await recordArrivals(T0, [seoul], fakeFetcher().fetcher);
+    expect((await db.pendingArrivals.get(`${T0}:0`))?.characterId).toBeNull();
+
+    const flying = new Blob(['flying'], { type: 'image/png' });
+    const registered = await registerCharacter({ name: 'まめ', images: { flying, resting: null, arrival: null, icon: null } }, T0);
+    if (!registered.ok) throw new Error('登録できなかった');
+    await recordArrivals(T0, [beijing], fakeFetcher().fetcher);
+    expect((await db.pendingArrivals.get(`${T0}:1`))?.characterId).toBe(registered.id);
+
+    // あとでキャラを切り替えても、覚えたキャラは変わらない
+    await setCurrentCharacterId(null);
+    await recordArrivals(T0, [seoul, beijing], fakeFetcher().fetcher);
+    expect((await db.pendingArrivals.get(`${T0}:1`))?.characterId).toBe(registered.id);
   });
 
   it('ハガキを出し終えた印を付けられる', async () => {

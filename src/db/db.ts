@@ -4,6 +4,7 @@
  */
 import Dexie, { type EntityTable } from 'dexie';
 import { GAME_CONFIG } from '../config/gameConfig';
+import type { CharacterImages } from '../lib/character';
 import type { ArrivalWeather, PostcardRecord } from '../lib/postcard';
 import type { CountdownPreset } from '../lib/presets';
 import type { RankId } from '../lib/rank';
@@ -66,6 +67,22 @@ export interface PendingArrivalRow extends ArrivalWeather {
   shown: boolean;
   /** 着いた瞬間に引いたおみやげ（フェーズ6から。作業を終えたときに持ち物に入れる） */
   souvenir?: SouvenirDraw;
+  /** 着いたときに飛んでいたキャラ（ハガキに描く）。null は仮キャラ。フェーズ8より前に覚えたものにはない */
+  characterId?: number | null;
+}
+
+/** 登録したキャラ（フェーズ8。SPEC §9・§19 characters）。画像は本人が端末から読み込んだもの */
+export interface CharacterRow {
+  id?: number;
+  name: string;
+  /** 飛行中・休憩中・到着ポーズ・アイコンの画像（飛行中だけは必ずある） */
+  images: CharacterImages<Blob>;
+  /** 登録した時刻（一覧はこの順に並べる） */
+  registeredAt: number;
+  /** 解放した時刻。まだなら null */
+  unlockedAt: number | null;
+  /** 解放に使った豆。まだなら null（最初の1人は0） */
+  unlockCost: number | null;
 }
 
 /** 出し終えた月曜朝のリザルト（SPEC §16.2・§19 weekResults）。同じ週のリザルトを二度出さないために覚えておく */
@@ -98,6 +115,7 @@ export class SoramameDB extends Dexie {
   pendingArrivals!: EntityTable<PendingArrivalRow, 'key'>;
   souvenirs!: EntityTable<OwnedSouvenirRow, 'id'>;
   weekResults!: EntityTable<WeekResultRow, 'weekKey'>;
+  characters!: EntityTable<CharacterRow, 'id'>;
 
   constructor() {
     super('soramame');
@@ -136,6 +154,11 @@ export class SoramameDB extends Dexie {
     // フェーズ7：出し終えた月曜朝のリザルトを追加（SPEC §16.2。実績は記録から計算するので、表は作らない）
     this.version(6).stores({
       weekResults: 'weekKey',
+    });
+
+    // フェーズ8：登録したキャラを追加（SPEC §9。画像も端末の中だけに保存する）
+    this.version(7).stores({
+      characters: '++id, registeredAt',
     });
 
     // データベースを初めて作ったときだけ、見本のタグとプリセットを入れる

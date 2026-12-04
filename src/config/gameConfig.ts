@@ -145,7 +145,10 @@ export const GAME_CONFIG = {
     onDuplicate: { N: 1, R: 3, SR: 10, SSR: 30, SECRET: 30 },
     exchangeCost: { N: 5, R: 15, SR: 50, SSR: 150, SECRET: 300 },
   },
+  /** キャラ解放の豆（SPEC §9.4）：最初の1人は無料、2人目は baseCost、そこから step ずつ上がる */
   characterUnlock: { firstFree: true, baseCost: 300, step: 100 },
+  /** 登録するキャラ（フェーズ8。SPEC §9.3）：名前の最大文字数、読み込んだ画像を縮める大きさ（長いほうの辺、px） */
+  character: { nameMaxLength: 20, imageMaxPx: 512 },
   souvenirRates: { 1: 0.5, 2: 0.3, 3: 0.2 },
   weeklyRankHours: { silver: 14, gold: 21, platinum: 28, diamond: 35 },
   /** 実績（フェーズ7。SPEC §17）。それぞれ、この数に届いたら達成 */
