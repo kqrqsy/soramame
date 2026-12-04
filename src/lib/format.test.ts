@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDayLabel, formatDuration, formatKm, formatTime, formatTimeJa } from './format';
+import { formatClock, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatTime, formatTimeJa } from './format';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -70,5 +70,21 @@ describe('formatKm（距離の表示）', () => {
 
   it('「あと○km」では切り上げにして、着くまで0kmと出さない', () => {
     expect(formatKm(0.4, 'ceil')).toBe('1km');
+  });
+});
+
+describe('現地時刻の表示（天気の utc_offset_seconds を使う。SPEC §12.1）', () => {
+  // 2026年12月4日 3:05（世界標準時）
+  const utc = Date.UTC(2026, 11, 4, 3, 5);
+
+  it('時差を足した時刻を出す（端末の時刻の設定に左右されない）', () => {
+    expect(formatLocalTime(utc, 9 * 3600)).toBe('12:05');
+    expect(formatLocalTime(utc, 5.5 * 3600)).toBe('8:35');
+    expect(formatLocalTime(utc, -5 * 3600)).toBe('22:05');
+  });
+
+  it('日付も時差を足して出す（日付が変わる場合も）', () => {
+    expect(formatLocalDate(utc, 9 * 3600)).toBe('2026年12月4日');
+    expect(formatLocalDate(utc, -5 * 3600)).toBe('2026年12月3日');
   });
 });

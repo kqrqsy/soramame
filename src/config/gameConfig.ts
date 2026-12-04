@@ -99,6 +99,40 @@ export const GAME_CONFIG = {
     burstDrag: 0.15,
   },
 
+  /** 天気（フェーズ5。SPEC §12） */
+  weather: {
+    /** 作業中に天気を取り直す間隔（分） */
+    refreshMin: 15,
+    /** 天気の取得を待つ時間の上限（秒）。これをこえたらあきらめる（アプリは止めない） */
+    timeoutSec: 10,
+    /** 天気がこれより古いときは「○分前の天気」と添える（分） */
+    staleNoteMin: 30,
+  },
+  /** 空の色（SPEC §12.3）：日の出・日の入りの前後この分数を、朝焼け・夕焼けにする */
+  sky: { twilightMin: 30 },
+  /** 地図の上の天気の演出（フェーズ5） */
+  weatherEffect: {
+    /** 1回の計算で進める時間の上限（秒） */
+    maxStepSec: 0.1,
+    /** 雨・雷雨：粒の数、落ちる速さと横に流れる速さ（地図の座標/秒）、雨の線の長さ */
+    rain: { count: 70, speed: 230, wind: -45, length: 10 },
+    thunder: { count: 90, speed: 270, wind: -55, length: 12 },
+    /** 雪：粒の数、落ちる速さ・横に流れる速さ・左右にゆれる幅（地図の座標/秒）、粒の大きさ */
+    snow: { count: 55, speed: 20, wind: -5, wobble: 8, sizeMin: 1.4, sizeMax: 3 },
+    /** 天気ごとの雲の数 */
+    cloudCount: { clear: 0, cloudy: 5, fog: 3, rain: 4, snow: 4, thunder: 5 },
+    /** 雲の流れる速さ（地図の座標/秒） */
+    cloudSpeed: 5,
+    /** 雷：光る間隔（秒。この範囲でばらばら）と、光が消えるまでの時間（秒） */
+    flashIntervalSec: [5, 12],
+    flashSec: 0.4,
+  },
+  /** 到着ポストカード（フェーズ5。SPEC §14.2） */
+  postcard: {
+    /** 作業中に着いたとき、ハガキを出しておく時間（秒） */
+    showSec: 6,
+  },
+
   // ---- ここから下は、フェーズ2以降で使う値（SPEC §20） ----
   beans: { perKm: 50, onArrival: 5, onDuplicateSouvenir: 10 },
   gacha: {
@@ -113,7 +147,5 @@ export const GAME_CONFIG = {
   characterUnlock: { firstFree: true, baseCost: 300, step: 100 },
   souvenirRates: { 1: 0.5, 2: 0.3, 3: 0.2 },
   weeklyRankHours: { silver: 14, gold: 21, platinum: 28, diamond: 35 },
-  weather: { refreshMin: 15 },
-  sky: { twilightMin: 30 },
   tropicLatitude: 23.4,
 } as const;

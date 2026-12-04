@@ -54,3 +54,20 @@ export function formatKm(km: number, rounding: 'round' | 'ceil' = 'round'): stri
   const value = Math.max(0, rounding === 'ceil' ? Math.ceil(km) : Math.round(km));
   return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}km`;
 }
+
+/** 現地の時刻・日付を作る。時差（秒）を足した時刻を、世界標準時として読む（端末の時刻の設定に左右されないように） */
+function localDate(ts: number, utcOffsetSec: number): Date {
+  return new Date(ts + utcOffsetSec * 1000);
+}
+
+/** 現地の時刻の表示（例：9:05）。utcOffsetSec は天気と一緒に取った時差（SPEC §12.1） */
+export function formatLocalTime(ts: number, utcOffsetSec: number): string {
+  const d = localDate(ts, utcOffsetSec);
+  return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+
+/** 現地の日付の表示（例：2026年12月4日） */
+export function formatLocalDate(ts: number, utcOffsetSec: number): string {
+  const d = localDate(ts, utcOffsetSec);
+  return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+}
