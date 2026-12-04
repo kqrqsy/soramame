@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { greatCircleKm } from '../lib/geo';
-import { capitalById, capitalLabel, COUNTRIES, countryOfCapital, positionLatLon, ROUTE, segmentLabel } from './world';
+import {
+  capitalById,
+  capitalLabel,
+  COUNTRIES,
+  countryOfCapital,
+  positionLatLon,
+  ROUTE,
+  ROUTE_COUNTRIES,
+  segmentLabel,
+} from './world';
 
 describe('国・首都データ（countries.json）', () => {
   it('アプリに出す国は、出典URLか出典メモがあり、確認日が入っている', () => {
@@ -47,6 +56,16 @@ describe('ルート（route.json）', () => {
     }
     const sum = ROUTE.segments.reduce((total, s) => total + s.km, 0);
     expect(ROUTE.totalKm).toBeCloseTo(sum, 6);
+  });
+});
+
+describe('ROUTE_COUNTRIES（図鑑で国を並べる順）', () => {
+  it('ルートで回る国を、初めて通る順に1回ずつ並べる（日本から）', () => {
+    const codes = ROUTE_COUNTRIES.map((c) => c.code);
+    expect(codes[0]).toBe('JP');
+    expect(new Set(codes).size).toBe(codes.length);
+    const expected = [...new Set(ROUTE.stops.map((id) => countryOfCapital(id)!.code))];
+    expect(codes).toEqual(expected);
   });
 });
 

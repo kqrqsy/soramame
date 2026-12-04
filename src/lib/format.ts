@@ -1,7 +1,7 @@
 /**
  * 画面に出す時間・日付の書き方
  */
-import { dayStartOfKey } from './time';
+import { dayKeyOf, dayStartOfKey } from './time';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -44,6 +44,12 @@ export function formatTimeJa(ts: number): string {
 export function formatDayLabel(dayKey: string): string {
   const d = new Date(dayStartOfKey(dayKey));
   return `${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}）`;
+}
+
+/** その時刻が入る日の日付（例：2026/12/4）。日付の区切りは朝4:00（SPEC §6）。入手日・初到着日に使う */
+export function formatDayDate(ts: number): string {
+  const [y, m, d] = dayKeyOf(ts).split('-').map(Number);
+  return `${y}/${m}/${d}`;
 }
 
 /**

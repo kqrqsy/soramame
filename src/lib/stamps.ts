@@ -45,3 +45,25 @@ export function stampsFromSessions(sessions: ReadonlyArray<Pick<SessionRecord, '
 export function visitNumber(stamps: ReadonlyMap<string, StampEntry>, capitalId: string, earlierInSession: number): number {
   return (stamps.get(capitalId)?.visits ?? 0) + earlierInSession + 1;
 }
+
+/** スタンプの中の1行に入れる文字数の目安 */
+const STAMP_LINE_CHARS = 7;
+
+/**
+ * スタンプの中に書く首都名を、行に分ける（長い名前は「・」のところで分ける。行の終わりの「・」は書かない）。
+ * 「・」がない長い名前は、1行のまま（文字を小さくして入れる）。
+ */
+export function stampLines(name: string): string[] {
+  const parts = name.split(/(?<=・)/);
+  const lines: string[] = [];
+  let current = '';
+  for (const part of parts) {
+    if (current !== '' && current.length + part.length > STAMP_LINE_CHARS) {
+      lines.push(current);
+      current = '';
+    }
+    current += part;
+  }
+  if (current !== '') lines.push(current);
+  return lines.map((line) => line.replace(/・$/, ''));
+}

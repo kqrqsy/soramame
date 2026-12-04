@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClock, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatTime, formatTimeJa } from './format';
+import { formatClock, formatDayDate, formatDayLabel, formatDuration, formatKm, formatLocalDate, formatLocalTime, formatTime, formatTimeJa } from './format';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -54,6 +54,17 @@ describe('formatTime / formatTimeJa（時刻の表示）', () => {
 describe('formatDayLabel（日付の見出し）', () => {
   it('月・日・曜日', () => {
     expect(formatDayLabel('2026-12-04')).toBe('12月4日（金）');
+  });
+});
+
+describe('formatDayDate（入手日・初到着日の表示。日付の区切りは朝4:00）', () => {
+  it('年/月/日', () => {
+    expect(formatDayDate(new Date(2026, 11, 4, 10, 0).getTime())).toBe('2026/12/4');
+  });
+
+  it('朝4:00より前は、前の日として出す（SPEC §6）', () => {
+    expect(formatDayDate(new Date(2026, 11, 5, 3, 59).getTime())).toBe('2026/12/4');
+    expect(formatDayDate(new Date(2026, 11, 5, 4, 0).getTime())).toBe('2026/12/5');
   });
 });
 

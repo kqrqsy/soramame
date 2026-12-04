@@ -1592,3 +1592,441 @@ button {
     transition: none;
   }
 }
+
+/* ---------------- おみやげ・スタンプ・図鑑（フェーズ6。SPEC §10・§11） ---------------- */
+
+.souvenir-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.souvenir-stars {
+  color: #e8a21a;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.souvenir-stars-empty {
+  color: #cdd6dd;
+}
+
+/* 着いた首都で手に入れたおみやげの1行 */
+.souvenir-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.souvenir-line-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.souvenir-line-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.souvenir-line-kind {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+  background: #eef1f4;
+  color: var(--text-sub);
+}
+
+.souvenir-line.is-new .souvenir-line-kind {
+  background: var(--bean-500);
+  color: #fff;
+}
+
+.souvenir-line.is-duplicate .souvenir-line-kind {
+  background: #f3e6d6;
+  color: #6f4630;
+}
+
+.souvenir-line.is-notReady .souvenir-line-name {
+  color: var(--text-sub);
+}
+
+/* 作業中に着いた瞬間：ハガキの下のおみやげとスタンプ */
+.arrival-gifts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: min(100%, 320px);
+}
+
+.arrival-gift,
+.arrival-stamp {
+  padding: 4px 10px 4px 6px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.95);
+  font-size: 0.85rem;
+  animation: arrival-card-in 0.5s ease-out 0.3s backwards;
+}
+
+.arrival-gift {
+  flex: 1 1 180px;
+}
+
+.arrival-stamp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.arrival-stamp-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+/* ハガキの下に並べるので、地図の中に収まるよう少し小さくする */
+.arrival-overlay:has(.arrival-gifts) .arrival-card {
+  width: min(100%, 250px);
+}
+
+/* 作業を終えたときの結果：着いた首都ごとのおみやげとスタンプ */
+.arrival-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.arrival-item:last-child {
+  border-bottom: none;
+}
+
+.arrival-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+}
+
+.arrival-visit {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--sky-700);
+}
+
+.arrival-item .souvenir-line {
+  font-size: 0.85rem;
+}
+
+.result-travel .arrival-list {
+  max-height: 240px;
+}
+
+/* 図鑑の画面 */
+.zukan-tabs .segment {
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 0.82rem;
+}
+
+.zukan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zukan-progress {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+
+.zukan-progress strong {
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+.zukan-date {
+  font-size: 0.68rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.zukan-tile.is-unknown .owned-name {
+  color: #a3aeb7;
+}
+
+/* まだ持っていないオーラの影 */
+.aura-icon.is-silhouette {
+  background: #eef2f5;
+}
+
+.aura-icon.is-silhouette .aura-icon-canvas {
+  filter: brightness(0) opacity(0.22);
+}
+
+/* まだ持っていないシークレット（影も出さない） */
+.aura-icon.is-hidden {
+  display: grid;
+  place-items: center;
+  color: #d9c8f2;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+/* おみやげ図鑑 */
+.souvenir-countries {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.souvenir-country {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.souvenir-country-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.souvenir-country-name {
+  font-weight: 700;
+}
+
+.souvenir-slots {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.souvenir-slot {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text);
+  text-align: center;
+}
+
+button.souvenir-slot {
+  cursor: pointer;
+}
+
+.souvenir-slot.is-unknown {
+  background: #f7f9fa;
+  color: #a3aeb7;
+}
+
+.souvenir-slot-name {
+  overflow-wrap: anywhere;
+}
+
+.souvenir-detail {
+  align-items: center;
+}
+
+.souvenir-detail .dialog-title {
+  font-size: 1.15rem;
+}
+
+.souvenir-detail-text {
+  text-align: left;
+}
+
+.souvenir-detail-meta {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sky-50);
+  font-size: 0.85rem;
+}
+
+.souvenir-detail-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.souvenir-detail-meta dt {
+  color: var(--text-sub);
+}
+
+.souvenir-detail-meta dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.souvenir-detail-source {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.souvenir-detail-source a {
+  color: var(--sky-700);
+}
+
+/* 世界地図（訪れた国の塗りつぶし） */
+.zukan-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.zukan-map-ocean {
+  fill: #dcebf5;
+}
+
+.zukan-map-sphere {
+  fill: #cfe7f6;
+}
+
+.zukan-map-graticule {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 0.4;
+  opacity: 0.7;
+}
+
+.zukan-map-land {
+  fill: #eef0e6;
+}
+
+.zukan-map-land.is-visited {
+  fill: #8fcb73;
+}
+
+.zukan-map-border {
+  fill: none;
+  stroke: #b7b9a5;
+  stroke-width: 0.35;
+}
+
+.zukan-map-dot {
+  fill: #e0573b;
+  stroke: #ffffff;
+  stroke-width: 0.8;
+}
+
+.visited-chips {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.visited-chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bean-100);
+  color: var(--bean-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* スタンプ帳（パスポート風） */
+.stamp-page {
+  list-style: none;
+  padding: 12px 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px 6px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgb(160 140 100 / 0.12) 27px 28px),
+    #fbf6e9;
+  border: 1px solid #eadfc4;
+}
+
+.stamp-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.stamp-mark {
+  display: block;
+}
+
+.stamp-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.stamp-meta {
+  font-size: 0.68rem;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp-slot.is-empty .stamp-name {
+  color: #a3aeb7;
+}
+
+/* ポストカード図鑑 */
+.postcard-album {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.postcard-album-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.postcard-album-caption {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival-gift,
+  .arrival-stamp {
+    animation: none;
+  }
+}

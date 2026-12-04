@@ -64,3 +64,8 @@ export function positionLatLon(position: TravelPosition): LatLon | undefined {
   if (!from || !to) return undefined;
   return interpolateGreatCircle(from, to, position.fraction);
 }
+
+/** ルートで回る国（初めて通る順。図鑑で国を並べるのに使う） */
+export const ROUTE_COUNTRIES: ReadonlyArray<CountryData> = [
+  ...new Set(ROUTE.stops.flatMap((id) => countryOfCapital(id) ?? [])),
+];

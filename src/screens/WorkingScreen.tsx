@@ -80,7 +80,12 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
   // この作業でたまっている豆（終了したときに入る。1分未満で終えると記録しないので、豆も入らない）
   const pendingBeans =
     live && saved && shouldRecord(Math.floor(activeMs / 1000))
-      ? sessionBeans({ prevTotalKm: saved.totalKm, newTotalKm: live.state.totalKm, arrivals: live.arrivals.length }).total
+      ? sessionBeans({
+          prevTotalKm: saved.totalKm,
+          newTotalKm: live.state.totalKm,
+          arrivals: live.arrivals.length,
+          souvenir: postcards.souvenirBeans,
+        }).total
       : 0;
 
   // 今日の作業時間と移動距離（このセッションの分も含める）
@@ -138,6 +143,8 @@ export function WorkingScreen({ session }: { session: ActiveSession }) {
         {postcards.current && (
           <ArrivalPostcard
             arrival={postcards.current}
+            souvenir={postcards.currentSouvenir}
+            visit={postcards.currentVisit}
             remaining={postcards.remaining}
             onClose={postcards.close}
             onCloseAll={postcards.closeAll}

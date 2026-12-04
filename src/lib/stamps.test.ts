@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionRecord } from './session';
-import { stampsFromSessions, visitNumber } from './stamps';
+import { stampLines, stampsFromSessions, visitNumber } from './stamps';
 
 function session(arrivals: Array<{ capitalId: string; at: number }> | undefined): SessionRecord {
   return {
@@ -47,5 +47,17 @@ describe('visitNumber（作業中に着いた首都が、何回目の訪問か�
 
   it('初めての首都は1回目', () => {
     expect(visitNumber(stamps, 'cn-beijing', 0)).toBe(1);
+  });
+});
+
+describe('stampLines（スタンプの中に書く首都名を、行に分ける）', () => {
+  it('短い名前は1行', () => {
+    expect(stampLines('ソウル')).toEqual(['ソウル']);
+    expect(stampLines('クアラルンプール')).toEqual(['クアラルンプール']);
+  });
+
+  it('長い名前は「・」のところで分け、行の終わりの「・」は書かない', () => {
+    expect(stampLines('バンダル・スリ・ブガワン')).toEqual(['バンダル', 'スリ・ブガワン']);
+    expect(stampLines('スリ・ジャヤワルダナプラ・コッテ')).toEqual(['スリ', 'ジャヤワルダナプラ', 'コッテ']);
   });
 });

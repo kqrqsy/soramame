@@ -3,10 +3,17 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import { capitalName } from '../data/world';
 import type { PendingArrivalRow } from '../db/db';
 import { postcardWeatherAt } from '../lib/postcard';
+import type { ArrivalSouvenir } from '../lib/souvenir';
 import { PostcardArt } from './PostcardArt';
+import { SouvenirLine } from './SouvenirLine';
+import { StampMark } from './StampMark';
 
 interface Props {
   arrival: PendingArrivalRow;
+  /** その首都で引いたおみやげ。まだわからなければ undefined */
+  souvenir?: ArrivalSouvenir;
+  /** その首都への何回目の訪問か（スタンプ帳）。まだわからなければ undefined */
+  visit?: number;
   /** まだ出していないハガキの数（これも含む） */
   remaining: number;
   onClose: () => void;
@@ -15,10 +22,10 @@ interface Props {
 
 /**
  * 作業中に首都に着いた瞬間に、地図の上にハガキを数秒出す（SPEC §14.2）。
+ * ハガキの下に、引いたおみやげとスタンプを出す（SPEC §14.1。国旗はフェーズ9）。
  * 天気を取り終えてから数え始め、決めた秒数がたつと自動で閉じる（閉じるボタンでも閉じられる）。
- * 国旗・おみやげを含む本番の到着演出（SPEC §14.1）は、のちのフェーズで作る。
  */
-export function ArrivalPostcard({ arrival, remaining, onClose, onCloseAll }: Props) {
+export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, onCloseAll }: Props) {
   const loading = arrival.status === 'loading';
   const weather = arrival.status === 'ok' && arrival.weather ? postcardWeatherAt(arrival.at, arrival.weather) : null;
 
@@ -38,6 +45,20 @@ export function ArrivalPostcard({ arrival, remaining, onClose, onCloseAll }: Pro
     <div className="arrival-overlay" role="status" aria-live="polite">
       <p className="arrival-title">{capitalName(arrival.capitalId)}に到着！</p>
       <PostcardArt className="arrival-card" capitalId={arrival.capitalId} at={arrival.at} weather={weather} loading={loading} />
+      {(souvenir || visit !== undefined) && (
+        <div className="arrival-gifts">
+          {souvenir && <SouvenirLine souvenir={souvenir} className="arrival-gift" />}
+          {visit !== undefined && (
+            <div className="arrival-stamp">
+              <StampMark capitalId={arrival.capitalId} at={arrival.at} size={40} />
+              <span className="arrival-stamp-text">
+                <span>スタンプ</span>
+                <span>{visit === 1 ? 'ゲット！' : `${visit}回目`}</span>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
       <div className="arrival-actions">
         {remaining > 1 && (
           <button type="button" className="btn btn-text" onClick={onCloseAll}>

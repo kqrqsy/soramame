@@ -3,7 +3,7 @@
  * いまの区間（出発地と次の首都）が画面に収まるように、地図の向きと大きさを決める。
  * 地図はメルカトル図法（北が上）。大圏航路は、地図の上では曲線になる（SPEC §5.3）。
  */
-import { geoCircle, geoMercator, type GeoProjection } from 'd3-geo';
+import { geoCircle, geoMercator, geoNaturalEarth1, type GeoProjection } from 'd3-geo';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { interpolateGreatCircle, type LatLon } from './geo';
 
@@ -44,4 +44,41 @@ export function segmentProjection(from: LatLon, to: LatLon): GeoProjection {
       [0, 0],
       [MAP_WIDTH, MAP_HEIGHT],
     ]);
+}
+
+/** 経度の平均（180度経線をまたいでも、正しく真ん中になるように、角度として平均する） */
+function meanLongitude(points: ReadonlyArray<LatLon>): number {
+  let x = 0;
+  let y = 0;
+  for (const p of points) {
+    const rad = (p.lon * Math.PI) / 180;
+    x += Math.cos(rad);
+    y += Math.sin(rad);
+  }
+  return (Math.atan2(y, x) * 180) / Math.PI;
+}
+
+/**
+ * 図鑑の世界地図の「ルートのまわり」の投影（SPEC §11）。ルートの首都がすべて、余白の内側に入るように拡大する。
+ * 作業中の地図と同じく、メルカトル図法（北が上）。
+ */
+export function overviewProjection(points: ReadonlyArray<LatLon>, width: number, height: number, padding: number): GeoProjection {
+  return geoMercator()
+    .rotate([-meanLongitude(points), 0])
+    .fitExtent(
+      [
+        [padding, padding],
+        [width - padding, height - padding],
+      ],
+      { type: 'MultiPoint', coordinates: points.map(toLonLat) },
+    )
+    .clipExtent([
+      [0, 0],
+      [width, height],
+    ]);
+}
+
+/** 図鑑の世界地図の「世界全体」の投影。地球全体が入るように縮める（ナチュラルアース図法） */
+export function worldProjection(width: number, height: number): GeoProjection {
+  return geoNaturalEarth1().fitSize([width, height], { type: 'Sphere' });
 }

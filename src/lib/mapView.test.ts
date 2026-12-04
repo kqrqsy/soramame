@@ -1,7 +1,8 @@
+import { geoPath } from 'd3-geo';
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { greatCircleKm } from './geo';
-import { MAP_HEIGHT, MAP_WIDTH, segmentProjection } from './mapView';
+import { MAP_HEIGHT, MAP_WIDTH, overviewProjection, segmentProjection, worldProjection } from './mapView';
 
 const tokyo = { lat: 35.6895, lon: 139.69171 };
 const seoul = { lat: 37.566, lon: 126.9784 };
@@ -56,5 +57,36 @@ describe('segmentProjection（今の区間に合わせた地図）', () => {
   it('北が上になる（北にある首都ほど上に描かれる）', () => {
     const projection = segmentProjection(kualaLumpur, seoul);
     expect(project(projection, seoul).y).toBeLessThan(project(projection, kualaLumpur).y);
+  });
+});
+
+describe('overviewProjection（図鑑の地図：ルートの首都がすべて入る範囲）', () => {
+  const points = [tokyo, seoul, kualaLumpur, singapore, { lat: 47.90771, lon: 106.88324 }, { lat: 28.63576, lon: 77.22445 }];
+
+  it('どの首都も、余白の内側に入る', () => {
+    const projection = overviewProjection(points, 360, 260, 16);
+    for (const p of points) {
+      const { x, y } = project(projection, p);
+      expect(x).toBeGreaterThanOrEqual(16 - 0.5);
+      expect(x).toBeLessThanOrEqual(360 - 16 + 0.5);
+      expect(y).toBeGreaterThanOrEqual(16 - 0.5);
+      expect(y).toBeLessThanOrEqual(260 - 16 + 0.5);
+    }
+  });
+
+  it('北が上（緯度が高いほど上に描く）', () => {
+    const projection = overviewProjection(points, 360, 260, 16);
+    expect(project(projection, seoul).y).toBeLessThan(project(projection, singapore).y);
+  });
+});
+
+describe('worldProjection（図鑑の地図：世界全体）', () => {
+  it('地球全体が、地図の中に収まる', () => {
+    const projection = worldProjection(360, 190);
+    const [[x0, y0], [x1, y1]] = geoPath(projection).bounds({ type: 'Sphere' });
+    expect(x0).toBeGreaterThanOrEqual(-0.5);
+    expect(y0).toBeGreaterThanOrEqual(-0.5);
+    expect(x1).toBeLessThanOrEqual(360.5);
+    expect(y1).toBeLessThanOrEqual(190.5);
   });
 });

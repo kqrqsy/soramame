@@ -11,6 +11,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { StartScreen } from './screens/StartScreen';
 import { WorkingScreen } from './screens/WorkingScreen';
+import { ZukanScreen } from './screens/ZukanScreen';
 import { useTimerStore } from './store/timerStore';
 
 export function App() {
@@ -81,6 +82,7 @@ export function App() {
       <main className="app-main">
         {tab === 'home' && homeContent}
         {tab === 'aura' && <AuraScreen />}
+        {tab === 'zukan' && <ZukanScreen />}
         {tab === 'history' && <HistoryScreen />}
         {tab === 'settings' && <SettingsScreen />}
       </main>
