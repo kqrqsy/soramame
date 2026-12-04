@@ -3117,3 +3117,82 @@ label.btn.is-disabled {
   font-weight: 700;
   word-break: break-all;
 }
+
+/* ---------------- 使い方（SPEC §3.1） ---------------- */
+
+.guide-section {
+  padding: 0;
+}
+
+.guide-summary {
+  padding: 14px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 開いているかどうかの印（右はし） */
+.guide-summary::after {
+  content: '＋';
+  color: var(--sky-700);
+  font-weight: 700;
+}
+
+.guide-section[open] > .guide-summary::after {
+  content: '－';
+}
+
+.guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 16px 16px;
+  font-size: 0.9rem;
+}
+
+.guide-heading {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: var(--sky-700);
+}
+
+.guide-steps,
+.guide-list {
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.guide-table th,
+.guide-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+/* 1列目（レア度・段位など）は折り返さない */
+.guide-table th:first-child,
+.guide-table td:first-child {
+  white-space: nowrap;
+}
+
+.guide-table th {
+  color: var(--text-sub);
+  font-weight: 600;
+  background: var(--sky-50);
+}

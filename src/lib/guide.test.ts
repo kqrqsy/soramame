@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+import {
+  aboutHours,
+  beanRows,
+  fragmentRows,
+  gachaRateRows,
+  guideSections,
+  rankRows,
+  souvenirRateRows,
+  unlockCostRows,
+  type GuideBlock,
+} from './guide';
+
+/** ブロックの中の文字をすべて取り出す */
+function textsOf(block: GuideBlock): string[] {
+  switch (block.kind) {
+    case 'heading':
+    case 'text':
+      return [block.text];
+    case 'steps':
+    case 'list':
+      return block.items;
+    case 'table':
+      return [...block.head, ...block.rows.flat()];
+  }
+}
+
+describe('使い方の表（数字は gameConfig から作る）', () => {
+  it('豆のもらい方（SPEC §7.1）', () => {
+    expect(beanRows()).toEqual([
+      ['50km進むごと', '1粒'],
+      ['首都に到着', '5粒'],
+      ['おみやげがかぶった', '10粒'],
+      ['おみやげが「準備中」だった', '10粒'],
+    ]);
+  });
+
+  it('ガチャの出る確率（SPEC §7.2）。シークレットを持っていれば名前を出す', () => {
+    expect(gachaRateRows(true)).toEqual([
+      ['N', '59%'],
+      ['R', '30%'],
+      ['SR', '8%'],
+      ['SSR', '2%'],
+      ['シークレット', '1%'],
+    ]);
+  });
+
+  it('シークレットを1つも持っていないときは、名前を「？？？」にする（SPEC §8.4・§8.5）', () => {
+    expect(gachaRateRows(false).at(-1)).toEqual(['？？？', '1%']);
+    expect(fragmentRows(false).at(-1)).toEqual(['？？？', '30', '300']);
+  });
+
+  it('かぶったときのかけらと、交換に必要なかけら（SPEC §7.3）', () => {
+    expect(fragmentRows(true)).toEqual([
+      ['N', '1', '5'],
+      ['R', '3', '15'],
+      ['SR', '10', '50'],
+      ['SSR', '30', '150'],
+      ['シークレット', '30', '300'],
+    ]);
+  });
+
+  it('キャラの解放の豆：最初の1人は無料、2人目から300・400・500…（SPEC §9.4）', () => {
+    expect(unlockCostRows(5)).toEqual([
+      ['1人目', '無料'],
+      ['2人目', '300粒'],
+      ['3人目', '400粒'],
+      ['4人目', '500粒'],
+      ['5人目', '600粒'],
+    ]);
+  });
+
+  it('おみやげの★の確率（SPEC §10）', () => {
+    expect(souvenirRateRows()).toEqual([
+      ['★1', '50%'],
+      ['★2', '30%'],
+      ['★3', '20%'],
+    ]);
+  });
+
+  it('週間段位の境目と、1日あたりの平均（SPEC §16.1）', () => {
+    expect(rankRows()).toEqual([
+      ['ブロンズ', '14時間未満', '2時間未満'],
+      ['シルバー', '14〜21時間', '2〜3時間'],
+      ['ゴールド', '21〜28時間', '3〜4時間'],
+      ['プラチナ', '28〜35時間', '4〜5時間'],
+      ['ダイヤ', '35時間以上', '5時間以上'],
+    ]);
+  });
+});
+
+describe('距離から、かかる作業時間の目安を出す', () => {
+  it('分速20kmなら、1,200kmは約1時間', () => {
+    expect(aboutHours(1200)).toBe('約1時間');
+  });
+
+  it('時間は四捨五入する（154,254kmは約129時間）', () => {
+    expect(aboutHours(154_254)).toBe('約129時間');
+  });
+});
+
+/** 使い方の文（見出しも）をすべてつなげる */
+function allText(secretOpen: boolean): string {
+  return guideSections({ secretOpen })
+    .flatMap((s) => [s.title, ...s.blocks.flatMap(textsOf)])
+    .join('\n');
+}
+
+describe('使い方のシークレットの出し方（SPEC §8.4）', () => {
+  it('1つも持っていない間は、「シークレット」「幻想郷シリーズ」の名前を出さない', () => {
+    const text = allText(false);
+    expect(text).not.toContain('シークレット');
+    expect(text).not.toContain('幻想郷');
+    expect(text).toContain('？？？');
+  });
+
+  it('1つ持ったら、名前と数を出す', () => {
+    expect(allText(true)).toContain('シークレット「幻想郷シリーズ」8種');
+  });
+});
+
+describe('使い方の中身', () => {
+  // シークレットを持っていないときと、持っているときの両方を調べる
+  const sections = [...guideSections({ secretOpen: false }), ...guideSections({ secretOpen: true })];
+
+  it('見出しはすべて違い、どの見出しにも中身がある', () => {
+    const once = guideSections({ secretOpen: true });
+    expect(once.length).toBeGreaterThan(0);
+    expect(new Set(once.map((s) => s.id)).size).toBe(once.length);
+    for (const section of sections) {
+      expect(section.title).not.toBe('');
+      expect(section.blocks.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('数字の入れ忘れ（undefined・NaN）や空の文がない', () => {
+    for (const section of sections) {
+      for (const text of section.blocks.flatMap(textsOf)) {
+        expect(text, section.title).not.toMatch(/undefined|NaN|null/);
+        expect(text.trim(), section.title).not.toBe('');
+      }
+    }
+  });
+
+  it('表の行の数は、見出しの列の数とそろっている', () => {
+    for (const section of sections) {
+      for (const block of section.blocks) {
+        if (block.kind !== 'table') continue;
+        for (const row of block.rows) expect(row.length, section.title).toBe(block.head.length);
+      }
+    }
+  });
+
+  it('ルートの首都の数と1周の距離は、ルートのデータから出す（197か所・154,254km）', () => {
+    const all = allText(false);
+    expect(all).toContain('197か所');
+    expect(all).toContain('154,254km');
+  });
+});

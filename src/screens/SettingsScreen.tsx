@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { BackupSettings } from '../components/BackupSettings';
 import { ColorPicker } from '../components/ColorPicker';
@@ -11,17 +11,44 @@ import { addTag, deleteTag, moveTag, renameTag, setTagColor } from '../db/tagsRe
 import { MINUTES_ERROR_MESSAGES, parseMinutes, sortedPresets } from '../lib/presets';
 import { safely } from '../lib/safely';
 import { TAG_NAME_ERROR_MESSAGES, visibleTags, type Tag } from '../lib/tags';
+import { GuideScreen } from './GuideScreen';
 
-/** 設定画面：タグの管理、カウントダウンのプリセットの管理、バックアップ、東方Projectの二次創作であることの表示、データの出典（SPEC §3-12・§9.3） */
+/** 設定画面：使い方、タグの管理、カウントダウンのプリセットの管理、バックアップ、東方Projectの二次創作であることの表示、データの出典（SPEC §3-12・§3.1・§9.3） */
 export function SettingsScreen() {
+  const [showGuide, setShowGuide] = useState(false);
+
+  // 使い方を開いたとき・設定に戻ったときは、一番上から見せる（下までスクロールしたままにしない）
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [showGuide]);
+
+  if (showGuide) return <GuideScreen onBack={() => setShowGuide(false)} />;
+
   return (
     <section className="screen settings">
       <h1 className="screen-title">設定</h1>
+      <GuideEntry onOpen={() => setShowGuide(true)} />
       <TagSettings />
       <PresetSettings />
       <BackupSettings />
       <FanWorkNotice />
       <Credits />
+    </section>
+  );
+}
+
+// ---------------- 使い方（SPEC §3.1） ----------------
+
+function GuideEntry({ onOpen }: { onOpen: () => void }) {
+  return (
+    <section className="card settings-section">
+      <h2 className="section-title">使い方</h2>
+      <p className="card-note">
+        作業の記録・旅・豆・ガチャ・キャラ・おみやげ・段位などの決まりを、数字も入れて説明しています。
+      </p>
+      <button type="button" className="btn btn-secondary btn-block" onClick={onOpen}>
+        使い方を見る
+      </button>
     </section>
   );
 }
