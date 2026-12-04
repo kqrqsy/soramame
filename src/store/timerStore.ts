@@ -4,16 +4,20 @@
  * そのため、アプリが強制終了されても、開き直したときに続きから復元できる（SPEC §4.2）。
  * セッションを終えたときに、実働時間の分だけ旅を進め、着いた首都を記録し、豆を渡す（SPEC §5.3・§5.5・§7.1）。
  * 着いた首都のハガキも、このときに作る（作業中に取った天気を使う。SPEC §14.2）。
+ * 着いた首都で引いたおみやげも、このときに持ち物に入れる（作業中に引いていればそれを使う。SPEC §10）。
  */
 import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { ACTIVE_SESSION_KEY, db } from '../db/db';
 import { setLastCountdownMinutes } from '../db/settings';
+import { drawArrivalSouvenir } from '../db/souvenirRepo';
 import { loadTravelState, saveTravelState } from '../db/travelRepo';
 import { loadWallet, saveWallet } from '../db/walletRepo';
 import { ROUTE } from '../data/world';
 import { sessionBeans, type SessionBeans } from '../lib/beans';
 import { postcardFromArrival } from '../lib/postcard';
+import { settleSouvenirs, type OwnedSouvenirRow, type SouvenirGain } from '../lib/souvenir';
+import { stampsFromSessions, visitNumber } from '../lib/stamps';
 import {
   countdownFinishAt,
   createActiveSession,
@@ -43,8 +47,10 @@ export interface FinishResult {
   finishedWhileAway: boolean;
   /** 旅で進んだ距離（km）。記録しなかったときは0 */
   distanceKm: number;
-  /** 着いた首都（着いた順） */
+  /** 着いた首都（着いた順）。手に入れたおみやげも入っている */
   arrivals: SessionArrival[];
+  /** それぞれの到着が、その首都への何回目の訪問か（arrivals と同じ順。スタンプ帳） */
+  visits: number[];
   /** 周回を終えた周の番号 */
   completedLaps: number[];
   /** もらった豆 */
@@ -96,7 +102,7 @@ export const useTimerStore = create<TimerState>()((set, get) => {
       const finished = finishSession(session, endAt);
       const recorded = shouldRecord(finished.activeSec);
 
-      const tables = [db.sessions, db.activeSession, db.travel, db.wallet, db.postcards, db.pendingArrivals];
+      const tables = [db.sessions, db.activeSession, db.travel, db.wallet, db.postcards, db.pendingArrivals, db.souvenirs];
       const outcome = await db.transaction('rw', tables, async () => {
         const current = await db.activeSession.get(ACTIVE_SESSION_KEY);
         // ほかの画面（別のタブなど）ですでに終わっていたら、何もしない
@@ -104,17 +110,46 @@ export const useTimerStore = create<TimerState>()((set, get) => {
 
         let record: SessionRecord = finished;
         let completedLaps: number[] = [];
-        let beans: SessionBeans = { distance: 0, arrival: 0, total: 0 };
+        let visits: number[] = [];
+        let beans: SessionBeans = { distance: 0, arrival: 0, souvenir: 0, total: 0 };
         // 1分未満のセッションは記録しないので、旅も進めず、豆も渡さない
         if (recorded) {
           const distanceKm = distanceKmForActiveSec(finished.activeSec);
           const before = await loadTravelState();
           const advanced = advanceTravel(before, ROUTE, distanceKm);
-          const arrivals = advanced.arrivals.map((a) => ({
+          const reached = advanced.arrivals.map((a) => ({
             capitalId: a.capitalId,
             at: timeAtActiveMs(finished, activeMsForDistanceKm(a.kmIntoAdvance)),
             lap: a.lap,
           }));
+          // 作業中に着いた瞬間に覚えていた到着（天気・おみやげ）。着いた順と首都が同じものを使う
+          const pending = await db.pendingArrivals.where('sessionStartAt').equals(session.startAt).toArray();
+          const pendingOf = reached.map((arrival, index) =>
+            pending.find((r) => r.index === index && r.capitalId === arrival.capitalId),
+          );
+
+          // おみやげ：着いた瞬間に引いていれば、それを使う。引いていなければ（閉じている間に着いたなど）、ここで引く
+          const gains: SouvenirGain[] = reached.map((arrival, i) => ({
+            capitalId: arrival.capitalId,
+            at: arrival.at,
+            draw: pendingOf[i]?.souvenir ?? drawArrivalSouvenir(arrival.capitalId),
+          }));
+          const drawnIds = [...new Set(gains.flatMap((g) => (g.draw.souvenirId ? [g.draw.souvenirId] : [])))];
+          const owned = (await db.souvenirs.bulkGet(drawnIds)).filter((row): row is OwnedSouvenirRow => row !== undefined);
+          const settled = settleSouvenirs(gains, owned);
+          if (settled.rows.length > 0) await db.souvenirs.bulkPut(settled.rows);
+          const arrivals: SessionArrival[] = reached.map((arrival, i) => ({
+            ...arrival,
+            souvenir: { ...gains[i]!.draw, kind: settled.kinds[i]! },
+          }));
+
+          // スタンプ帳：それぞれの到着が何回目の訪問か（この記録を入れる前の記録から数える）
+          const stamps = stampsFromSessions(await db.sessions.toArray());
+          visits = arrivals.map((arrival, i) => {
+            const earlier = arrivals.slice(0, i).filter((a) => a.capitalId === arrival.capitalId).length;
+            return visitNumber(stamps, arrival.capitalId, earlier);
+          });
+
           record = { ...finished, distanceKm, arrivals };
           completedLaps = advanced.completedLaps;
           await db.sessions.add(record);
@@ -124,22 +159,19 @@ export const useTimerStore = create<TimerState>()((set, get) => {
             prevTotalKm: before.totalKm,
             newTotalKm: advanced.state.totalKm,
             arrivals: arrivals.length,
+            souvenir: settled.beans,
           });
           const wallet = await loadWallet();
           await saveWallet({ ...wallet, beans: wallet.beans + beans.total });
 
           // 着いた首都のハガキ。作業中に着いた瞬間に取った天気があれば、それを使う
-          const pending = await db.pendingArrivals.where('sessionStartAt').equals(session.startAt).toArray();
-          const postcards = arrivals.map((arrival, index) => {
-            const row = pending.find((r) => r.index === index && r.capitalId === arrival.capitalId);
-            return postcardFromArrival(arrival, row);
-          });
+          const postcards = arrivals.map((arrival, index) => postcardFromArrival(arrival, pendingOf[index]));
           if (postcards.length > 0) await db.postcards.bulkAdd(postcards);
         }
         // 作業中に覚えていた到着は、ハガキにしたので（記録しないときは不要なので）消す
         await db.pendingArrivals.clear();
         await db.activeSession.delete(ACTIVE_SESSION_KEY);
-        return { record, completedLaps, beans };
+        return { record, completedLaps, visits, beans };
       });
 
       if (!outcome) {
@@ -160,6 +192,7 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           distanceKm: outcome.record.distanceKm ?? 0,
           arrivals: outcome.record.arrivals ?? [],
           completedLaps: outcome.completedLaps,
+          visits: outcome.visits,
           beans: outcome.beans,
         },
       });

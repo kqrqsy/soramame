@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { souvenirFor } from '../data/souvenirData';
 import type { LatLon } from '../lib/geo';
 import type { WeatherFetcher } from '../lib/weatherApi';
 import type { WeatherSnapshot } from '../lib/weather';
@@ -102,6 +103,20 @@ describe('作業中に首都に着いたとき（首都到着時）', () => {
     const row = await db.pendingArrivals.get(`${T0}:0`);
     expect(row).toMatchObject({ status: 'failed', weather: null });
     expect(await loadLastWeather()).toBeNull();
+  });
+
+  it('着いた首都を覚えるときに、その国のおみやげを引いておく（SPEC §10）', async () => {
+    await recordArrivals(T0, [seoul, beijing], fakeFetcher().fetcher, () => 0.6); // ★2
+    const rows = await db.pendingArrivals.orderBy('key').toArray();
+    // 確認できていない（verified: false の）おみやげは「準備中」（souvenirId が null）になる
+    expect(rows[0]!.souvenir).toEqual({ star: 2, souvenirId: souvenirFor('KR', 2)?.id ?? null });
+    expect(rows[1]!.souvenir).toEqual({ star: 2, souvenirId: souvenirFor('CN', 2)?.id ?? null });
+  });
+
+  it('同じ到着を2回渡しても、おみやげは引き直さない', async () => {
+    await recordArrivals(T0, [seoul], fakeFetcher().fetcher, () => 0.1);
+    await recordArrivals(T0, [seoul], fakeFetcher().fetcher, () => 0.95);
+    expect((await db.pendingArrivals.get(`${T0}:0`))?.souvenir?.star).toBe(1);
   });
 
   it('ハガキを出し終えた印を付けられる', async () => {

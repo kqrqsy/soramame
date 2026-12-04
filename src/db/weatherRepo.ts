@@ -1,16 +1,18 @@
 /**
  * 天気の保存と、到着ポストカードの天気（SPEC §12・§14.2）
  * - 最後に取った天気（settings の lastWeather）：通信できないときは、これを使う
- * - 作業中に着いた首都（pendingArrivals）：着いた瞬間にハガキを出し、その首都の天気を覚えておく
+ * - 作業中に着いた首都（pendingArrivals）：着いた瞬間にハガキを出し、その首都の天気と、引いたおみやげを覚えておく
  * - 作業を終えたあとに、天気のないハガキの天気を取る（閉じている間に着いた首都など）
  * 天気を取る関数（fetcher）は、テストのときに差し替えられるよう、引数で受け取る。
  */
 import { capitalById } from '../data/world';
+import type { Rng } from '../lib/gacha';
 import type { LatLon } from '../lib/geo';
 import { postcardWeatherAt } from '../lib/postcard';
 import { fetchWeather, type WeatherFetcher } from '../lib/weatherApi';
 import type { WeatherSnapshot } from '../lib/weather';
 import { db, type PendingArrivalRow } from './db';
+import { drawArrivalSouvenir } from './souvenirRepo';
 
 const LAST_WEATHER = 'lastWeather';
 
@@ -60,13 +62,15 @@ function capitalPoint(capitalId: string): LatLon | null {
 
 /**
  * 作業中に着いた首都を覚え、その首都の天気を取る（首都到着時。SPEC §12.1）。
- * すでに覚えている到着は飛ばす（天気は1回しか取らない）。何か所かあるときは、まとめて1回で取る。
+ * 覚えるときに、その国のおみやげも引いておく（着いた瞬間に出すため。持ち物に入れるのは作業を終えたとき）。
+ * すでに覚えている到着は飛ばす（天気は1回しか取らず、おみやげも引き直さない）。何か所かあるときは、まとめて1回で取る。
  * 最後に着いた首都の天気は、いまの天気にもする。
  */
 export async function recordArrivals(
   sessionStartAt: number,
   arrivals: ReadonlyArray<NewArrival>,
   fetcher: WeatherFetcher = fetchWeather,
+  rng: Rng = Math.random,
 ): Promise<void> {
   // まだ覚えていない到着だけを、「天気を取っている途中」として覚える
   const added = await db.transaction('rw', db.pendingArrivals, async () => {
@@ -74,7 +78,15 @@ export async function recordArrivals(
     for (const arrival of arrivals) {
       const key = arrivalKey(sessionStartAt, arrival.index);
       if (await db.pendingArrivals.get(key)) continue;
-      const row: PendingArrivalRow = { ...arrival, key, sessionStartAt, status: 'loading', weather: null, shown: false };
+      const row: PendingArrivalRow = {
+        ...arrival,
+        key,
+        sessionStartAt,
+        status: 'loading',
+        weather: null,
+        shown: false,
+        souvenir: drawArrivalSouvenir(arrival.capitalId, rng),
+      };
       await db.pendingArrivals.add(row);
       fresh.push(row);
     }

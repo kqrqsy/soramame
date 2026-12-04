@@ -7,6 +7,7 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import type { ArrivalWeather, PostcardRecord } from '../lib/postcard';
 import type { CountdownPreset } from '../lib/presets';
 import type { ActiveSession, SessionRecord } from '../lib/session';
+import type { OwnedSouvenirRow, SouvenirDraw } from '../lib/souvenir';
 import type { Tag } from '../lib/tags';
 import type { TravelState } from '../lib/travel';
 
@@ -62,6 +63,8 @@ export interface PendingArrivalRow extends ArrivalWeather {
   at: number;
   /** ハガキを出し終えたか */
   shown: boolean;
+  /** 着いた瞬間に引いたおみやげ（フェーズ6から。作業を終えたときに持ち物に入れる） */
+  souvenir?: SouvenirDraw;
 }
 
 export interface SettingRow {
@@ -80,6 +83,7 @@ export class SoramameDB extends Dexie {
   auras!: EntityTable<OwnedAuraRow, 'id'>;
   postcards!: EntityTable<PostcardRecord, 'id'>;
   pendingArrivals!: EntityTable<PendingArrivalRow, 'key'>;
+  souvenirs!: EntityTable<OwnedSouvenirRow, 'id'>;
 
   constructor() {
     super('soramame');
@@ -108,6 +112,11 @@ export class SoramameDB extends Dexie {
     this.version(4).stores({
       postcards: '++id, at, capitalId, weatherStatus',
       pendingArrivals: 'key, sessionStartAt',
+    });
+
+    // フェーズ6：持っているおみやげを追加（SPEC §10。スタンプは記録から計算するので、表は作らない）
+    this.version(5).stores({
+      souvenirs: 'id',
     });
 
     // データベースを初めて作ったときだけ、見本のタグとプリセットを入れる

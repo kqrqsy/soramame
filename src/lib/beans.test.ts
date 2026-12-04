@@ -35,7 +35,7 @@ describe('beansForArrivals（首都に着くたびに5粒）', () => {
   });
 });
 
-describe('beansForSouvenirDuplicates（おみやげがかぶったら10粒。フェーズ6で使う）', () => {
+describe('beansForSouvenirDuplicates（おみやげがかぶったら10粒）', () => {
   it('かぶった回数×10粒', () => {
     expect(beansForSouvenirDuplicates(2)).toBe(2 * GAME_CONFIG.beans.onDuplicateSouvenir);
   });
@@ -46,7 +46,17 @@ describe('sessionBeans（1回の作業でもらえる豆）', () => {
     expect(sessionBeans({ prevTotalKm: 30, newTotalKm: 130, arrivals: 1 })).toEqual({
       distance: 2,
       arrival: GAME_CONFIG.beans.onArrival,
+      souvenir: 0,
       total: 2 + GAME_CONFIG.beans.onArrival,
+    });
+  });
+
+  it('おみやげの分（かぶり・準備中）も合わせる（フェーズ6）', () => {
+    expect(sessionBeans({ prevTotalKm: 0, newTotalKm: 10, arrivals: 2, souvenir: 20 })).toEqual({
+      distance: 0,
+      arrival: 2 * GAME_CONFIG.beans.onArrival,
+      souvenir: 20,
+      total: 2 * GAME_CONFIG.beans.onArrival + 20,
     });
   });
 });

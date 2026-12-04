@@ -134,7 +134,8 @@ export const GAME_CONFIG = {
   },
 
   // ---- ここから下は、フェーズ2以降で使う値（SPEC §20） ----
-  beans: { perKm: 50, onArrival: 5, onDuplicateSouvenir: 10 },
+  /** 豆（SPEC §7.1）。onSouvenirNotReady は、おみやげが「準備中」の国に着いたときの豆（SPEC §18.3） */
+  beans: { perKm: 50, onArrival: 5, onDuplicateSouvenir: 10, onSouvenirNotReady: 10 },
   gacha: {
     cost: 30,
     rates: { N: 0.59, R: 0.3, SR: 0.08, SSR: 0.02, SECRET: 0.01 },

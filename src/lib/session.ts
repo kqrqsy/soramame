@@ -4,6 +4,7 @@
  *   実働時間 = (現在時刻 − 開始時刻) − 一時停止時間の合計
  */
 import { GAME_CONFIG } from '../config/gameConfig';
+import type { ArrivalSouvenir } from './souvenir';
 import { splitIntervalsByDay, type DayAmount, type Interval } from './time';
 
 /** 計時モード（stopwatch）またはカウントダウンモード（countdown） */
@@ -46,6 +47,8 @@ export interface SessionArrival {
   at: number;
   /** 何周目の途中で着いたか */
   lap: number;
+  /** その首都で手に入れたおみやげ（フェーズ6から。それより前の記録にはない） */
+  souvenir?: ArrivalSouvenir;
 }
 
 /** 保存されたセッションの記録（SPEC §19 sessions） */

@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../db/db';
 import { getLastCountdownMinutes } from '../db/settings';
 import { loadTravelState } from '../db/travelRepo';
@@ -33,6 +33,20 @@ const countdownOptions = (minutes: number): StartOptions => ({
 });
 
 const store = () => useTimerStore.getState();
+
+// おみやげは、本人がデータを確かめたものだけが出る（SPEC §18.1）。
+// テストの結果が確かめた数に左右されないよう、テストでは「韓国は3種類とも確認済み、ほかの国は準備中」とする
+vi.mock('../data/souvenirData', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../data/souvenirData')>();
+  return {
+    ...actual,
+    souvenirFor: (country: string, star: number) => (country === 'KR' ? { id: `kr-${star}` } : undefined),
+  };
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 /** アプリを閉じて開き直したことにする（画面の状態だけ消して、保存したデータから読み直す） */
 async function restartApp(now: number) {
@@ -281,7 +295,8 @@ describe('豆の獲得（SPEC §7.1）', () => {
     await store().start(stopwatchOptions, T0);
     await store().finish(T0 + 60 * MIN); // 1200km 進んで、ソウルに着く
 
-    const expected = { distance: 1200 / 50, arrival: 5, total: 1200 / 50 + 5 };
+    // ソウルのおみやげは初めてなので、おみやげの分は0粒
+    const expected = { distance: 1200 / 50, arrival: 5, souvenir: 0, total: 1200 / 50 + 5 };
     expect(await loadWallet()).toEqual({ beans: expected.total, fragments: 0 });
     expect(store().result?.beans).toEqual(expected);
   });
@@ -357,5 +372,75 @@ describe('到着ポストカード（SPEC §14.2）', () => {
     await store().finish(T0 + 30 * SEC);
     expect(await db.postcards.count()).toBe(0);
     expect(await db.pendingArrivals.count()).toBe(0);
+  });
+});
+
+describe('おみやげ（SPEC §10・§18.3）', () => {
+  const firstKm = ROUTE.segments[0]!.km;
+  const seoulAt = T0 + activeMsForDistanceKm(firstKm);
+
+  it('作業を終えると、着いた首都のおみやげが持ち物に入る（初めて手に入れた時刻と首都を覚える）', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1); // ★1
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN);
+
+    expect(await db.souvenirs.toArray()).toEqual([{ id: 'kr-1', count: 1, firstAt: seoulAt, firstCapitalId: 'kr-seoul' }]);
+    const [record] = await db.sessions.toArray();
+    expect(record?.arrivals?.[0]?.souvenir).toEqual({ star: 1, souvenirId: 'kr-1', kind: 'new' });
+    expect(store().result?.arrivals[0]?.souvenir).toEqual({ star: 1, souvenirId: 'kr-1', kind: 'new' });
+  });
+
+  it('作業中に着いた瞬間に引いたおみやげを、そのまま使う', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.95); // ★3
+    await store().start(stopwatchOptions, T0);
+    await recordArrivals(T0, [{ index: 0, capitalId: 'kr-seoul', lap: 1, at: seoulAt }], async () => [null]);
+    vi.spyOn(Math, 'random').mockReturnValue(0.1); // 作業を終えるときに引き直していれば★1になる
+    await store().finish(T0 + 60 * MIN);
+
+    expect((await db.souvenirs.toArray()).map((r) => r.id)).toEqual(['kr-3']);
+  });
+
+  it('かぶったら豆10粒で、手に入れた回数が増える', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.1);
+    await db.souvenirs.put({ id: 'kr-1', count: 1, firstAt: 1, firstCapitalId: 'kr-seoul' });
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN);
+
+    expect(await db.souvenirs.get('kr-1')).toEqual({ id: 'kr-1', count: 2, firstAt: 1, firstCapitalId: 'kr-seoul' });
+    expect(store().result?.beans.souvenir).toBe(10);
+    expect(store().result?.arrivals[0]?.souvenir?.kind).toBe('duplicate');
+    expect((await loadWallet()).beans).toBe(1200 / 50 + 5 + 10);
+  });
+
+  it('おみやげが準備中の国（ここでは中国）に着いたら、豆10粒で、持ち物には入らない', async () => {
+    // ソウルを出たところから、北京まで進む
+    await db.travel.put({ key: 'current', routeId: ROUTE.id, lap: 1, fromIndex: 1, progressKm: 0, totalKm: firstKm, lapStartIndex: 0 });
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN);
+
+    const arrival = store().result?.arrivals[0];
+    expect(arrival?.capitalId).toBe('cn-beijing');
+    expect(arrival?.souvenir).toMatchObject({ souvenirId: null, kind: 'notReady' });
+    expect(store().result?.beans.souvenir).toBe(10);
+    expect(await db.souvenirs.count()).toBe(0);
+  });
+
+  it('作業を終えたとき、それぞれの到着が何回目の訪問かを結果に出す（スタンプ帳）', async () => {
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN); // ソウル1回目
+    expect(store().result?.visits).toEqual([1]);
+
+    // もう一度ソウルの手前から進む（2周目のつもり）
+    await db.travel.put({ key: 'current', routeId: ROUTE.id, lap: 2, fromIndex: 0, progressKm: 0, totalKm: ROUTE.totalKm, lapStartIndex: 0 });
+    await store().start(stopwatchOptions, T0 + 2 * 60 * MIN);
+    await store().finish(T0 + 3 * 60 * MIN);
+    expect(store().result?.visits).toEqual([2]);
+  });
+
+  it('1分未満で記録しない作業では、おみやげも入らない', async () => {
+    await db.travel.put({ key: 'current', routeId: ROUTE.id, lap: 1, fromIndex: 0, progressKm: firstKm - 1, totalKm: firstKm - 1, lapStartIndex: 0 });
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 30 * SEC);
+    expect(await db.souvenirs.count()).toBe(0);
   });
 });
