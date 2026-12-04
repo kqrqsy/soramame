@@ -8,8 +8,10 @@ import {
   positionLatLon,
   ROUTE,
   ROUTE_COUNTRIES,
+  seasonAtTravel,
   segmentLabel,
 } from './world';
+import { initialTravelState, type TravelState } from '../lib/travel';
 
 describe('国・首都データ（countries.json）', () => {
   it('アプリに出す国は、出典URLか出典メモがあり、確認日が入っている', () => {
@@ -125,5 +127,40 @@ describe('positionLatLon（いまいる地点の緯度・経度）', () => {
 
   it('首都が見つからなければ undefined', () => {
     expect(positionLatLon({ ...base, fromId: 'xx-unknown', fraction: 0.5 })).toBeUndefined();
+  });
+});
+
+describe('seasonAtTravel（いまいる場所の季節。季節ピックアップに使う。SPEC §7.4）', () => {
+  /** その首都を出発したばかりの旅の進み具合 */
+  const at = (capitalId: string): TravelState => ({ ...initialTravelState(ROUTE), fromIndex: ROUTE.stops.indexOf(capitalId) });
+
+  it('北半球（東京）：4月は春、8月は夏、10月は秋、1月は冬', () => {
+    const tokyo = at('jp-tokyo');
+    expect(seasonAtTravel(tokyo, 0, new Date(2026, 3, 1))).toBe('spring');
+    expect(seasonAtTravel(tokyo, 0, new Date(2026, 7, 1))).toBe('summer');
+    expect(seasonAtTravel(tokyo, 0, new Date(2026, 9, 1))).toBe('autumn');
+    expect(seasonAtTravel(tokyo, 0, new Date(2027, 0, 1))).toBe('winter');
+  });
+
+  it('南半球（キャンベラ）は季節が逆：12月は夏', () => {
+    expect(seasonAtTravel(at('au-canberra'), 0, new Date(2026, 11, 4))).toBe('summer');
+  });
+
+  it('熱帯（シンガポール）では季節がない', () => {
+    expect(seasonAtTravel(at('sg-singapore'), 0, new Date(2026, 11, 4))).toBeNull();
+  });
+
+  it('作業中なら、この作業で進んだ分も足した場所で決める', () => {
+    // 熱帯の首都から、熱帯でない首都へ向かう区間を探し、着く直前まで進んだときの季節を見る
+    const tropical = (id: string) => Math.abs(capitalById(id)!.lat) <= 23.4;
+    const index = ROUTE.segments.findIndex((s) => tropical(s.from) && !tropical(s.to));
+    expect(index).toBeGreaterThanOrEqual(0);
+    const segment = ROUTE.segments[index]!;
+    const start = at(segment.from);
+    const date = new Date(2026, 11, 4);
+    expect(seasonAtTravel(start, 0, date)).toBeNull();
+    const activeMs = ((segment.km - 1) / 20) * 60 * 1000;
+    expect(seasonAtTravel(start, activeMs, date)).toBe(seasonAtTravel(at(segment.to), 0, date));
+    expect(seasonAtTravel(start, activeMs, date)).not.toBeNull();
   });
 });

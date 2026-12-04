@@ -25,6 +25,14 @@ export const RARITY_LABELS: Record<Rarity, string> = {
 /** 季節（季節ピックアップに使う。SPEC §7.4） */
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 
+/** 季節の表示名 */
+export const SEASON_LABELS: Record<Season, string> = {
+  spring: '春',
+  summer: '夏',
+  autumn: '秋',
+  winter: '冬',
+};
+
 /** 粒の形 */
 export type ShapeKind =
   | 'dot'

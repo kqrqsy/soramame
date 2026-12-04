@@ -6,9 +6,11 @@
 import countriesJson from './countries.json';
 import asiaRouteJson from './pastRoutes/asia-1.json';
 import routeJson from './route.json';
+import type { Season } from './auras';
 import { formatKm } from '../lib/format';
+import { seasonAt } from '../lib/gacha';
 import { interpolateGreatCircle, type LatLon } from '../lib/geo';
-import type { TravelPosition } from '../lib/travel';
+import { liveTravel, type TravelPosition, type TravelState } from '../lib/travel';
 import type { CapitalData, CountriesFile, CountryData, RouteFile } from './types';
 
 const countriesFile = countriesJson as CountriesFile;
@@ -92,6 +94,15 @@ export function positionLatLon(position: TravelPosition): LatLon | undefined {
   const to = capitalById(position.toId);
   if (!from || !to) return undefined;
   return interpolateGreatCircle(from, to, position.fraction);
+}
+
+/**
+ * いまいる場所の季節（ガチャの季節ピックアップに使う。SPEC §7.4）。
+ * 作業中なら、保存してある進み具合に、この作業で進んだ分（activeMs）を足した場所で決める。熱帯なら null
+ */
+export function seasonAtTravel(saved: TravelState, activeMs: number, date: Date): Season | null {
+  const here = positionLatLon(liveTravel(saved, ROUTE, activeMs).position);
+  return here ? seasonAt(here.lat, date) : null;
 }
 
 /** ルートで回る国（初めて通る順。図鑑で国を並べるのに使う） */

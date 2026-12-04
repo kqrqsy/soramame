@@ -6,12 +6,17 @@ import { AuraResultDialog } from '../components/AuraResultDialog';
 import { CharacterPanel } from '../components/characters/CharacterPanel';
 import { Icon } from '../components/Icon';
 import { RarityBadge } from '../components/RarityBadge';
-import { AURAS, auraById, RARITIES, RARITY_LABELS, type Aura, type Rarity } from '../data/auras';
+import { AURAS, auraById, RARITIES, RARITY_LABELS, SEASON_LABELS, type Aura, type Rarity, type Season } from '../data/auras';
+import { seasonAtTravel } from '../data/world';
 import { equipAura, exchangeForAura, pullGacha } from '../db/auraRepo';
 import { useEquippedAura, useOwnedAuras } from '../hooks/useAuras';
+import { useNow } from '../hooks/useNow';
+import { useTravelState } from '../hooks/useTravelState';
 import { useWallet } from '../hooks/useWallet';
-import { exchangeCost, exchangeTargets, ownsSecret } from '../lib/gacha';
+import { exchangeCost, exchangeTargets, ownsSecret, pickupAura } from '../lib/gacha';
 import { safely } from '../lib/safely';
+import { activeMsAt, type ActiveSession } from '../lib/session';
+import type { TravelState } from '../lib/travel';
 import { useTimerStore } from '../store/timerStore';
 
 /** ガチャ・交換の結果の画面に出す内容 */
@@ -28,6 +33,18 @@ const HIDDEN_NAME = '？？？';
 
 function percent(rate: number): string {
   return `${Math.round(rate * 1000) / 10}%`;
+}
+
+/** 季節ピックアップの表示を新しくする間隔（ミリ秒）。作業中は現在地が動くので、ときどき見直す */
+const SEASON_REFRESH_MS = 60_000;
+
+/**
+ * いまの季節（SPEC §7.4）。作業中なら、この作業で進んだ分も足した場所で決める。
+ * 旅の状態を読み込み中なら undefined、熱帯なら null
+ */
+function currentSeason(saved: TravelState | undefined, active: ActiveSession | null, now: number): Season | null | undefined {
+  if (!saved) return undefined;
+  return seasonAtTravel(saved, active ? activeMsAt(active, now) : 0, new Date(now));
 }
 
 /** 上の切り替え：オーラ／キャラ（どちらも豆を使う。SPEC §8・§9） */
@@ -47,7 +64,12 @@ export function AuraScreen() {
   const wallet = useWallet();
   const owned = useOwnedAuras();
   const equipped = useEquippedAura();
-  const working = useTimerStore((s) => s.active !== null);
+  const active = useTimerStore((s) => s.active);
+  const working = active !== null;
+  const travel = useTravelState();
+  const now = useNow(SEASON_REFRESH_MS);
+  const season = currentSeason(travel, active, now);
+  const pickup = season ? pickupAura(season) : undefined;
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ResultState | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -66,8 +88,8 @@ export function AuraScreen() {
     setBusy(true);
     setResult(null);
     await safely(async () => {
-      // 季節ピックアップは、フェーズ9で有効にする（SPEC §21）。いまは季節なしで引く
-      const pulled = await pullGacha({ season: null });
+      // 季節ピックアップ（SPEC §7.4）：引いた瞬間の現在地と日付で季節を決める
+      const pulled = await pullGacha({ season: currentSeason(travel, useTimerStore.getState().active, Date.now()) ?? null });
       if (!pulled.ok) {
         window.alert(`豆が足りません（1回${cost}粒）`);
         return;
@@ -148,6 +170,18 @@ export function AuraScreen() {
               <Icon name="sparkle" />
               ガチャを引く
             </button>
+            {season !== undefined && (
+              <p className="season-pickup">
+                {season && pickup ? (
+                  <>
+                    <span className="season-pickup-label">季節ピックアップ・{SEASON_LABELS[season]}</span>
+                    「{pickup.name}」が出やすくなっています
+                  </>
+                ) : (
+                  'いまは熱帯にいるので、季節ピックアップはありません'
+                )}
+              </p>
+            )}
             {wallet && beans < cost && (
               <p className="card-note">
                 あと{cost - beans}粒で引けます。豆は、50km進むごとに1粒、首都に着くと5粒もらえます。
@@ -163,7 +197,10 @@ export function AuraScreen() {
                   </li>
                 ))}
               </ul>
-              <p className="card-note">同じレア度の中では、どれも同じ確率です。もう持っているオーラが出たら、かけらになります。</p>
+              <p className="card-note">
+                同じレア度の中では、どれも同じ確率です。ただし季節ピックアップのオーラは、同じレア度のほかのオーラの
+                {GAME_CONFIG.gacha.seasonalPickupWeight}倍出やすくなります。季節は、いまいる場所と日付で決まります（南半球では季節が逆、熱帯ではピックアップなし）。もう持っているオーラが出たら、かけらになります。
+              </p>
             </details>
           </div>
 
