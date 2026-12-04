@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dailyActivity, isLoginDay, loginDayKeys, loginStreaks, type LoginRecord } from './login';
+import { dailyActivity, isLoginDay, liveLoginStatus, loginDayKeys, loginStreaks, type LoginRecord } from './login';
 
 const MIN = 60 * 1000;
 
@@ -86,5 +86,27 @@ describe('loginStreaks（連続ログイン日数と最長記録）', () => {
   it('月・年をまたいでも続く', () => {
     const days = new Set(['2026-12-30', '2026-12-31', '2027-01-01']);
     expect(loginStreaks(days, '2027-01-01')).toEqual({ current: 3, longest: 3, todayDone: true });
+  });
+});
+
+describe('liveLoginStatus（作業中の連続ログイン。旅だより DESIGN.md §6.3）', () => {
+  it('今日まだで、いまの作業を足しても30分に届かなければ、あと何分かを出す（切り上げ）', () => {
+    const streaks = { current: 3, longest: 5, todayDone: false };
+    expect(liveLoginStatus(streaks, 17.5 * MIN, 0)).toEqual({ todayDone: false, streak: 3, remainingMin: 13 });
+  });
+
+  it('いまの作業で30分に届いたら、今日の分を足した連続日数にする', () => {
+    const streaks = { current: 3, longest: 5, todayDone: false };
+    expect(liveLoginStatus(streaks, 30 * MIN, 0)).toEqual({ todayDone: true, streak: 4, remainingMin: 0 });
+  });
+
+  it('いまの作業で首都に着いたら、30分未満でもログイン', () => {
+    const streaks = { current: 0, longest: 2, todayDone: false };
+    expect(liveLoginStatus(streaks, 5 * MIN, 1)).toEqual({ todayDone: true, streak: 1, remainingMin: 0 });
+  });
+
+  it('今日もうログイン済みなら、連続日数はそのまま', () => {
+    const streaks = { current: 4, longest: 5, todayDone: true };
+    expect(liveLoginStatus(streaks, 0, 0)).toEqual({ todayDone: true, streak: 4, remainingMin: 0 });
   });
 });

@@ -1,5 +1,5 @@
 import { geoGraticule, geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo';
-import { memo, useId, useMemo, useState, type MouseEvent } from 'react';
+import { memo, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { Aura } from '../data/auras';
 import type { CapitalData } from '../data/types';
@@ -8,7 +8,7 @@ import { characterArtUrl, useCurrentCharacter } from '../hooks/useCharacters';
 import { useMapZoom } from '../hooks/useMapZoom';
 import { useWorldShapes } from '../hooks/useWorldShapes';
 import { interpolateGreatCircle, type LatLon } from '../lib/geo';
-import { MAP_HEIGHT, MAP_WIDTH, toLonLat } from '../lib/mapView';
+import { DEFAULT_MAP_SIZE, MAP_WIDTH, toLonLat, type MapSize } from '../lib/mapView';
 import {
   auraScale,
   canZoomIn,
@@ -36,6 +36,9 @@ const HEADING_PROBE = 0.005;
 const ORIGINAL_ART_RATIO = 0.86;
 /** 「近く」で、細かい経緯線を描く範囲（キャラのまわり、緯度・経度で±この度数） */
 const CLOSE_GRATICULE_SPAN_DEG = 6;
+/** 地図の縦の長さ（SVG の座標）の範囲。横はいつも MAP_WIDTH */
+const MIN_MAP_HEIGHT = 180;
+const MAX_MAP_HEIGHT = 760;
 
 interface Point {
   x: number;
@@ -47,8 +50,31 @@ function projectPoint(projection: GeoProjection, p: LatLon): Point | null {
   return xy ? { x: xy[0], y: xy[1] } : null;
 }
 
-function isInside({ x, y }: Point): boolean {
-  return x >= 0 && x <= MAP_WIDTH && y >= 0 && y <= MAP_HEIGHT;
+function isInside({ x, y }: Point, size: MapSize): boolean {
+  return x >= 0 && x <= size.width && y >= 0 && y <= size.height;
+}
+
+/**
+ * 地図の大きさ（SVG の座標）。横は MAP_WIDTH のまま、縦は画面の地図の場所の縦横の比に合わせる
+ * （作業中の地図は画面いっぱいに広げる。DESIGN.md §4.3）。測れるまでは、ふつうの 3:2
+ */
+function useMapSize(ref: RefObject<HTMLDivElement | null>): MapSize {
+  const [size, setSize] = useState<MapSize>(DEFAULT_MAP_SIZE);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const update = () => {
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const height = Math.min(MAX_MAP_HEIGHT, Math.max(MIN_MAP_HEIGHT, Math.round((MAP_WIDTH * rect.height) / rect.width)));
+      setSize((previous) => (previous.height === height ? previous : { width: MAP_WIDTH, height }));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return size;
 }
 
 interface Props {
@@ -82,19 +108,21 @@ function TravelMapView({
   const shapes = useWorldShapes();
   const [level, setLevel] = useMapZoom();
   const current = interpolateGreatCircle(from, to, position.fraction);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const size = useMapSize(containerRef);
 
   // 地図の真ん中にする地点。段階・区間が変わったら、いまキャラがいるところにする
-  const key = `${level}|${from.id}|${to.id}`;
+  const key = `${level}|${from.id}|${to.id}|${size.height}`;
   const [anchor, setAnchor] = useState(() => ({ key, center: current }));
   const center = anchor.key === key ? anchor.center : current;
   if (anchor.key !== key) setAnchor({ key, center: current });
 
   // 地図の向き・大きさと、動かない部分（航路・首都の印）は、段階・区間・真ん中が変わったときだけ計算する
-  const view = useMemo(() => buildView(level, from, to, center), [level, from, to, center]);
+  const view = useMemo(() => buildView(level, from, to, center, size), [level, from, to, center, size]);
   const currentXY = projectPoint(view.projection, current);
 
   // 「近く」「広く」：キャラが地図の端に近づいたら、キャラを真ん中にして描き直す（SPEC §13.2）
-  if (anchor.key === key && (level === 'close' || level === 'wide') && needsRecenter(currentXY, GAME_CONFIG.map.zoom.recenterMargin)) {
+  if (anchor.key === key && (level === 'close' || level === 'wide') && needsRecenter(currentXY, GAME_CONFIG.map.zoom.recenterMargin, size)) {
     setAnchor({ key, center: current });
   }
 
@@ -108,8 +136,8 @@ function TravelMapView({
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     const tap = {
-      x: ((event.clientX - rect.left) / rect.width) * MAP_WIDTH,
-      y: ((event.clientY - rect.top) / rect.height) * MAP_HEIGHT,
+      x: ((event.clientX - rect.left) / rect.width) * size.width,
+      y: ((event.clientY - rect.top) / rect.height) * size.height,
     };
     const id = nearestCapital(view.tapTargets, tap, GAME_CONFIG.map.zoom.capitalHitRadius);
     setSelected(id ? { key, id } : null);
@@ -126,10 +154,10 @@ function TravelMapView({
 
   // 地図・天気・オーラ・キャラの4枚を重ねる（雲の上をキャラが飛び、オーラがキャラの後ろに見えるように）
   return (
-    <div className={`travel-map sky-${sky}`} onClick={handleTap}>
+    <div ref={containerRef} className={`travel-map sky-${sky}`} onClick={handleTap}>
       <svg
         className="travel-map-layer"
-        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+        viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
         aria-label={`地図（${MAP_ZOOM_LABELS[level]}）：${segmentLabel(position)}`}
       >
@@ -139,17 +167,17 @@ function TravelMapView({
         className="travel-map-layer weather-canvas"
         category={weather}
         sky={sky}
-        width={MAP_WIDTH}
-        height={MAP_HEIGHT}
+        width={size.width}
+        height={size.height}
       />
       <AuraCanvas
         className="travel-map-layer aura-canvas"
         effect={aura?.effect ?? null}
-        width={MAP_WIDTH / scale}
-        height={MAP_HEIGHT / scale}
+        width={size.width / scale}
+        height={size.height / scale}
         emitter={emitter}
       />
-      <svg className="travel-map-layer" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
+      <svg className="travel-map-layer" viewBox={`0 0 ${size.width} ${size.height}`} aria-hidden="true">
         {currentXY && (
           <MapCharacter
             point={currentXY}
@@ -159,7 +187,7 @@ function TravelMapView({
             flip={headingWest}
           />
         )}
-        {selectedPoint && <CapitalTag point={selectedPoint} label={capitalLabel(selectedPoint.id)} />}
+        {selectedPoint && <CapitalTag point={selectedPoint} label={capitalLabel(selectedPoint.id)} size={size} />}
       </svg>
 
       <div className="map-zoom-buttons">
@@ -209,18 +237,19 @@ interface MapView {
   tapTargets: Array<{ id: string } & Point>;
   route: string;
   graticule: GeoPermissibleObjects;
+  size: MapSize;
 }
 
 /** 段階に合わせた地図の投影と、動かない部分（航路・首都の位置・経緯線） */
-function buildView(level: MapZoomLevel, from: CapitalData, to: CapitalData, center: LatLon): MapView {
-  const projection = zoomProjection(level, from, to, center);
+function buildView(level: MapZoomLevel, from: CapitalData, to: CapitalData, center: LatLon, size: MapSize): MapView {
+  const projection = zoomProjection(level, from, to, center, size);
   const path = geoPath(projection);
   const others = ROUTE.stops
     .filter((id) => id !== from.id && id !== to.id)
     .flatMap((id) => {
       const capital = capitalById(id);
       const xy = capital ? projectPoint(projection, capital) : null;
-      return xy && isInside(xy) ? [{ id, ...xy }] : [];
+      return xy && isInside(xy, size) ? [{ id, ...xy }] : [];
     });
   const fromXY = projectPoint(projection, from);
   const toXY = projectPoint(projection, to);
@@ -248,6 +277,7 @@ function buildView(level: MapZoomLevel, from: CapitalData, to: CapitalData, cent
     tapTargets: level === 'world' ? [...others, ...ends] : others,
     route: path({ type: 'LineString', coordinates: [toLonLat(from), toLonLat(to)] }) ?? '',
     graticule,
+    size,
   };
 }
 
@@ -270,7 +300,7 @@ function MapLayer({
 }) {
   return (
     <>
-      <rect className="map-ocean" width={MAP_WIDTH} height={MAP_HEIGHT} />
+      <rect className="map-ocean" width={view.size.width} height={view.size.height} />
       <MapBackground shapes={shapes} projection={view.projection} graticule={view.graticule} />
 
       <path className="map-route-rest" d={view.route} />
@@ -279,22 +309,22 @@ function MapLayer({
       {view.others.map((p) => (
         <circle key={p.id} className="map-capital-other" cx={p.x} cy={p.y} r={2.5} />
       ))}
-      {view.fromXY && isInside(view.fromXY) && (
-        <CapitalMark point={view.fromXY} name={showNames ? capitalName(from.id) : null} kind="from" />
+      {view.fromXY && isInside(view.fromXY, view.size) && (
+        <CapitalMark point={view.fromXY} name={showNames ? capitalName(from.id) : null} kind="from" size={view.size} />
       )}
-      {view.toXY && isInside(view.toXY) && (
-        <CapitalMark point={view.toXY} name={showNames ? capitalName(to.id) : null} kind="to" />
+      {view.toXY && isInside(view.toXY, view.size) && (
+        <CapitalMark point={view.toXY} name={showNames ? capitalName(to.id) : null} kind="to" size={view.size} />
       )}
     </>
   );
 }
 
 /** 首都の印と名前（name が null なら印だけ） */
-function CapitalMark({ point, name, kind }: { point: Point; name: string | null; kind: 'from' | 'to' }) {
+function CapitalMark({ point, name, kind, size }: { point: Point; name: string | null; kind: 'from' | 'to'; size: MapSize }) {
   // 出発地の名前は印の下に出す（出発したばかりのキャラで隠れないように）。
   // 次の首都の名前は印の上。ただし地図の端に近いときは反対側に出す
   const nearTop = point.y < 28;
-  const nearBottom = point.y > MAP_HEIGHT - 28;
+  const nearBottom = point.y > size.height - 28;
   const below = kind === 'from' ? !nearBottom : nearTop;
   return (
     <g className={`map-capital map-capital-${kind}`}>
@@ -309,10 +339,10 @@ function CapitalMark({ point, name, kind }: { point: Point; name: string | null;
 }
 
 /** 押した首都の名前（例：ソウル（韓国））。地図からはみ出さないよう、端の近くでは寄せて出す */
-function CapitalTag({ point, label }: { point: Point; label: string }) {
+function CapitalTag({ point, label, size }: { point: Point; label: string; size: MapSize }) {
   const below = point.y < 26;
-  const anchor = point.x < 70 ? 'start' : point.x > MAP_WIDTH - 70 ? 'end' : 'middle';
-  const x = anchor === 'start' ? Math.max(4, point.x - 6) : anchor === 'end' ? Math.min(MAP_WIDTH - 4, point.x + 6) : point.x;
+  const anchor = point.x < 70 ? 'start' : point.x > size.width - 70 ? 'end' : 'middle';
+  const x = anchor === 'start' ? Math.max(4, point.x - 6) : anchor === 'end' ? Math.min(size.width - 4, point.x + 6) : point.x;
   return (
     <g className="map-capital-tag">
       <circle cx={point.x} cy={point.y} r={5} />

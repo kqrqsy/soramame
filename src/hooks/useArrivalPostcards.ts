@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { db, type PendingArrivalRow } from '../db/db';
 import { arrivalKey, markArrivalsShown, recordArrivals, type NewArrival } from '../db/weatherRepo';
 import { finishSession, timeAtActiveMs, type ActiveSession } from '../lib/session';
-import { beansForSouvenirKind, souvenirKinds, type ArrivalSouvenir } from '../lib/souvenir';
+import { beansForSouvenirKind, souvenirKinds, type ArrivalSouvenir, type SouvenirKind } from '../lib/souvenir';
 import { visitNumber } from '../lib/stamps';
 import { activeMsForDistanceKm, type LiveTravel } from '../lib/travel';
 import { useOwnedSouvenirs, useStamps } from './useCollection';
@@ -19,6 +19,11 @@ export interface ArrivalPostcards {
   currentVisit: number | undefined;
   /** この作業で着いた首都のおみやげでたまっている豆（かぶり・準備中の分） */
   souvenirBeans: number;
+  /**
+   * この作業で着いた首都の一覧（ハガキを出し終えたものも含む。着いた順）と、おみやげの種類（まだわからなければ undefined）。
+   * 旅だより（DESIGN.md §6）のできごとに使う
+   */
+  all: ReadonlyArray<{ row: PendingArrivalRow; kind: SouvenirKind | undefined }>;
   /** いまのハガキを閉じる */
   close: () => void;
   /** まだ出していないハガキを、すべて閉じる */
@@ -88,6 +93,7 @@ export function useArrivalPostcards(session: ActiveSession, live: LiveTravel | u
     currentSouvenir,
     currentVisit,
     souvenirBeans,
+    all: (rows ?? []).map((row) => ({ row, kind: kindByKey.get(row.key) })),
     close: () => {
       if (current) markArrivalsShown([current.key]).catch((error: unknown) => console.error(error));
     },

@@ -37,15 +37,15 @@ function ageLabel(minutes: number): string {
 }
 
 /**
- * 作業中の画面の天気・気温・現地時刻（SPEC §13・§12.1）。
- * 通信できないときは最後に取った天気を出し、古ければ「○分前の天気」と添える。一度も取れていなければ「天気不明」。
+ * 作業中の画面の右上の天気の札（SPEC §13・§12.1・DESIGN.md §4.3）：天気のアイコン・気温・天気、その下に「現地 18:01」。
+ * 通信できないときは最後に取った天気を出し、古ければ「○分前」と添える。一度も取れていなければ「天気不明」。
  */
-export function WeatherLine({ weather, now }: { weather: WeatherSnapshot | null | undefined; now: number }) {
-  if (weather === undefined) return <div className="weather-line">…</div>;
+export function WeatherChip({ weather, now }: { weather: WeatherSnapshot | null | undefined; now: number }) {
+  if (weather === undefined) return <div className="weather-chip">…</div>;
   if (weather === null) {
     return (
-      <div className="weather-line">
-        <span className="weather-now">天気不明</span>
+      <div className="weather-chip">
+        <span className="weather-chip-main">天気不明</span>
       </div>
     );
   }
@@ -55,15 +55,16 @@ export function WeatherLine({ weather, now }: { weather: WeatherSnapshot | null 
   const icon = weatherIconName(category, sky);
   const ageMin = Math.floor((now - weather.fetchedAt) / 60000);
   return (
-    <div className="weather-line">
-      <span className="weather-now">
+    <div className="weather-chip">
+      <span className="weather-chip-main">
         {icon && <Icon name={icon} size={18} />}
-        {category ? WEATHER_LABELS[category] : '天気不明'} {Math.round(weather.temperatureC)}℃
+        <span className="weather-chip-temp">{Math.round(weather.temperatureC)}℃</span>
+        <span>{category ? WEATHER_LABELS[category] : '天気不明'}</span>
       </span>
-      <span className="weather-local">
+      <span className="weather-chip-sub">
         現地 {formatLocalTime(now, weather.utcOffsetSec)}（{SKY_LABELS[sky]}）
+        {ageMin >= GAME_CONFIG.weather.staleNoteMin && <span className="weather-stale"> ・ {ageLabel(ageMin)}</span>}
       </span>
-      {ageMin >= GAME_CONFIG.weather.staleNoteMin && <span className="weather-stale">{ageLabel(ageMin)}の天気</span>}
     </div>
   );
 }

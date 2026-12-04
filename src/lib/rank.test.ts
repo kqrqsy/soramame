@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextRankInfo, rankOf, RANKS, weekResultOf, weekResultToShow } from './rank';
+import { nextRankInfo, rankOf, RANKS, weekRankStatus, weekResultOf, weekResultToShow } from './rank';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -83,5 +83,18 @@ describe('月曜朝のリザルト（SPEC §16.2）', () => {
       expect(weekResultToShow(now, at(2026, 12, 7, 5), new Set())).toBeNull();
       expect(weekResultToShow(now, null, new Set())).toBeNull();
     });
+  });
+});
+
+describe('weekRankStatus（ホームと旅だよりに出す、今週の段位。DESIGN.md §4.1・§6.3）', () => {
+  const hour = 60 * 60 * 1000;
+  it('段位の名前と、次の段位まであと何時間か（切り上げ）', () => {
+    expect(weekRankStatus(0)).toEqual({ rank: 'bronze', label: 'ブロンズ', next: { label: 'シルバー', hours: 14 } });
+    expect(weekRankStatus(13.2 * hour)).toEqual({ rank: 'bronze', label: 'ブロンズ', next: { label: 'シルバー', hours: 1 } });
+    expect(weekRankStatus(15 * hour)).toEqual({ rank: 'silver', label: 'シルバー', next: { label: 'ゴールド', hours: 6 } });
+  });
+
+  it('ダイヤなら次の段位はない', () => {
+    expect(weekRankStatus(40 * hour)).toEqual({ rank: 'diamond', label: 'ダイヤ', next: null });
   });
 });

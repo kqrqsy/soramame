@@ -2,7 +2,8 @@ import { Icon, type IconName } from './Icon';
 
 export type Tab = 'home' | 'aura' | 'zukan' | 'history' | 'settings';
 
-const TABS: Array<{ id: Tab; label: string; icon: IconName }> = [
+/** 画面の一覧（作業中の「メニュー」でも使う） */
+export const TABS: ReadonlyArray<{ id: Tab; label: string; icon: IconName }> = [
   { id: 'home', label: 'ホーム', icon: 'home' },
   { id: 'aura', label: 'オーラ', icon: 'sparkle' },
   { id: 'zukan', label: '図鑑', icon: 'book' },

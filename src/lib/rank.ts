@@ -44,6 +44,24 @@ export function nextRankInfo(weekMs: number): { next: RankId; remainingMs: numbe
   return { next: next.id, remainingMs: next.minHours * HOUR_MS - weekMs };
 }
 
+/** 今週の段位と、次の段位まであと何時間か（切り上げ。ホームと旅だよりに出す。DESIGN.md §4.1・§6.3） */
+export interface WeekRankStatus {
+  rank: RankId;
+  label: string;
+  /** 次の段位。ダイヤなら null */
+  next: { label: string; hours: number } | null;
+}
+
+export function weekRankStatus(weekMs: number): WeekRankStatus {
+  const rank = rankOf(weekMs);
+  const info = nextRankInfo(weekMs);
+  return {
+    rank,
+    label: rankLabel(rank),
+    next: info ? { label: rankLabel(info.next), hours: Math.ceil(info.remainingMs / HOUR_MS) } : null,
+  };
+}
+
 /** 月曜朝のリザルトに出す内容 */
 export interface WeekResult {
   /** どの週か（その週の月曜日の日のキー） */

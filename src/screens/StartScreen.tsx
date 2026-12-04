@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { Sheet } from '../components/Sheet';
 import { db } from '../db/db';
 import { addPreset } from '../db/presetsRepo';
-import { getLastCountdownMinutes } from '../db/settings';
+import { getLastCountdownMinutes, getLastStart } from '../db/settings';
 import {
   initialCountdownMinutes,
   MINUTES_ERROR_MESSAGES,
@@ -18,33 +19,62 @@ import { visibleTags } from '../lib/tags';
 import { useTimerStore } from '../store/timerStore';
 
 interface Props {
-  onCancel: () => void;
+  onClose: () => void;
   onStarted: () => void;
 }
 
-/** 作業開始画面：モード・時間・タグ・一言メモを選ぶ（SPEC §3-2） */
-export function StartScreen({ onCancel, onStarted }: Props) {
+/**
+ * 作業開始のシート（SPEC §3-2・DESIGN.md §4.2）：ホームの上に下からせり上がる。
+ * モード・時間・タグ・一言メモを選んで「開始」。最初は前回の作業と同じモード・タグを選んでおく
+ */
+export function StartSheet({ onClose, onStarted }: Props) {
   const tags = useLiveQuery(() => db.tags.toArray(), []);
   const presets = useLiveQuery(() => db.countdownPresets.toArray(), []);
-  // 読み込み中は undefined、前回の時間がないときは null
+  // 読み込み中は undefined。まだないときは null
   const lastMinutes = useLiveQuery(async () => (await getLastCountdownMinutes()) ?? null, []);
+  const lastStart = useLiveQuery(() => getLastStart(), []);
 
-  const [mode, setMode] = useState<TimerMode>('stopwatch');
-  const [minutesText, setMinutesText] = useState<string | null>(null);
-  const [tagId, setTagId] = useState<number | null>(null);
+  return (
+    <Sheet title="作業開始" onClose={onClose} className="start-sheet">
+      {!tags || !presets || lastMinutes === undefined || lastStart === undefined ? (
+        <p className="card-note">読み込み中…</p>
+      ) : (
+        <StartForm
+          tags={visibleTags(tags)}
+          presets={presets}
+          initialMode={lastStart?.mode ?? 'stopwatch'}
+          initialTagId={lastStart?.tagId ?? null}
+          initialMinutes={initialCountdownMinutes(lastMinutes ?? undefined, presets)}
+          onStarted={onStarted}
+        />
+      )}
+    </Sheet>
+  );
+}
+
+interface FormProps {
+  tags: ReturnType<typeof visibleTags>;
+  presets: Parameters<typeof sortedPresets>[0];
+  initialMode: TimerMode;
+  initialTagId: number | null;
+  initialMinutes: number;
+  onStarted: () => void;
+}
+
+function StartForm({ tags, presets, initialMode, initialTagId, initialMinutes, onStarted }: FormProps) {
+  const shownPresets = sortedPresets(presets);
+  const [mode, setMode] = useState<TimerMode>(initialMode);
+  const [minutesText, setMinutesText] = useState(String(initialMinutes));
+  // 「ほかの時間」を開いているか（前回の時間がプリセットにないときは、最初から開く）
+  const [customOpen, setCustomOpen] = useState(!shownPresets.some((p) => p.minutes === initialMinutes));
+  // 前回のタグが削除されていたら「タグなし」
+  const [tagId, setTagId] = useState<number | null>(tags.some((t) => t.id === initialTagId) ? initialTagId : null);
+  const [memoOpen, setMemoOpen] = useState(false);
   const [memo, setMemo] = useState('');
   const [presetNotice, setPresetNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (!tags || !presets || lastMinutes === undefined) {
-    return <section className="screen">読み込み中…</section>;
-  }
-
-  const shownTags = visibleTags(tags);
-  const shownPresets = sortedPresets(presets);
-  // 時間の欄は、まだ触っていなければ「前回使った時間」を出す
-  const text = minutesText ?? String(initialCountdownMinutes(lastMinutes ?? undefined, presets));
-  const parsed = parseMinutes(text);
+  const parsed = parseMinutes(minutesText);
   const canSavePreset = parsed.ok && validateNewPreset(parsed.minutes, presets) === null;
   const canStart = !busy && (mode === 'stopwatch' || parsed.ok);
 
@@ -53,7 +83,7 @@ export function StartScreen({ onCancel, onStarted }: Props) {
     // iPhone で終了の音を鳴らせるよう、ボタンを押したこの時に音の準備をする
     prepareSound();
     setBusy(true);
-    const tag = shownTags.find((t) => t.id === tagId) ?? null;
+    const tag = tags.find((t) => t.id === tagId) ?? null;
     await safely(async () => {
       await useTimerStore.getState().start({
         mode,
@@ -77,81 +107,89 @@ export function StartScreen({ onCancel, onStarted }: Props) {
   }
 
   return (
-    <section className="screen start">
-      <h1 className="screen-title">作業開始</h1>
-
-      <div className="field">
-        <div className="field-label">モード</div>
-        <div className="segmented" role="radiogroup" aria-label="モード">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={mode === 'stopwatch'}
-            className={mode === 'stopwatch' ? 'segment is-selected' : 'segment'}
-            onClick={() => setMode('stopwatch')}
-          >
-            計時
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={mode === 'countdown'}
-            className={mode === 'countdown' ? 'segment is-selected' : 'segment'}
-            onClick={() => setMode('countdown')}
-          >
-            カウントダウン
-          </button>
-        </div>
-        <p className="field-note">
-          {mode === 'stopwatch' ? '時間の制限なし。好きなときに終了できます。' : '0になったら終了し、音でお知らせします。'}
-        </p>
+    <div className="start-form">
+      <div className="segmented" role="radiogroup" aria-label="モード">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={mode === 'stopwatch'}
+          className={mode === 'stopwatch' ? 'segment is-selected' : 'segment'}
+          onClick={() => setMode('stopwatch')}
+        >
+          計時
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={mode === 'countdown'}
+          className={mode === 'countdown' ? 'segment is-selected' : 'segment'}
+          onClick={() => setMode('countdown')}
+        >
+          カウントダウン
+        </button>
       </div>
 
       {mode === 'countdown' && (
         <div className="field">
-          <label className="field-label" htmlFor="minutes">
-            時間（{GAME_CONFIG.countdown.minMin}〜{GAME_CONFIG.countdown.maxMin}分）
-          </label>
-          <div className="minutes-row">
-            <input
-              id="minutes"
-              className="input minutes-input"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={text}
-              onChange={(e) => {
-                setMinutesText(e.target.value);
-                setPresetNotice(null);
-              }}
-            />
-            <span className="minutes-unit">分</span>
-          </div>
-          {!parsed.ok && <p className="field-error">{MINUTES_ERROR_MESSAGES[parsed.error]}</p>}
-
-          {shownPresets.length > 0 && (
-            <div className="chip-row" aria-label="プリセット">
-              {shownPresets.map((p) => (
+          <div className="field-label">時間</div>
+          <div className="chip-row" role="radiogroup" aria-label="時間">
+            {shownPresets.map((p) => {
+              const selected = !customOpen && parsed.ok && parsed.minutes === p.minutes;
+              return (
                 <button
                   key={p.id}
                   type="button"
-                  className={parsed.ok && parsed.minutes === p.minutes ? 'chip is-selected' : 'chip'}
+                  role="radio"
+                  aria-checked={selected}
+                  className={selected ? 'chip is-selected' : 'chip'}
                   onClick={() => {
                     setMinutesText(String(p.minutes));
+                    setCustomOpen(false);
                     setPresetNotice(null);
                   }}
                 >
                   {p.minutes}分
                 </button>
-              ))}
+              );
+            })}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={customOpen}
+              className={customOpen ? 'chip is-selected' : 'chip'}
+              onClick={() => setCustomOpen(true)}
+            >
+              ほかの時間
+            </button>
+          </div>
+
+          {customOpen && (
+            <div className="start-custom">
+              <div className="minutes-row">
+                <input
+                  id="minutes"
+                  className="input minutes-input"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-label={`時間（${GAME_CONFIG.countdown.minMin}〜${GAME_CONFIG.countdown.maxMin}分）`}
+                  value={minutesText}
+                  onChange={(e) => {
+                    setMinutesText(e.target.value);
+                    setPresetNotice(null);
+                  }}
+                />
+                <span className="minutes-unit">分</span>
+                {canSavePreset && (
+                  <button type="button" className="btn btn-text" onClick={handleSavePreset}>
+                    プリセットに保存
+                  </button>
+                )}
+              </div>
+              {!parsed.ok && <p className="field-error">{MINUTES_ERROR_MESSAGES[parsed.error]}</p>}
+              {presetNotice && <p className="field-note">{presetNotice}</p>}
             </div>
           )}
-          {canSavePreset && (
-            <button type="button" className="btn btn-text" onClick={handleSavePreset}>
-              ＋ この時間をプリセットに保存
-            </button>
-          )}
-          {presetNotice && <p className="field-note">{presetNotice}</p>}
         </div>
       )}
 
@@ -167,7 +205,7 @@ export function StartScreen({ onCancel, onStarted }: Props) {
           >
             タグなし
           </button>
-          {shownTags.map((tag) => (
+          {tags.map((tag) => (
             <button
               key={tag.id}
               type="button"
@@ -183,32 +221,34 @@ export function StartScreen({ onCancel, onStarted }: Props) {
         </div>
       </div>
 
-      <div className="field">
-        <label className="field-label" htmlFor="memo">
-          一言メモ（なくてもOK）
-        </label>
-        <input
-          id="memo"
-          className="input"
-          type="text"
-          maxLength={GAME_CONFIG.memoMaxLength}
-          placeholder="例：英単語を50個おぼえる"
-          value={memo}
-          onChange={(e) => setMemo(e.target.value)}
-        />
-        <p className="field-note align-right">
-          {memo.length}/{GAME_CONFIG.memoMaxLength}
-        </p>
-      </div>
+      {memoOpen ? (
+        <div className="field">
+          <label className="field-label" htmlFor="memo">
+            一言メモ
+          </label>
+          <input
+            id="memo"
+            className="input"
+            type="text"
+            maxLength={GAME_CONFIG.memoMaxLength}
+            placeholder="例：英単語を50個おぼえる"
+            value={memo}
+            autoFocus
+            onChange={(e) => setMemo(e.target.value)}
+          />
+          <p className="field-note align-right">
+            {memo.length}/{GAME_CONFIG.memoMaxLength}
+          </p>
+        </div>
+      ) : (
+        <button type="button" className="btn btn-text" onClick={() => setMemoOpen(true)}>
+          ＋ 一言メモ
+        </button>
+      )}
 
-      <div className="button-row">
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          戻る
-        </button>
-        <button type="button" className="btn btn-primary btn-grow" onClick={handleStart} disabled={!canStart}>
-          開始
-        </button>
-      </div>
-    </section>
+      <button type="button" className="btn btn-primary btn-large btn-block" onClick={handleStart} disabled={!canStart}>
+        開始
+      </button>
+    </div>
   );
 }

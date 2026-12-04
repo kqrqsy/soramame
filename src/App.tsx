@@ -2,17 +2,21 @@ import { useEffect, useState } from 'react';
 import { BottomNav, type Tab } from './components/BottomNav';
 import { ResultDialog } from './components/ResultDialog';
 import { WeekResultDialog } from './components/WeekResultDialog';
+import { WorkingStrip } from './components/WorkingStrip';
 import { requestPersistentStorage } from './db/db';
 import { markWeekResultShown } from './db/recordRepo';
 import { fillPendingPostcards } from './db/weatherRepo';
 import { useCountdownWatcher } from './hooks/useCountdownWatcher';
+import { useKeepScreenOn } from './hooks/useKeepScreenOn';
+import { useWakeLock } from './hooks/useWakeLock';
 import { useWeekResultToShow } from './hooks/useWeekResult';
 import { playChime } from './lib/sound';
+import { withViewTransition } from './lib/viewTransition';
 import { AuraScreen } from './screens/AuraScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
-import { StartScreen } from './screens/StartScreen';
+import { StartSheet } from './screens/StartScreen';
 import { WorkingScreen } from './screens/WorkingScreen';
 import { ZukanScreen } from './screens/ZukanScreen';
 import { useTimerStore } from './store/timerStore';
@@ -24,6 +28,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [showStart, setShowStart] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const keepScreenOn = useKeepScreenOn();
 
   // 起動したとき：保存したデータから、作業中のセッションを復元する
   useEffect(() => {
@@ -40,6 +45,9 @@ export function App() {
   // カウントダウンが0になったら終了させる（どの画面を開いていても動く）
   useCountdownWatcher(active);
 
+  // 作業中・休憩中は画面を消さない（設定でオフにできる。DESIGN.md §3.4）
+  useWakeLock(active !== null && keepScreenOn === true);
+
   // 月曜朝のリザルト（SPEC §16.2）。作業中と、作業終了の結果を出している間は出さない
   const weekResult = useWeekResultToShow(loaded && active === null && result === null);
 
@@ -54,6 +62,16 @@ export function App() {
   useEffect(() => {
     if (result?.countdownCompleted && !result.finishedWhileAway) playChime();
   }, [result]);
+
+  /** 画面を切り替える（ふわっと切り替える。DESIGN.md §3.2） */
+  function go(next: Tab) {
+    if (next === tab) return;
+    withViewTransition(() => setTab(next));
+  }
+
+  function toggleStart(open: boolean) {
+    withViewTransition(() => setShowStart(open));
+  }
 
   if (loadError) {
     return (
@@ -74,26 +92,33 @@ export function App() {
     return <div className="app loading">読み込み中…</div>;
   }
 
-  let homeContent;
-  if (active) {
-    homeContent = <WorkingScreen session={active} />;
-  } else if (showStart) {
-    homeContent = <StartScreen onCancel={() => setShowStart(false)} onStarted={() => setShowStart(false)} />;
-  } else {
-    homeContent = <HomeScreen onStart={() => setShowStart(true)} onOpenAura={() => setTab('aura')} />;
-  }
+  // 作業中・休憩中の画面を出しているときは、下のタブを隠す（DESIGN.md §3.1）
+  const showingWorking = active !== null && tab === 'home';
+  const appClass = ['app', tab === 'zukan' ? 'theme-paper' : '', showingWorking ? 'is-working' : '', active && !showingWorking ? 'has-strip' : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div className="app">
+    <div className={appClass}>
       <main className="app-main">
-        {tab === 'home' && homeContent}
+        {tab === 'home' &&
+          (active ? (
+            <WorkingScreen session={active} onNavigate={go} />
+          ) : (
+            <HomeScreen onStart={() => toggleStart(true)} onOpenAura={() => go('aura')} />
+          ))}
         {tab === 'aura' && <AuraScreen />}
         {tab === 'zukan' && <ZukanScreen />}
         {tab === 'history' && <RecordsScreen />}
         {tab === 'settings' && <SettingsScreen />}
       </main>
 
-      <BottomNav current={tab} onChange={setTab} working={active !== null} />
+      {active && !showingWorking && <WorkingStrip session={active} onBack={() => go('home')} />}
+      {!showingWorking && <BottomNav current={tab} onChange={go} working={active !== null} />}
+
+      {showStart && !active && tab === 'home' && (
+        <StartSheet onClose={() => toggleStart(false)} onStarted={() => setShowStart(false)} />
+      )}
 
       {weekResult && (
         <WeekResultDialog

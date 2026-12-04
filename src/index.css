@@ -73,6 +73,7 @@ button {
   max-width: 480px;
   margin: 0 auto;
   min-height: 100dvh;
+  background: var(--surface-bg);
 }
 
 .app.loading {
@@ -341,7 +342,7 @@ button {
 
 .segment.is-selected {
   background: var(--accent);
-  color: var(--accent);
+  color: var(--on-accent);
 }
 
 .chip-row {
@@ -412,192 +413,761 @@ button {
   box-shadow: 0 0 0 2px var(--text);
 }
 
-/* ========== ホーム ========== */
-.hero {
+/* ========== ホーム（DESIGN.md §4.1） ========== */
+/* 見出し：キャラのアイコン（金色の枠の丸）・キャラ名・称号、右に「連続 ○日」 */
+.home-head {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 24px 0 8px;
+  gap: var(--space-3);
 }
 
-.hero-icon {
-  border-radius: 24px;
+.home-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--surface-card);
+  object-fit: cover;
 }
 
-.hero-title {
-  font-size: 1.6rem;
-  letter-spacing: 0.1em;
-  color: var(--accent);
+.home-head-text {
+  flex: 1;
+  min-width: 0;
 }
 
-.today-card {
-  text-align: center;
+.home-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-20);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.today-value {
-  font-size: 2.2rem;
+.home-title {
+  font-size: var(--fs-12);
+  color: var(--text-sub);
+}
+
+.streak-pill {
+  flex-shrink: 0;
+  padding: var(--space-1) 10px;
+  border: var(--border-a);
+  border-radius: var(--radius-pill);
+  color: var(--gold);
+  font-size: var(--fs-12);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
-/* ホームの現在地（旅） */
+/* いまの旅カード */
 .travel-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
-.travel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.travel-lap {
-  font-size: 0.75rem;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: 999px;
-  padding: 2px 10px;
+.travel-label {
+  font-size: var(--fs-12);
+  color: var(--text-sub);
 }
 
 .travel-place {
-  font-size: 1.25rem;
+  font-size: var(--fs-20);
   font-weight: 700;
 }
 
 .travel-arrow {
-  color: var(--accent);
+  color: var(--gold);
   margin: 0 2px;
 }
 
-.travel-progress {
-  height: 8px;
-  border-radius: 999px;
+/* 「次は ○○」のカード */
+.next-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--next-bg);
+  border: 1px solid var(--next-border);
+  border-radius: var(--radius-card);
+  color: var(--next-text);
+}
+
+.next-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.next-label,
+.next-km,
+.next-country,
+.next-eta {
+  font-size: var(--fs-12);
+  color: var(--next-sub);
+}
+
+.next-km .display {
+  font-size: var(--fs-20);
+  color: var(--next-text);
+}
+
+.next-name {
+  font-size: var(--fs-20);
+  line-height: 1.2;
+}
+
+.next-progress {
+  height: 6px;
+  margin-top: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--next-track);
+  overflow: hidden;
+}
+
+.next-progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--next-text);
+}
+
+.next-eta {
+  text-align: right;
+}
+
+.travel-total {
+  font-size: var(--fs-12);
+  color: var(--text-sub);
+}
+
+/* 数字のタイル（2列×2段） */
+.home-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--surface-card);
+  border: var(--border-a);
+  border-radius: var(--radius-card);
+  color: var(--text);
+  text-align: left;
+}
+
+.tile-button {
+  cursor: pointer;
+}
+
+.tile-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-12);
+  color: var(--text-sub);
+}
+
+.tile-value {
+  font-size: min(var(--fs-28), 7vw);
+  line-height: 1.15;
+}
+
+.tile-sub {
+  font-size: var(--fs-11);
+  color: var(--text-sub);
+}
+
+/* 今日ログイン済みの印 */
+.login-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ガチャまでの細いメーター（30粒で満タン） */
+.meter {
+  display: block;
+  height: 4px;
+  margin-top: 2px;
+  border-radius: var(--radius-pill);
   background: var(--surface-deep);
   overflow: hidden;
 }
 
-.travel-progress-bar {
+.meter-fill {
+  display: block;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), var(--accent));
+  border-radius: inherit;
+  background: var(--gold);
 }
 
-/* ホームの「今日の作業時間」と「連続ログイン」を横に並べる */
-.home-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+/* 「前回と同じで開始」：下の行に前回の設定 */
+.quick-start {
+  flex-direction: column;
+  gap: 0;
+  min-height: 64px;
 }
 
-.home-grid .today-value,
-.login-value {
-  font-size: 1.7rem;
+.quick-start-main {
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  line-height: 1.2;
+}
+
+.quick-start-sub {
+  font-size: var(--fs-12);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
 }
 
-.login-card {
-  text-align: center;
+.home-change {
+  align-self: center;
+}
+
+/* ========== 作業開始のシート・下から出るシート（DESIGN.md §4.2・§3.1） ========== */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+}
+
+.sheet {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  max-height: 88dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--lounge-bg);
+  border: var(--border-a);
+  border-bottom: none;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  color: var(--lounge-text);
+  view-transition-name: sheet;
+}
+
+/* 取っ手のあたり：下へなぞると閉じる */
+.sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: var(--space-4) 56px var(--space-2);
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheet-grip {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--lounge-border);
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-16);
+}
+
+.sheet-close {
+  position: absolute;
+  top: 6px;
+  right: var(--space-2);
+  width: var(--tap);
+  height: var(--tap);
+  border: none;
+  background: none;
+  color: var(--lounge-sub);
+  font-size: var(--fs-16);
+}
+
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-4) var(--space-5);
+}
+
+.start-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.start-custom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* 作業中の「メニュー」のシート */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 72px;
+  border: var(--border-a);
+  border-radius: var(--radius-card);
+  background: var(--lounge-panel);
+  color: var(--lounge-text);
+  font-size: var(--fs-14);
+}
+
+.menu-item svg {
+  color: var(--gold);
+}
+
+/* 作業中にほかの画面を開いているときの「作業中 00:12 ・ 戻る」の帯（下のタブの上） */
+.working-strip {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 480px;
+  height: var(--strip-height);
+  padding: 0 var(--space-4);
+  transform: translateX(-50%);
+  border: none;
+  border-top: var(--border-a);
+  background: var(--lounge-panel);
+  color: var(--lounge-text);
+  font-size: var(--fs-14);
+  view-transition-name: working-strip;
+}
+
+.working-strip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live-red);
+}
+
+.working-strip-label {
+  font-weight: 700;
+}
+
+.working-strip-clock {
+  font-family: var(--font-display);
+  color: var(--gold);
+}
+
+.working-strip.is-paused .working-strip-dot {
+  background: var(--rest-beige);
+}
+
+.working-strip.is-paused .working-strip-clock {
+  color: var(--rest-beige);
+}
+
+.working-strip-back {
+  color: var(--lounge-sub);
+}
+
+.app.has-strip .app-main {
+  padding-bottom: calc(var(--nav-height) + var(--strip-height) + env(safe-area-inset-bottom) + 24px);
+}
+
+/* ========== 作業中・休憩中（DESIGN.md §4.3・§4.4） ========== */
+/* 地図を画面いっぱいに広げ、その下にパネルと旅だより。下のタブは出さない */
+.app.is-working .app-main {
+  padding: 0;
+}
+
+.screen.working {
+  gap: 0;
+  height: 100dvh;
+}
+
+.working-stage {
+  position: relative;
+  flex: 1;
+  min-height: 180px;
+  overflow: hidden;
+  background: var(--map-day-sea);
+}
+
+.working-stage > .travel-map {
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+/* 上に重ねるもの：左に「メニュー」と「作業中」、右に天気の札 */
+.working-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: calc(env(safe-area-inset-top) + var(--space-2)) var(--space-3) 0;
+  pointer-events: none;
+}
+
+.working-top > * {
+  pointer-events: auto;
+}
+
+.working-top-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.overlay-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: var(--border-a);
+  border-radius: var(--radius-pill);
+  background: var(--glass-panel);
+  color: var(--lounge-text);
+  font-size: var(--fs-14);
+}
+
+/* 「作業中」（赤）・「休憩中」（ベージュ）のバッジ */
+.live-badge {
+  padding: var(--space-1) 10px;
+  border-radius: var(--radius-pill);
+  background: var(--live-red);
+  color: var(--white);
+  font-size: var(--fs-12);
+  font-weight: 700;
+}
+
+.live-badge.is-paused {
+  background: var(--rest-beige);
+  color: var(--on-gold);
+}
+
+/* 天気の札：アイコン・気温・天気、その下に「現地 18:01」 */
+.weather-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 2px;
+  padding: 6px var(--space-3);
+  border: var(--border-a);
+  border-radius: var(--radius-btn);
+  background: var(--glass-panel);
+  color: var(--lounge-text);
+  font-size: var(--fs-11);
 }
 
-.login-today {
-  font-size: 0.8rem;
-  color: var(--text-sub);
+.weather-chip-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-14);
+  font-weight: 700;
 }
 
-.login-today.done {
-  color: var(--accent);
+.weather-chip-temp {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-16);
 }
 
-.login-rule {
-  margin-top: 4px;
-  font-size: 0.7rem;
+.weather-chip-sub {
+  color: var(--lounge-sub);
 }
 
-/* ========== 作業中 ========== */
-.working-header {
+.weather-stale {
+  color: var(--lounge-muted);
+}
+
+/* 下のパネル */
+.working-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-2) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--lounge-bg);
+  border: var(--border-a);
+  border-radius: var(--radius-card);
+}
+
+.working-timer-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-3);
 }
 
-.mode-label {
-  color: var(--accent);
+.working .timer-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-timer);
+  line-height: 1;
+  color: var(--gold);
 }
 
-.status-badge {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--rest-beige);
-  color: var(--on-gold);
-  font-size: 0.8rem;
+.working.is-paused .timer-display {
+  color: var(--rest-beige);
 }
 
-.timer-card {
-  padding: 14px 16px 12px;
-  border-radius: 24px;
-  background: linear-gradient(160deg, var(--accent), var(--accent));
-  color: var(--text);
-  text-align: center;
-}
-
-.timer-card.is-paused {
-  background: var(--surface-card);
-}
-
-.timer-caption {
-  font-size: 0.85rem;
-  opacity: 0.9;
-}
-
-.timer-display {
-  font-size: clamp(2.6rem, 14vw, 3.6rem);
-  font-weight: 700;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-
-.timer-sub {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 6px;
-  font-size: 0.88rem;
-  opacity: 0.92;
-  font-variant-numeric: tabular-nums;
-}
-
-.session-info {
+.working-timer-side {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: flex-end;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
-.memo {
-  font-size: 0.92rem;
-  overflow-wrap: anywhere;
+.working-timer-caption {
+  font-size: var(--fs-12);
+  color: var(--lounge-sub);
+}
+
+.working-no-tag {
+  font-size: var(--fs-12);
+  color: var(--lounge-muted);
+}
+
+.working-memo {
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-11);
+  color: var(--lounge-sub);
+}
+
+/* 「○○まで あと ○分」と「到着 18:21」 */
+.working-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fs-14);
+}
+
+.working-next-min {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-20);
+  color: var(--route);
+}
+
+.working-next-eta {
+  flex-shrink: 0;
+  font-size: var(--fs-12);
+  color: var(--lounge-sub);
+}
+
+.working-progress {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--lounge-deep);
+  overflow: hidden;
+}
+
+.working-progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--route);
+}
+
+.working-progress-text {
+  margin-top: calc(-1 * var(--space-1));
+  text-align: right;
+  font-size: var(--fs-11);
+  color: var(--lounge-sub);
+}
+
+/* 「豆 15 ＋3 ・ 今日 752km ・ 累計 752km」 */
+.working-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: var(--fs-12);
+  color: var(--lounge-sub);
+}
+
+.working-stats-plus {
+  color: var(--gold);
+  font-weight: 700;
 }
 
 .working-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
-/* 地図（または休憩中のカフェ）と現在地 */
-.map-card {
+.btn-panel {
+  background: var(--lounge-panel);
+  border-color: var(--lounge-border);
+  color: var(--lounge-text);
+}
+
+.btn-outline-gold {
+  background: transparent;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* 長押しで決まるボタン：押している間、左から金色で満ちていく。途中で離すと「長押しで終了します」 */
+.long-press {
   position: relative;
-  padding: 0;
+  display: flex;
+}
+
+.long-press-button {
+  position: relative;
   overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.long-press-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gold);
+  opacity: 0.4;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.long-press-button.is-pressing .long-press-fill {
+  transform: scaleX(1);
+  transition: transform var(--long-press-ms) linear;
+}
+
+.long-press-hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 4;
+  padding: var(--space-1) 10px;
+  border: var(--border-a);
+  border-radius: var(--radius-pill);
+  background: var(--lounge-deep);
+  color: var(--lounge-text);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-short);
+}
+
+.long-press-hint.is-shown {
+  opacity: 1;
+}
+
+/* 旅だよりの帯（DESIGN.md §6.1）：左に赤いラベル、右に1行の文 */
+.ticker {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--lounge-deep);
+  border-top: var(--border-a);
+}
+
+.ticker-label {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: var(--ticker-height);
+  padding: 0 var(--space-3);
+  background: var(--live-red);
+  color: var(--white);
+  font-size: var(--fs-12);
+  font-weight: 700;
+}
+
+.ticker-window {
+  flex: 1;
+  min-width: 0;
+  height: var(--ticker-height);
+  overflow: hidden;
+}
+
+.ticker-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--space-3);
+  color: var(--lounge-text);
+  font-size: var(--fs-14);
+  white-space: nowrap;
+  animation: ticker-in var(--dur-normal) ease-out;
+}
+
+.ticker-line svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
+.ticker-new {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--live-red);
+  color: var(--white);
+  font-size: var(--fs-11);
+  font-weight: 700;
+}
+
+.ticker-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 下から上へ、ふわっと入れ替える（「視差効果を減らす」では長さが0になり、動かない） */
+@keyframes ticker-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 /*
@@ -609,7 +1179,7 @@ button {
   --map-land: var(--map-day-land);
   --map-border: var(--map-day-border);
   --map-graticule: var(--white-soft);
-  --map-route: var(--accent);
+  --map-route: var(--route);
   --map-capital-fill: var(--lounge-text);
   --map-label: var(--text);
   --map-label-halo: var(--lounge-deep);
@@ -700,7 +1270,7 @@ button {
 
 .map-route-done {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--route);
   stroke-width: 3;
   stroke-linecap: round;
 }
@@ -718,7 +1288,7 @@ button {
 }
 
 .map-capital-from circle {
-  stroke: var(--accent);
+  stroke: var(--route);
 }
 
 .map-capital-to circle {
@@ -760,29 +1330,29 @@ button {
   paint-order: stroke;
 }
 
-/* 地図の拡大・縮小のボタンと、いまの段階の名前（右下に縦に並べる。上から ＋・段階・－） */
+/* 地図の拡大・縮小のボタンと、いまの段階の名前（右はしに縦に並べる。上から ＋・段階・－。DESIGN.md §4.3） */
 .map-zoom-buttons {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: var(--space-3);
+  bottom: var(--space-3);
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .map-zoom-btn {
-  width: 36px;
-  height: 36px;
+  width: var(--tap);
+  height: var(--tap);
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--glass-panel);
-  color: var(--accent);
-  font-size: 1.2rem;
+  border: var(--border-a);
+  border-radius: 50%;
+  background: var(--lounge-panel);
+  color: var(--gold);
+  font-size: var(--fs-20);
   font-weight: 700;
   line-height: 1;
   touch-action: manipulation;
@@ -794,47 +1364,22 @@ button {
 }
 
 .map-zoom-label {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--glass-panel);
-  color: var(--accent);
-  font-size: 0.75rem;
+  padding: 1px var(--space-2);
+  border: var(--border-a);
+  border-radius: var(--radius-pill);
+  background: var(--lounge-panel);
+  color: var(--lounge-sub);
+  font-size: var(--fs-11);
   pointer-events: none;
 }
 
-.travel-status {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 14px 12px;
-}
-
-.travel-now {
-  font-weight: 700;
-}
-
-.travel-eta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  font-size: 0.9rem;
-  color: var(--text-sub);
-}
-
-.travel-eta strong {
-  font-size: 1.25rem;
-  color: var(--accent);
-}
-
-.travel-eta-time {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 休憩中のカフェ */
+/* 休憩中のカフェ（画像を横長で大きく出す。DESIGN.md §4.4） */
 .rest-scene {
   position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background: linear-gradient(180deg, var(--cafe-wall-top) 0%, var(--cafe-wall) 62%, var(--cafe-floor) 62%, var(--cafe-floor-dark) 100%);
 }
 
 .rest-image {
@@ -845,105 +1390,30 @@ button {
   background: var(--cafe-wall);
 }
 
-/* 「カフェで休憩中」「休憩 0:00」の枠：画像の下のほうに重ねる（SPEC §13.4） */
+/* 「カフェで休憩中」「休憩 0:00」の帯：画像の下のほうに重ねる（少し透ける暗い茶色と、クリーム色の枠） */
 .rest-caption {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid var(--lounge-text);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--glass-deep);
-  font-size: 0.85rem;
-  font-weight: 700;
   color: var(--lounge-text);
+  font-size: var(--fs-14);
+  font-weight: 700;
 }
 
 .rest-time {
-  font-variant-numeric: tabular-nums;
-}
-
-/* 今日の作業・移動、累計の移動 */
-.today-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 0;
-  text-align: center;
-}
-
-.today-stats dt {
-  font-size: 0.75rem;
-  color: var(--text-sub);
-}
-
-.today-stats dd {
-  margin: 0;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 作業中の、持っている豆 */
-.bean-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--surface-card);
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.bean-pending {
-  color: var(--accent);
-  font-size: 0.78rem;
+  font-family: var(--font-display);
+  font-weight: 400;
 }
 
 /* ========== オーラ ========== */
-/* ホームの「持っている豆」 */
-.bean-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  border: none;
-  text-align: left;
-}
-
-.bean-card-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--surface-deep);
-  color: var(--accent);
-}
-
-.bean-card-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.bean-card-value {
-  font-size: 1.3rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.bean-card-hint {
-  font-size: 0.8rem;
-  color: var(--accent);
-}
-
 /* 豆とかけら */
 .wallet-row {
   display: grid;
@@ -3220,4 +3690,34 @@ label.btn.is-disabled {
 .guide-table th {
   color: var(--text-sub);
   background: var(--surface-deep);
+}
+
+/* ========== 画面の切り替えの動き（View Transitions。DESIGN.md §3.2） ========== */
+/* タブの切り替え・作業中の画面への出入りは、ふわっと切り替える（250ms）。下から出るシートは、下からせり上がる */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--dur-normal);
+}
+
+::view-transition-new(sheet) {
+  animation-name: sheet-in;
+  animation-timing-function: ease-out;
+}
+
+::view-transition-old(sheet) {
+  animation-name: sheet-out;
+  animation-timing-function: ease-in;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
 }

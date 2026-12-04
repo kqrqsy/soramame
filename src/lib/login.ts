@@ -86,3 +86,25 @@ export function loginStreaks(loginDays: ReadonlySet<string>, todayKey: string): 
 
   return { current, longest, todayDone };
 }
+
+/** 作業中のログインの様子（旅だより DESIGN.md §6.3） */
+export interface LiveLoginStatus {
+  /** 今日はログイン日になったか（いまの作業の分も含める） */
+  todayDone: boolean;
+  /** 連続ログイン日数（今日ログインになったら、今日の分も数える） */
+  streak: number;
+  /** ログインまで、あと何分の作業か（切り上げ。ログイン済みなら0） */
+  remainingMin: number;
+}
+
+/**
+ * 保存してある記録の連続日数（streaks）に、いまの作業の分を足したログインの様子。
+ * todayActiveMs は今日の実働時間（いまの作業を含む）、todayArrivals はいまの作業で今日着いた首都の数
+ */
+export function liveLoginStatus(streaks: LoginStreaks, todayActiveMs: number, todayArrivals: number): LiveLoginStatus {
+  if (streaks.todayDone) return { todayDone: true, streak: streaks.current, remainingMin: 0 };
+  const done = isLoginDay({ activeMs: todayActiveMs, arrivals: todayArrivals });
+  if (done) return { todayDone: true, streak: streaks.current + 1, remainingMin: 0 };
+  const needMs = GAME_CONFIG.loginMinActiveMin * 60 * 1000 - todayActiveMs;
+  return { todayDone: false, streak: streaks.current, remainingMin: Math.max(1, Math.ceil(needMs / 60000)) };
+}

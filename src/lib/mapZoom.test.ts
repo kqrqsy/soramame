@@ -144,3 +144,41 @@ describe('zoomProjection（段階ごとの地図の投影）', () => {
     expect(xy('world', { lat: 0, lon: here.lon }).x).toBeCloseTo(MAP_WIDTH / 2, 6);
   });
 });
+
+describe('地図の縦の長さを変えられる（作業中の地図を画面いっぱいに広げる。DESIGN.md §4.3）', () => {
+  const tokyo = { lat: 35.6895, lon: 139.69171 };
+  const seoul = { lat: 37.566, lon: 126.9784 };
+  const here = { lat: 36.8, lon: 133 };
+  const tall = { width: MAP_WIDTH, height: 480 };
+
+  function xy(level: Parameters<typeof zoomProjection>[0], p: { lat: number; lon: number }) {
+    const point = zoomProjection(level, tokyo, seoul, here, tall)([p.lon, p.lat]);
+    if (!point) throw new Error('地図に描けない位置');
+    return { x: point[0], y: point[1] };
+  }
+
+  it('「近く」「広く」は、縦長の地図でもキャラのいるところが真ん中', () => {
+    for (const level of ['close', 'wide'] as const) {
+      expect(xy(level, here).x).toBeCloseTo(tall.width / 2, 6);
+      expect(xy(level, here).y).toBeCloseTo(tall.height / 2, 6);
+    }
+  });
+
+  it('「区間」は、出発地と次の首都が縦長の地図の余白の内側に収まる', () => {
+    const pad = GAME_CONFIG.map.paddingPx;
+    for (const p of [tokyo, seoul]) {
+      expect(xy('segment', p).y).toBeGreaterThanOrEqual(pad - 1);
+      expect(xy('segment', p).y).toBeLessThanOrEqual(tall.height - pad + 1);
+    }
+  });
+
+  it('「世界」は、縦長の地図の真ん中の高さに赤道が来る', () => {
+    expect(xy('world', { lat: 0, lon: here.lon }).y).toBeCloseTo(tall.height / 2, 6);
+  });
+
+  it('端に近づいたかは、縦長の地図の高さで決める', () => {
+    expect(needsRecenter({ x: 180, y: 200 }, 0.2, tall)).toBe(false);
+    expect(needsRecenter({ x: 180, y: 200 }, 0.2)).toBe(true);
+    expect(needsRecenter({ x: 180, y: 390 }, 0.2, tall)).toBe(true);
+  });
+});

@@ -2,10 +2,14 @@
  * 各種設定の読み書き（SPEC §19 settings）
  */
 import { DEFAULT_MAP_ZOOM, isMapZoomLevel, type MapZoomLevel } from '../lib/mapZoom';
+import { parseLastStart, type LastStart } from '../lib/quickStart';
 import { db } from './db';
 
 const LAST_COUNTDOWN_MINUTES = 'lastCountdownMinutes';
 const MAP_ZOOM_LEVEL = 'mapZoomLevel';
+const LAST_START = 'lastStart';
+const KEEP_SCREEN_ON = 'keepScreenOn';
+const TICKER_SEEN = 'tickerSeen';
 
 /** 前回使ったカウントダウンの時間（分）。まだなければ undefined */
 export async function getLastCountdownMinutes(): Promise<number | undefined> {
@@ -27,4 +31,43 @@ export async function getMapZoomLevel(): Promise<MapZoomLevel> {
 /** 作業中の地図の段階を保存する（次に作業するときも使う） */
 export async function setMapZoomLevel(level: MapZoomLevel): Promise<void> {
   await db.settings.put({ key: MAP_ZOOM_LEVEL, value: level });
+}
+
+/** 前回の作業の設定（モード・時間・タグ。DESIGN.md §4.1）。まだ一度も作業していなければ null */
+export async function getLastStart(): Promise<LastStart | null> {
+  const row = await db.settings.get(LAST_START);
+  return parseLastStart(row?.value);
+}
+
+/** 前回の作業の設定を保存する（作業を始めるたびに） */
+export async function setLastStart(last: LastStart): Promise<void> {
+  await db.settings.put({ key: LAST_START, value: last });
+}
+
+/** 作業中は画面を消さないか（DESIGN.md §3.4）。最初はオン */
+export async function getKeepScreenOn(): Promise<boolean> {
+  const row = await db.settings.get(KEEP_SCREEN_ON);
+  return typeof row?.value === 'boolean' ? row.value : true;
+}
+
+/** 作業中は画面を消さないかを保存する */
+export async function setKeepScreenOn(on: boolean): Promise<void> {
+  await db.settings.put({ key: KEEP_SCREEN_ON, value: on });
+}
+
+/**
+ * 旅だよりで、もう受け取ったできごとの id（DESIGN.md §6.2）。
+ * アプリを開き直したときに、同じできごとを「NEW」でもう一度出さないために、作業ごとに覚えておく。
+ * 別の作業（sessionStartAt が違う）のものや、壊れた値なら空
+ */
+export async function getTickerSeen(sessionStartAt: number): Promise<string[]> {
+  const row = await db.settings.get(TICKER_SEEN);
+  const value = row?.value as { sessionStartAt?: unknown; ids?: unknown } | undefined;
+  if (!value || value.sessionStartAt !== sessionStartAt || !Array.isArray(value.ids)) return [];
+  return value.ids.filter((id): id is string => typeof id === 'string');
+}
+
+/** 旅だよりで受け取ったできごとの id を保存する（前の作業の分は上書きして消える） */
+export async function setTickerSeen(sessionStartAt: number, ids: ReadonlyArray<string>): Promise<void> {
+  await db.settings.put({ key: TICKER_SEEN, value: { sessionStartAt, ids: [...ids] } });
 }

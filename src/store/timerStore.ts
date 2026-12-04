@@ -11,7 +11,7 @@ import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { getCurrentCharacterId } from '../db/characterRepo';
 import { ACTIVE_SESSION_KEY, db } from '../db/db';
-import { setLastCountdownMinutes } from '../db/settings';
+import { setLastCountdownMinutes, setLastStart } from '../db/settings';
 import { drawArrivalSouvenir } from '../db/souvenirRepo';
 import { loadTravelState, saveTravelState } from '../db/travelRepo';
 import { loadWallet, saveWallet } from '../db/walletRepo';
@@ -20,6 +20,7 @@ import { ROUTE } from '../data/world';
 import { evaluateAchievements, newlyAchieved } from '../lib/achievements';
 import { sessionBeans, type SessionBeans } from '../lib/beans';
 import { postcardFromArrival } from '../lib/postcard';
+import { lastStartFromOptions } from '../lib/quickStart';
 import { settleSouvenirs, type OwnedSouvenirRow, type SouvenirGain } from '../lib/souvenir';
 import { stampsFromSessions, visitNumber } from '../lib/stamps';
 import { bestUpdates, personalBests, type BestUpdate } from '../lib/stats';
@@ -266,6 +267,8 @@ export const useTimerStore = create<TimerState>()((set, get) => {
       if (options.mode === 'countdown' && options.plannedSec !== null) {
         await setLastCountdownMinutes(Math.round(options.plannedSec / 60));
       }
+      // ホームの「前回と同じで開始」で使う（DESIGN.md §4.1）
+      await setLastStart(lastStartFromOptions(options));
       set({ active: session, result: null });
     },
 

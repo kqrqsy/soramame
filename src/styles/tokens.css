@@ -22,6 +22,8 @@
   --next-border: #8db6de;
   --next-text: #ffffff;
   --next-sub: #cfe2f3;
+  /* 「次は」カードの進み具合のバーの溝（--next-bg を少し明るくした色。自分で決めた） */
+  --next-track: #2f5678;
   --live-red: #c8432f;
   --rest-beige: #a89a86;
 
@@ -153,6 +155,8 @@
   --dur-long: 400ms;
   --nav-height: 64px;
   --ticker-height: 36px;
+  /* 作業中にほかの画面を開いているときの「作業中 ・ 戻る」の帯 */
+  --strip-height: 36px;
 }
 
 /* B案「レトロ旅行」の場所：役割の色を、紙と紺のインクに入れかえる */

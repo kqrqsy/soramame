@@ -6,7 +6,7 @@
 import type { GeoProjection } from 'd3-geo';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { LatLon } from './geo';
-import { centeredProjection, MAP_HEIGHT, MAP_WIDTH, segmentProjection, worldViewProjection } from './mapView';
+import { centeredProjection, DEFAULT_MAP_SIZE, segmentProjection, worldViewProjection, type MapSize } from './mapView';
 
 export type MapZoomLevel = 'close' | 'segment' | 'wide' | 'world';
 
@@ -74,11 +74,15 @@ export function graticuleStep(level: MapZoomLevel): number {
  * キャラの地図の上の位置が、地図の端から margin（横幅・高さの割合）の内側に入ったか。
  * 入ったら、キャラを真ん中にして地図を描き直す。地図に描けない位置（null）のときも描き直す
  */
-export function needsRecenter(point: { x: number; y: number } | null, margin: number): boolean {
+export function needsRecenter(
+  point: { x: number; y: number } | null,
+  margin: number,
+  size: MapSize = DEFAULT_MAP_SIZE,
+): boolean {
   if (!point) return true;
-  const mx = MAP_WIDTH * margin;
-  const my = MAP_HEIGHT * margin;
-  return point.x < mx || point.x > MAP_WIDTH - mx || point.y < my || point.y > MAP_HEIGHT - my;
+  const mx = size.width * margin;
+  const my = size.height * margin;
+  return point.x < mx || point.x > size.width - mx || point.y < my || point.y > size.height - my;
 }
 
 /** 押したところ（tap）から radius 以内で、いちばん近い首都のID。なければ null */
@@ -100,21 +104,27 @@ export function nearestCapital(
 }
 
 /**
- * 段階ごとの地図の投影。from・to はいまの区間の出発地と次の首都、center は地図の真ん中にする地点（ふつうはキャラのいるところ）。
+ * 段階ごとの地図の投影。from・to はいまの区間の出発地と次の首都、center は地図の真ん中にする地点（ふつうはキャラのいるところ）、size は地図の大きさ。
  * - 区間：出発地と次の首都が収まる地図（いままでと同じ。ただし右はしのボタンの分だけ右を空ける）
  * - 近く・広く：center のまわりを、決まった横幅（km）で映す
  * - 世界：地球全体。center の経度を真ん中にする
  */
-export function zoomProjection(level: MapZoomLevel, from: LatLon, to: LatLon, center: LatLon): GeoProjection {
+export function zoomProjection(
+  level: MapZoomLevel,
+  from: LatLon,
+  to: LatLon,
+  center: LatLon,
+  size: MapSize = DEFAULT_MAP_SIZE,
+): GeoProjection {
   const { closeKm, wideKm, controlsInsetPx } = GAME_CONFIG.map.zoom;
   switch (level) {
     case 'close':
-      return centeredProjection(center, closeKm);
+      return centeredProjection(center, closeKm, size);
     case 'wide':
-      return centeredProjection(center, wideKm);
+      return centeredProjection(center, wideKm, size);
     case 'world':
-      return worldViewProjection(center.lon);
+      return worldViewProjection(center.lon, size);
     case 'segment':
-      return segmentProjection(from, to, controlsInsetPx);
+      return segmentProjection(from, to, controlsInsetPx, size);
   }
 }

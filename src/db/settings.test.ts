@@ -27,3 +27,31 @@ describe('地図の段階の保存（SPEC §13.2）', () => {
     expect(await getMapZoomLevel()).toBe('segment');
   });
 });
+
+describe('前回の作業の設定と、画面を消さない設定（DESIGN.md §4.1・§3.4）', () => {
+  it('前回の作業の設定：まだなければ null、保存したら読める', async () => {
+    const { getLastStart, setLastStart } = await import('./settings');
+    expect(await getLastStart()).toBeNull();
+    await setLastStart({ mode: 'countdown', minutes: 25, tagId: 3 });
+    expect(await getLastStart()).toEqual({ mode: 'countdown', minutes: 25, tagId: 3 });
+  });
+
+  it('作業中は画面を消さない：最初はオン。オフにしたら覚えておく', async () => {
+    const { getKeepScreenOn, setKeepScreenOn } = await import('./settings');
+    expect(await getKeepScreenOn()).toBe(true);
+    await setKeepScreenOn(false);
+    expect(await getKeepScreenOn()).toBe(false);
+    await setKeepScreenOn(true);
+    expect(await getKeepScreenOn()).toBe(true);
+  });
+});
+
+describe('旅だよりで出し終えたできごと（DESIGN.md §6.2）', () => {
+  it('その作業のものだけを返す（ほかの作業のもの・壊れた値は空）', async () => {
+    const { getTickerSeen, setTickerSeen } = await import('./settings');
+    expect(await getTickerSeen(1000)).toEqual([]);
+    await setTickerSeen(1000, ['arr:1000:0', 'cross:1000:0']);
+    expect(await getTickerSeen(1000)).toEqual(['arr:1000:0', 'cross:1000:0']);
+    expect(await getTickerSeen(2000)).toEqual([]);
+  });
+});
