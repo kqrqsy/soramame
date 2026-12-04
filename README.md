@@ -53,4 +53,5 @@
 - 首都の座標：[GeoNames](https://www.geonames.org/)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）
 - 地図：[Natural Earth](https://www.naturalearthdata.com/)（パブリックドメイン。[world-atlas](https://github.com/topojson/world-atlas) パッケージの TopoJSON を使用）
 - 作業中の画面の仮キャラ「羽の生えたコーヒー豆」とカフェの絵（`src/assets/`）は、このアプリのオリジナルです
+- 書体：[Dela Gothic One](https://fonts.google.com/specimen/Dela+Gothic+One)（Copyright 2020 The Dela Gothic Project Authors）・[Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New)（Copyright 2022 The Zen Project Authors）。どちらも [SIL Open Font License 1.1](https://openfontlicense.org/)。[@fontsource](https://fontsource.org/) のパッケージで入れています。ライセンスの全文は `public/licenses/`
 - 天気データ・東方Projectのクレジットは、使い始めるフェーズで設定画面に表示します（SPEC.md §9、§12）
