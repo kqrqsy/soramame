@@ -2,6 +2,7 @@ import { setEquippedTitleId } from '../../db/recordRepo';
 import { useAchievements, useEquippedTitleId } from '../../hooks/useRecords';
 import { ACHIEVEMENT_CATEGORIES, type AchievementDef, type AchievementStatus } from '../../lib/achievements';
 import { formatDayDate } from '../../lib/format';
+import { HelpTip } from '../HelpTip';
 
 /** 進み具合の数の書き方（時間は小数1けたまで、ほかは整数） */
 function formatProgress(value: number, unit: string): string {
@@ -26,15 +27,16 @@ export function AchievementsView() {
   return (
     <div className="achievements">
       <div className="card title-card">
-        <span className="card-label">いまの称号</span>
+        <span className="card-label">
+          いまの称号
+          <HelpTip label="称号" text="達成した実績の「称号にする」を押すと、ホームのキャラ名の下に出ます。" />
+        </span>
         <p className="title-card-value">{equipped ? equipped.title : 'なし'}</p>
         {equipped ? (
           <button type="button" className="btn btn-secondary btn-small" onClick={() => void setEquippedTitleId(null)}>
             称号を外す
           </button>
-        ) : (
-          <p className="card-note">達成した実績の「称号にする」を押すと、ホームに出ます。</p>
-        )}
+        ) : null}
       </div>
 
       <p className="zukan-progress">

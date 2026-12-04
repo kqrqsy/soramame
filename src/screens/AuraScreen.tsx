@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { AuraIcon, AuraPreview } from '../components/AuraCanvas';
 import { AuraDetailDialog } from '../components/AuraDetailDialog';
 import { AuraResultDialog } from '../components/AuraResultDialog';
 import { CharacterPanel } from '../components/characters/CharacterPanel';
+import { HelpTip } from '../components/HelpTip';
 import { Icon } from '../components/Icon';
 import { RarityBadge } from '../components/RarityBadge';
 import { AURAS, auraById, RARITIES, RARITY_LABELS, SEASON_LABELS, type Aura, type Rarity, type Season } from '../data/auras';
@@ -62,7 +63,6 @@ export function AuraScreen() {
   const owned = useOwnedAuras();
   const equipped = useEquippedAura();
   const active = useTimerStore((s) => s.active);
-  const working = active !== null;
   const travel = useTravelState();
   const now = useNow(SEASON_REFRESH_MS);
   const season = currentSeason(travel, active, now);
@@ -78,6 +78,15 @@ export function AuraScreen() {
   const fragments = wallet?.fragments ?? 0;
   const cost = GAME_CONFIG.gacha.cost;
   const canPull = wallet !== undefined && beans >= cost && !busy;
+  // 豆が足りないときに押したら、少しの間「豆があと○粒たりません」と出す
+  const [shortNotice, setShortNotice] = useState<string | null>(null);
+  const shortTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(shortTimer.current), []);
+  function showShort() {
+    setShortNotice(`豆があと${cost - beans}粒たりません`);
+    window.clearTimeout(shortTimer.current);
+    shortTimer.current = window.setTimeout(() => setShortNotice(null), GAME_CONFIG.ui.noticeMs);
+  }
   const detail = detailId ? auraById(detailId) : undefined;
 
   async function handlePull() {
@@ -142,6 +151,10 @@ export function AuraScreen() {
         <div className="card wallet-item">
           <div className="card-label">
             <Icon name="bean" size={16} /> 豆
+            <HelpTip
+              label="豆"
+              text={`${GAME_CONFIG.beans.perKm}km進むごとに1粒、首都に着くと${GAME_CONFIG.beans.onArrival}粒。作業中にたまった豆は、作業を終えたときに入ります。`}
+            />
           </div>
           <div className="wallet-value">{wallet ? `${beans.toLocaleString()}粒` : '…'}</div>
         </div>
@@ -152,7 +165,6 @@ export function AuraScreen() {
           <div className="wallet-value">{wallet ? `${fragments.toLocaleString()}個` : '…'}</div>
         </div>
       </div>
-      {working && <p className="card-note">いまの作業でたまる豆は、作業を終えたときに入ります。</p>}
 
       {view === 'character' ? (
         <CharacterPanel />
@@ -161,12 +173,32 @@ export function AuraScreen() {
           <div className="card gacha-card">
             <div className="gacha-head">
               <h2 className="section-title">ガチャ</h2>
-              <span className="card-note">1回 {cost}粒</span>
             </div>
-            <button type="button" className="btn btn-primary btn-large btn-block" disabled={!canPull} onClick={handlePull}>
+            {/* 豆が足りないときも、押せないボタンにはしない。押すと「あと○粒たりません」と出す（DESIGN.md §4.5） */}
+            <button
+              type="button"
+              className="btn btn-primary btn-large btn-block"
+              disabled={wallet === undefined || busy}
+              onClick={() => (canPull ? void handlePull() : showShort())}
+            >
               <Icon name="sparkle" />
-              ガチャを引く
+              ガチャを引く（{cost}粒）
             </button>
+            {shortNotice && (
+              <p className="gacha-short" role="status">
+                {shortNotice}
+              </p>
+            )}
+            {wallet && beans < cost && (
+              <div className="gacha-meter">
+                <span className="meter" aria-hidden="true">
+                  <span className="meter-fill" style={{ width: `${(beans / cost) * 100}%` }} />
+                </span>
+                <span className="gacha-meter-text">
+                  いま {beans}/{cost} ・ あと{cost - beans}粒で引けます
+                </span>
+              </div>
+            )}
             {season !== undefined && (
               <p className="season-pickup">
                 {season && pickup ? (
@@ -177,11 +209,6 @@ export function AuraScreen() {
                 ) : (
                   'いまは熱帯にいるので、季節ピックアップはありません'
                 )}
-              </p>
-            )}
-            {wallet && beans < cost && (
-              <p className="card-note">
-                あと{cost - beans}粒で引けます。豆は、50km進むごとに1粒、首都に着くと5粒もらえます。
               </p>
             )}
             <details className="rate-details">
@@ -203,7 +230,10 @@ export function AuraScreen() {
 
           <div className="card equipped-card">
             <div className="equipped-head">
-              <div className="card-label">装備中のオーラ</div>
+              <div className="card-label">
+                装備中のオーラ
+                <HelpTip label="オーラ" text="作業中の地図で、キャラの通った跡に出ます。" />
+              </div>
               {equipped && (
                 <button type="button" className="btn btn-text" onClick={() => handleEquip(null)}>
                   外す
@@ -217,13 +247,12 @@ export function AuraScreen() {
                   <RarityBadge rarity={equipped.rarity} />
                   <span>{equipped.name}</span>
                 </div>
-                <p className="card-note">作業中の地図で、キャラの通った跡に出ます。</p>
               </>
             ) : (
               <p className="card-note">
                 {equipped === undefined
                   ? '…'
-                  : 'いまは何も装備していません。オーラを手に入れると、空いているときは自動で装備します。'}
+                  : 'いまは何も装備していません'}
               </p>
             )}
           </div>

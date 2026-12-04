@@ -6,10 +6,10 @@ import { useNow } from '../../hooks/useNow';
 import { useAllSessions, useDailyTotals } from '../../hooks/useRecords';
 import { useTravelState } from '../../hooks/useTravelState';
 import { formatDayDate, formatDayLabel, formatDuration, formatKm, formatMonthLabel, formatWeekRange } from '../../lib/format';
-import { nextRankInfo, rankLabel, rankOf, RANKS } from '../../lib/rank';
+import { rankOf, RANKS } from '../../lib/rank';
 import { periodTotalMs, personalBests, workedDays, type StatPeriod } from '../../lib/stats';
 import { addDays, addMonths, dayKeyOf, monthDayKeys, monthKeyOf, weekDayKeys, weekKeyOfDay } from '../../lib/time';
-import { RankBadge } from '../RankBadge';
+import { RankCard } from '../RankCard';
 import { DayBarChart, type DayBar } from './DayBarChart';
 import { TagBreakdown } from './TagBreakdown';
 
@@ -151,20 +151,11 @@ export function StatsView() {
   );
 }
 
-/** 週の段位と、次の段位まで（SPEC §16.1） */
+/** 週の段位（SPEC §16.1）：B案の会員カード（DESIGN.md §4.6・§5.4）と、段位の境目 */
 function WeekRank({ weekMs, isCurrent }: { weekMs: number; isCurrent: boolean }) {
-  const next = nextRankInfo(weekMs);
   return (
     <div className="week-rank">
-      <div className="week-rank-main">
-        <span className="card-label">{isCurrent ? '今週の段位' : 'この週の段位'}</span>
-        <RankBadge rank={rankOf(weekMs)} />
-      </div>
-      {isCurrent && next && (
-        <p className="card-note">
-          {rankLabel(next.next)}まで あと{formatDuration(Math.ceil(next.remainingMs / 60000) * 60000)}
-        </p>
-      )}
+      <RankCard rank={rankOf(weekMs)} weekMs={weekMs} caption={isCurrent ? '今週' : 'この週'} showNext={isCurrent} />
       <p className="rank-scale">
         {RANKS.map((r, i) => {
           const upper = RANKS[i + 1];

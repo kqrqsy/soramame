@@ -3,11 +3,14 @@ import { useEffect, useState } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { BackupSettings } from '../components/BackupSettings';
 import { ColorPicker } from '../components/ColorPicker';
+import { HelpTip } from '../components/HelpTip';
 import { Icon } from '../components/Icon';
 import { WORLD_SOURCES } from '../data/world';
 import { db } from '../db/db';
 import { addPreset, deletePreset, movePreset } from '../db/presetsRepo';
+import { setKeepScreenOn } from '../db/settings';
 import { addTag, deleteTag, moveTag, renameTag, setTagColor } from '../db/tagsRepo';
+import { useKeepScreenOn } from '../hooks/useKeepScreenOn';
 import { MINUTES_ERROR_MESSAGES, parseMinutes, sortedPresets } from '../lib/presets';
 import { safely } from '../lib/safely';
 import { TAG_NAME_ERROR_MESSAGES, visibleTags, type Tag } from '../lib/tags';
@@ -28,6 +31,7 @@ export function SettingsScreen() {
     <section className="screen settings">
       <h1 className="screen-title">設定</h1>
       <GuideEntry onOpen={() => setShowGuide(true)} />
+      <ScreenSettings />
       <TagSettings />
       <PresetSettings />
       <BackupSettings />
@@ -43,12 +47,37 @@ function GuideEntry({ onOpen }: { onOpen: () => void }) {
   return (
     <section className="card settings-section">
       <h2 className="section-title">使い方</h2>
-      <p className="card-note">
-        作業の記録・旅・豆・ガチャ・キャラ・おみやげ・段位などの決まりを、数字も入れて説明しています。
-      </p>
       <button type="button" className="btn btn-secondary btn-block" onClick={onOpen}>
         使い方を見る
       </button>
+    </section>
+  );
+}
+
+// ---------------- 画面（DESIGN.md §3.4） ----------------
+
+function ScreenSettings() {
+  const keepScreenOn = useKeepScreenOn();
+  return (
+    <section className="card settings-section">
+      <h2 className="section-title">画面</h2>
+      <ul className="setting-list">
+        <li className="setting-row">
+          <label className="setting-name" htmlFor="keep-screen-on">
+            作業中は画面を消さない
+            <HelpTip label="画面を消さない" text="作業中・休憩中は、スマホの画面が自動で消えないようにします（できない機種もあります）。" />
+          </label>
+          <input
+            id="keep-screen-on"
+            className="switch"
+            type="checkbox"
+            role="switch"
+            checked={keepScreenOn ?? true}
+            disabled={keepScreenOn === undefined}
+            onChange={(event) => void safely(() => setKeepScreenOn(event.target.checked))}
+          />
+        </li>
+      </ul>
     </section>
   );
 }
@@ -77,6 +106,22 @@ function FanWorkNotice() {
 }
 
 // ---------------- 出典（クレジット） ----------------
+
+/** アプリに入れている書体（DESIGN.md §2.4）。著作権表示は、各書体のパッケージの LICENSE のとおり */
+const FONT_CREDITS = [
+  {
+    name: 'Dela Gothic One',
+    url: 'https://github.com/syakuzen/DelaGothic',
+    copyright: 'Copyright 2020 The Dela Gothic Project Authors',
+    licenseFile: 'dela-gothic-one-OFL.txt',
+  },
+  {
+    name: 'Zen Kaku Gothic New',
+    url: 'https://github.com/googlefonts/zen-kakugothic',
+    copyright: 'Copyright 2022 The Zen Project Authors',
+    licenseFile: 'zen-kaku-gothic-new-OFL.txt',
+  },
+] as const;
 
 function Credits() {
   const { coordinates } = WORLD_SOURCES;
@@ -121,6 +166,19 @@ function Credits() {
           ）
         </li>
         <li>おみやげの説明：おみやげごとの出典のページをもとに、短く書き直したもの（図鑑のおみやげを押すと、出典が出ます）</li>
+        {FONT_CREDITS.map((font) => (
+          <li key={font.name}>
+            書体：
+            <a href={font.url} target="_blank" rel="noreferrer">
+              {font.name}
+            </a>
+            （{font.copyright}。
+            <a href={`${import.meta.env.BASE_URL}licenses/${font.licenseFile}`} target="_blank" rel="noreferrer">
+              SIL Open Font License 1.1
+            </a>
+            ）
+          </li>
+        ))}
       </ul>
     </section>
   );

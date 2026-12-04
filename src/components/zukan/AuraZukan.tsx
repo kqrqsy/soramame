@@ -5,6 +5,7 @@ import { formatDayDate } from '../../lib/format';
 import { ownsSecret } from '../../lib/gacha';
 import { AuraIcon } from '../AuraCanvas';
 import { RarityBadge } from '../RarityBadge';
+import { HelpTip } from '../HelpTip';
 
 /** まだ持っていないシークレットは、名前もシルエットも出さない（SPEC §8.4） */
 const HIDDEN_NAME = '？？？';
@@ -29,11 +30,11 @@ export function AuraZukan() {
     <div className="card zukan-card">
       <p className="zukan-progress">
         集めたオーラ <strong>{ownedCount}</strong> / {shown.length}種
+        <HelpTip label="オーラの図鑑" text="まだ持っていないオーラは影だけを出しています。ガチャか、かけらとの交換で手に入ります。" />
       </p>
       {rarities.map((rarity) => (
         <AuraGroup key={rarity} rarity={rarity} byId={byId} />
       ))}
-      <p className="card-note">まだ持っていないオーラは、影だけを出しています。ガチャか、かけらとの交換で手に入ります。</p>
     </div>
   );
 }

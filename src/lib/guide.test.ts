@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GAME_CONFIG } from '../config/gameConfig';
 import {
   aboutHours,
   beanRows,
@@ -170,5 +171,34 @@ describe('使い方の地図と休憩中の画像（SPEC §13.2〜§13.4）', ()
   it('休憩中の画像は横長（3:2）がおすすめで、1024pxまで保存することを書く', () => {
     expect(text).toContain('横長（3:2）');
     expect(text).toContain('1024px');
+  });
+});
+
+describe('使い方の、画面の操作（DESIGN.md §3・§4・§6）', () => {
+  const text = allText(false);
+
+  it('「前回と同じで開始」と「設定を変えて開始」を書く', () => {
+    expect(text).toContain('前回と同じで開始');
+    expect(text).toContain('設定を変えて開始');
+  });
+
+  it('終了は長押し（秒数は gameConfig から）で、途中で離すと取り消すことを書く', () => {
+    expect(text).toContain(`「長押しで終了」を${GAME_CONFIG.ui.longPressMs / 1000}秒押し続けます`);
+    expect(text).toContain('途中で指を離すと取り消し');
+  });
+
+  it('作業中は下のタブが消え、「メニュー」と「作業中 ・ 戻る」で行き来することを書く', () => {
+    expect(text).toContain('メニュー');
+    expect(text).toContain('「作業中 ・ 戻る」');
+  });
+
+  it('旅だより（約5秒ごと）と、画面を消さない設定を書く', () => {
+    expect(text).toContain('旅だより');
+    expect(text).toContain(`約${GAME_CONFIG.ticker.intervalSec}秒ごと`);
+    expect(text).toContain('作業中は画面を消さない');
+  });
+
+  it('図鑑では、まだ持っていないオーラは影だけを出すことを書く', () => {
+    expect(text).toContain('影だけ');
   });
 });

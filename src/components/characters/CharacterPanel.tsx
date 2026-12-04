@@ -1,3 +1,4 @@
+import { GAME_CONFIG } from '../../config/gameConfig';
 import { useState } from 'react';
 import { setCurrentCharacterId, unlockCharacter } from '../../db/characterRepo';
 import { characterArtUrl, ORIGINAL_CHARACTER, useCharacters, type CharacterArt } from '../../hooks/useCharacters';
@@ -6,6 +7,7 @@ import { unlockCost } from '../../lib/character';
 import { safely } from '../../lib/safely';
 import { Icon } from '../Icon';
 import { CharacterForm } from './CharacterForm';
+import { HelpTip } from '../HelpTip';
 
 /** 登録・変更の画面を開いているとき、どのキャラか（新しく登録するときは null） */
 type Editing = { characterId: number | null } | null;
@@ -43,9 +45,11 @@ export function CharacterPanel() {
       <div className="card character-current">
         <img className="character-current-icon" src={characterArtUrl(current, 'icon')} alt="" />
         <div>
-          <div className="card-label">いまのキャラ</div>
+          <div className="card-label">
+            いまのキャラ
+            <HelpTip label="キャラ" text="作業中の地図・休憩・到着・ハガキに出ます。" />
+          </div>
           <p className="character-current-name">{current.name}</p>
-          <p className="card-note">作業中の地図・休憩・到着・ハガキに出ます。</p>
         </div>
       </div>
 
@@ -80,9 +84,11 @@ export function CharacterPanel() {
         </button>
         {nextCost !== undefined && (
           <p className="card-note">
-            {nextCost === 0
-              ? '最初に登録したキャラは、無料で解放されます。'
-              : `次に解放するキャラは、豆${nextCost.toLocaleString()}粒です（1人ごとに100粒ずつ上がります）。`}
+            {nextCost === 0 ? '最初の1人は無料で解放できます' : `次の解放は 豆${nextCost.toLocaleString()}粒`}
+            <HelpTip
+              label="キャラの解放"
+              text={`最初に登録した1人は無料。2人目は${GAME_CONFIG.characterUnlock.baseCost}粒で、1人ごとに${GAME_CONFIG.characterUnlock.step}粒ずつ上がります。`}
+            />
           </p>
         )}
       </div>

@@ -4,6 +4,7 @@ import { exportBackup, importBackup } from '../db/backupRepo';
 import { BACKUP_ERROR_MESSAGES, backupFileName, backupSummary, parseBackup } from '../lib/backup';
 import { formatBytes, formatDateTime } from '../lib/format';
 import { useTimerStore } from '../store/timerStore';
+import { HelpTip } from './HelpTip';
 
 /** 共有の画面のタイトル */
 const SHARE_TITLE = 'そらまめのバックアップ';
@@ -109,10 +110,13 @@ export function BackupSettings() {
         記録はこのスマホの中だけに保存されます。ブラウザのデータを消すと、記録も消えるので注意してください。
       </p>
 
-      <h3 className="backup-title">バックアップ</h3>
-      <p className="card-note">
-        作業の記録・豆・オーラ・おみやげ・ハガキ・キャラの画像など、すべてのデータを1つのファイルにします。機種変更のときや、念のための保存に使ってください。
-      </p>
+      <h3 className="backup-title">
+        バックアップ
+        <HelpTip
+          label="バックアップ"
+          text="作業の記録・豆・オーラ・おみやげ・ハガキ・キャラの画像など、すべてのデータを1つのファイルにします。機種変更のときなどに。"
+        />
+      </h3>
       {working && <p className="backup-working">作業中は、バックアップの書き出し・読み込みはできません。作業を終えてからにしてください。</p>}
 
       {prepared ? (
