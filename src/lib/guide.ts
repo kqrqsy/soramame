@@ -10,6 +10,7 @@ import { ACHIEVEMENT_CATEGORIES, type AchievementCategory } from './achievements
 import { unlockCost } from './character';
 import { formatKm, formatPercent } from './format';
 import { pickupAura } from './gacha';
+import { MAP_ZOOM_LABELS, MAP_ZOOM_LEVELS } from './mapZoom';
 import { RANKS } from './rank';
 import { heatmapLegendLabels } from './stats';
 import { SKY_LABELS, WEATHER_LABELS } from './weather';
@@ -202,6 +203,16 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           'アプリを閉じている間に首都を通りすぎていたときは、次に開いたときに、着いた順に1枚ずつ出ます。',
         ),
         text('作業中の画面には、経過時間（カウントダウンなら残り時間）、現在地（例：東京 → ソウル（62%・残り430km））、到着予想時刻、「到着まであと○分」、現地の時刻・天気・気温、今日と累計の移動距離、持っている豆が出ます。'),
+        heading('作業中の地図（拡大・縮小）'),
+        list(
+          `地図の右はしの「＋」「－」で、地図を「${MAP_ZOOM_LEVELS.map((level) => MAP_ZOOM_LABELS[level]).join('・')}」の${MAP_ZOOM_LEVELS.length}段階に切り替えられます。選んだ段階は、次に作業するときも同じです。`,
+          `近く：キャラのまわり（横幅 約${num(c.map.zoom.closeKm)}km）を大きく映します。キャラとオーラが${c.map.zoom.closeScale}倍になり、キャラが進んでいくのがよく見えます。キャラが地図の端に近づくと、キャラが真ん中になるように描き直します。`,
+          '区間：出発した首都と次の首都が収まる地図です（はじめはこれ）。',
+          `広く：キャラのまわり（横幅 約${num(c.map.zoom.wideKm)}km）を映します。近くにある首都が点で出ます。`,
+          '世界：地球全体を映します。ルートの首都がすべて点で出ます。',
+          '点を押すと、その首都の名前が出ます。何もないところを押すと消えます。',
+          '地図の上のキャラは、飛行中の画像を丸く切り抜いて出します（アイコンのような丸）。',
+        ),
       ],
     },
     {
@@ -291,7 +302,8 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           'はじめは、仮キャラ「そらまめ」（羽の生えたコーヒー豆）が飛びます。',
           '「オーラ」の画面の上の「キャラ」から、好きなキャラを登録できます。画像は自分のスマホから読み込みます。',
           '画像は「飛行中」（必ず登録）・「休憩中」・「到着ポーズ」・「アイコン」の4枚まで。登録していない画像のところには、飛行中の画像が出ます。',
-          `読み込んだ画像は、長いほうの辺が${c.character.imageMaxPx}pxになるように縮めて、このスマホの中だけに保存します。背景が透明な正方形の画像がおすすめです。`,
+          `読み込んだ画像は、長いほうの辺が${c.character.imageMaxPx}px（休憩中の画像は${c.character.restImageMaxPx}px）になるように縮めて、このスマホの中だけに保存します。背景が透明な正方形の画像がおすすめです。`,
+          '休憩中の画像は、休憩の画面（カフェの部屋）いっぱいに横長で出すので、横長（3:2）の画像がおすすめです。正方形の画像は、上と下が切れます。',
           '西へ飛ぶときは、絵の左右を反対にして出します。飛行中の画像は右向きがおすすめです。',
           '公式のゲームから抜き出した画像や、ほかの人が描いた絵を、その人に無断で使わないでください。',
         ),

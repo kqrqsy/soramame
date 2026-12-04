@@ -157,3 +157,18 @@ describe('使い方の中身', () => {
     expect(all).toContain('154,254km');
   });
 });
+
+describe('使い方の地図と休憩中の画像（SPEC §13.2〜§13.4）', () => {
+  const text = allText(false);
+
+  it('地図の拡大・縮小の4つの段階と、点を押すと首都の名前が出ることを書く', () => {
+    for (const label of ['近く', '区間', '広く', '世界']) expect(text).toContain(label);
+    expect(text).toContain('「＋」「－」');
+    expect(text).toContain('点を押すと、その首都の名前');
+  });
+
+  it('休憩中の画像は横長（3:2）がおすすめで、1024pxまで保存することを書く', () => {
+    expect(text).toContain('横長（3:2）');
+    expect(text).toContain('1024px');
+  });
+});
