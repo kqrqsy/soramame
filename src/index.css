@@ -1695,6 +1695,11 @@ button {
 }
 
 /* ハガキの下に並べるので、地図の中に収まるよう少し小さくする */
+/* おみやげとスタンプが並ぶぶん、下の文字が透けて読みにくくならないよう、背景を少し濃くする */
+.arrival-overlay:has(.arrival-gifts) {
+  background: rgb(20 40 60 / 0.74);
+}
+
 .arrival-overlay:has(.arrival-gifts) .arrival-card {
   width: min(100%, 250px);
 }
@@ -1720,6 +1725,8 @@ button {
 }
 
 .arrival-visit {
+  /* 首都名が長くて折り返しても、いつも右端にそろえる */
+  margin-left: auto;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--sky-700);

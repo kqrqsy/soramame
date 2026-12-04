@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { capitalLabel } from '../../data/world';
 import { usePostcards } from '../../hooks/useCollection';
 import { PostcardArt } from '../PostcardArt';
 
@@ -29,9 +28,7 @@ export function PostcardAlbum() {
               weather={card.weather}
               loading={card.weatherStatus === 'pending'}
             />
-            <span className="postcard-album-caption">
-              {capitalLabel(card.capitalId)}・{card.lap}周目
-            </span>
+            <span className="postcard-album-caption">{card.lap}周目</span>
           </li>
         ))}
       </ul>
