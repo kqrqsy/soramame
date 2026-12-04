@@ -870,6 +870,7 @@ button {
   background: #fbefdc;
 }
 
+/* 「カフェで休憩中」「休憩 0:00」の枠：画像の下のほうに重ねる（SPEC §13.4） */
 .rest-caption {
   position: absolute;
   left: 10px;
@@ -879,8 +880,10 @@ button {
   justify-content: space-between;
   align-items: center;
   padding: 4px 12px;
+  border: 2px solid #b5865a;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.85);
+  background: rgb(255 255 255 / 0.88);
+  box-shadow: 0 1px 4px rgb(90 60 30 / 0.25);
   font-size: 0.85rem;
   font-weight: 700;
   color: #7a5236;
@@ -3043,6 +3046,15 @@ button.souvenir-slot {
   object-fit: contain;
 }
 
+/* 休憩中の見本：休憩の画面と同じ横長（3:2）で、同じように切って見せる */
+.character-slot-preview.is-wide {
+  width: 96px;
+}
+
+.character-slot-preview.is-wide img {
+  object-fit: cover;
+}
+
 .character-slot-empty {
   font-size: 0.75rem;
   color: var(--text-sub);
@@ -3100,19 +3112,20 @@ label.btn.is-disabled {
   flex: 1;
 }
 
-/* 休憩中（登録したキャラ）：カフェの色の背景に、休憩中の画像（下の「カフェで休憩中」の帯にかからないよう、上に収める） */
+/* 休憩中（登録したキャラ）：休憩中の画像を、部屋（カフェの色の背景）いっぱいに横長で出す（SPEC §13.4）。
+   はみ出したところは切って真ん中を残す。透明なところからは部屋の色が見える */
 .rest-character-scene {
-  display: grid;
-  place-items: center;
-  padding: 10px 10px 46px;
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(180deg, #f6e3c8 0%, #fbefdc 62%, #c99a6b 62%, #b5865a 100%);
 }
 
 .rest-character {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 0;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 /* 到着のお知らせ：到着ポーズと「○○に到着！」 */

@@ -13,6 +13,7 @@ import { useObjectUrl } from '../../hooks/useObjectUrl';
 import {
   CHARACTER_IMAGE_SLOTS,
   CHARACTER_NAME_ERROR_MESSAGES,
+  imageMaxPxFor,
   unlockCost,
   type CharacterImageKind,
   type CharacterImages,
@@ -68,7 +69,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
     setBusy(true);
     setImageError(null);
     try {
-      const shrunk = await shrinkImage(file);
+      const shrunk = await shrinkImage(file, imageMaxPxFor(kind));
       setImages((prev) => ({ ...prev, [kind]: shrunk }));
       setError(null);
     } catch (e) {
@@ -145,6 +146,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
                   label={slot.label}
                   usage={slot.usage}
                   required={slot.required}
+                  wide={slot.kind === 'resting'}
                   image={images[slot.kind]}
                   disabled={busy}
                   failed={imageError === slot.kind}
@@ -154,7 +156,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
               ))}
             </ul>
             <p className="field-note">
-              背景が透明なPNGで、正方形（512×512px くらい）がおすすめです。選んだ画像は小さくしてから保存します。
+              背景が透明なPNGで、正方形（512×512px くらい）がおすすめです（休憩中だけは横長）。選んだ画像は小さくしてから保存します。
               入れていない画像のところには、飛行中の画像が出ます。飛行中の画像は右向きがおすすめです（西へ飛ぶときは、左右を反対にして出します）。
             </p>
 
@@ -194,6 +196,8 @@ interface SlotProps {
   label: string;
   usage: string;
   required: boolean;
+  /** 横長（3:2）の見本にするか（休憩中の画像。休憩の画面と同じ切り方で見せる） */
+  wide: boolean;
   image: Blob | null;
   disabled: boolean;
   failed: boolean;
@@ -202,11 +206,11 @@ interface SlotProps {
 }
 
 /** 画像1枚分：見本・選ぶボタン・外すボタン */
-function ImageSlot({ label, usage, required, image, disabled, failed, onPick, onClear }: SlotProps) {
+function ImageSlot({ label, usage, required, wide, image, disabled, failed, onPick, onClear }: SlotProps) {
   const url = useObjectUrl(image);
   return (
     <li className="character-slot">
-      <span className="character-slot-preview">
+      <span className={`character-slot-preview${wide ? ' is-wide' : ''}`}>
         {url ? <img src={url} alt={`${label}の画像`} /> : <span className="character-slot-empty">なし</span>}
       </span>
       <span className="character-slot-body">

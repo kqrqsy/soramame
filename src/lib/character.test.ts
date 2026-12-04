@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { characterImage, characterNameError, fitWithin, normalizeCharacterName, unlockCost } from './character';
+import { characterImage, characterNameError, fitWithin, imageMaxPxFor, normalizeCharacterName, unlockCost } from './character';
 
 describe('キャラ解放の費用（SPEC §9.4）', () => {
   it('最初の1人は無料、2人目は300粒、そこから100粒ずつ上がる', () => {
@@ -55,5 +55,18 @@ describe('画像を小さくするときの大きさ', () => {
 
   it('とても細長い画像でも、辺は1px以上にする', () => {
     expect(fitWithin(4000, 2, 512)).toEqual({ width: 512, height: 1 });
+  });
+});
+
+describe('画像を保存するときの大きさの上限（SPEC §9.3・§13.4）', () => {
+  it('「休憩中」は部屋いっぱいに横長で出すので1024px、ほかは512px', () => {
+    expect(imageMaxPxFor('resting')).toBe(1024);
+    expect(imageMaxPxFor('flying')).toBe(512);
+    expect(imageMaxPxFor('arrival')).toBe(512);
+    expect(imageMaxPxFor('icon')).toBe(512);
+  });
+
+  it('横長（3:2）の休憩中の画像は、1024×683 に縮める', () => {
+    expect(fitWithin(3000, 2000, imageMaxPxFor('resting'))).toEqual({ width: 1024, height: 683 });
   });
 });

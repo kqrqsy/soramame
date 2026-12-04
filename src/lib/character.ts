@@ -21,7 +21,12 @@ export interface CharacterImages<T> {
 /** 登録する画像の一覧（登録の画面に、この順に出す） */
 export const CHARACTER_IMAGE_SLOTS: ReadonlyArray<{ kind: CharacterImageKind; label: string; required: boolean; usage: string }> = [
   { kind: 'flying', label: '飛行中', required: true, usage: '作業中の地図と、到着のハガキに出ます' },
-  { kind: 'resting', label: '休憩中', required: false, usage: '休憩中（カフェ）の画面に出ます' },
+  {
+    kind: 'resting',
+    label: '休憩中',
+    required: false,
+    usage: '休憩中（カフェ）の画面いっぱいに出ます。横長（3:2）の画像がおすすめです。正方形の画像は、上と下が切れます。',
+  },
   { kind: 'arrival', label: '到着ポーズ', required: false, usage: '首都に着いたときのお知らせに出ます' },
   { kind: 'icon', label: 'アイコン', required: false, usage: 'ホームと、キャラの一覧に出ます' },
 ];
@@ -68,4 +73,10 @@ export function fitWithin(width: number, height: number, maxPx: number): { width
     width: Math.max(1, Math.round(width * scale)),
     height: Math.max(1, Math.round(height * scale)),
   };
+}
+
+/** 画像を保存するときの、長いほうの辺の上限（px）。「休憩中」だけは部屋いっぱいに横長で出すので大きめ（SPEC §13.4） */
+export function imageMaxPxFor(kind: CharacterImageKind): number {
+  const { imageMaxPx, restImageMaxPx } = GAME_CONFIG.character;
+  return kind === 'resting' ? restImageMaxPx : imageMaxPx;
 }
