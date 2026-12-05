@@ -6,6 +6,7 @@ import {
   enqueueEvents,
   eventText,
   routineLines,
+  setEvent,
   shownEventsOf,
   tickerLines,
   type TickerEvent,
@@ -28,10 +29,13 @@ function baseState(overrides: Partial<TickerState> = {}): TickerState {
     login: { todayDone: true, streak: 1, remainingMin: 0 },
     season: { label: '冬', names: ['雪の結晶', '雪の輪'] },
     progress: { index: 2, total: 197 },
+    set: null,
     achievements: [],
     ...overrides,
   };
 }
+
+const spring = { setId: 'spring', name: '春そろい', aura: '桜', frame: '桜の輪' };
 
 function texts(lines: ReadonlyArray<TickerLine>): string[] {
   return lines.map((l) => l.text);
@@ -77,6 +81,16 @@ describe('旅だよりの文（DESIGN.md §6.3）', () => {
     expect(lines).toHaveLength(6);
   });
 
+  it('おそろい中なら、季節の文のあとに「春そろい中：桜 × 桜の輪」を入れる（DESIGN-UPDATE-3 §2.3）', () => {
+    const lines = routineLines(baseState({ set: spring }));
+    expect(texts(lines).slice(6, 9)).toEqual([
+      'いまは冬。『雪の結晶』『雪の輪』が出やすくなっています',
+      '春そろい中：桜 × 桜の輪',
+      'この周は 2か所目 ／ 197か所',
+    ]);
+    expect(lines[7]?.kind).toBe('set');
+  });
+
   it('できごとの文', () => {
     const at = NOW;
     expect(eventText({ id: 'a', at, kind: 'arrival', place: 'ソウル（韓国）' })).toBe('ソウル（韓国）に着きました');
@@ -92,6 +106,7 @@ describe('旅だよりの文（DESIGN.md §6.3）', () => {
     expect(eventText({ id: 'e', at, kind: 'crossing', line: 'equator' })).toBe('赤道を越えました');
     expect(eventText({ id: 'f', at, kind: 'crossing', line: 'antimeridian' })).toBe('日付変更線を越えました');
     expect(eventText({ id: 'g', at, kind: 'weather', from: 'くもり', to: '雨' })).toBe('天気が くもり → 雨 に変わりました');
+    expect(eventText({ id: 'h', at, kind: 'set', ...spring })).toBe('春そろい！ 桜と桜の輪がおそろいになりました');
   });
 
   it('実績は、直近7日以内に達成したものだけを、はさむ文にする', () => {
@@ -215,5 +230,24 @@ describe('旅だよりの切り替え（DESIGN.md §6.2）', () => {
 
   it('出す文がひとつもなければ null', () => {
     expect(advanceTicker(createTickerCursor(), { routine: [], recent: [] }).line).toBeNull();
+  });
+});
+
+describe('おそろいになったできごと（DESIGN-UPDATE-3 §2.3）', () => {
+  const winter = { setId: 'winter', name: '冬そろい', aura: '雪の結晶', frame: '雪の輪' };
+
+  it('おそろいでなかったところから、おそろいになったら、できごとにする', () => {
+    expect(setEvent(null, spring, NOW)).toEqual({ id: `set:spring:${NOW}`, at: NOW, kind: 'set', ...spring });
+    expect(setEvent('spring', winter, NOW)).toMatchObject({ kind: 'set', setId: 'winter' });
+  });
+
+  it('初めて見たとき（作業を始めたとき・開き直したとき）は、できごとにしない', () => {
+    expect(setEvent(undefined, spring, NOW)).toBeNull();
+  });
+
+  it('同じ組のまま・おそろいでなくなったときは、できごとにしない', () => {
+    expect(setEvent('spring', spring, NOW)).toBeNull();
+    expect(setEvent('spring', null, NOW)).toBeNull();
+    expect(setEvent(null, null, NOW)).toBeNull();
   });
 });

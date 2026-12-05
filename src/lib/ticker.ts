@@ -23,6 +23,7 @@ export type TickerKind =
   | 'gacha'
   | 'login'
   | 'season'
+  | 'set'
   | 'progress';
 
 /** 帯に出す1つの文 */
@@ -50,7 +51,16 @@ export type TickerEvent =
       beans: number;
     }
   | { id: string; at: number; kind: 'crossing'; line: 'equator' | 'antimeridian' }
-  | { id: string; at: number; kind: 'weather'; from: string; to: string };
+  | { id: string; at: number; kind: 'weather'; from: string; to: string }
+  | ({ id: string; at: number; kind: 'set' } & TickerSet);
+
+/** おそろい中の組（DESIGN-UPDATE-3 §2.3）：組の見分け・組の名前・オーラと枠の名前 */
+export interface TickerSet {
+  setId: string;
+  name: string;
+  aura: string;
+  frame: string;
+}
 
 /** いまの状態（わからないものは null。null の文は出さない） */
 export interface TickerState {
@@ -68,9 +78,10 @@ export interface TickerState {
   gacha: { beans: number; cost: number } | null;
   /** 連続ログイン：今日はログイン済みか・何日連続か・ログインまで作業あと何分か */
   login: { todayDone: boolean; streak: number; remainingMin: number } | null;
-  /** 季節ピックアップ：季節の名前とオーラの名前。熱帯なら null */
   /** 季節ピックアップ（季節の名前と、出やすいオーラ・枠の名前）。熱帯なら null */
   season: { label: string; names: ReadonlyArray<string> } | null;
+  /** おそろい中の組。おそろいでなければ null（DESIGN-UPDATE-3 §2.3） */
+  set: TickerSet | null;
   /** 進み具合：この周の何か所目に向かっているか */
   progress: { index: number; total: number } | null;
   /** 達成した実績（名前と、達成した時刻） */
@@ -90,14 +101,26 @@ export function eventText(event: TickerEvent): string {
       return event.line === 'equator' ? '赤道を越えました' : '日付変更線を越えました';
     case 'weather':
       return `天気が ${event.from} → ${event.to} に変わりました`;
+    case 'set':
+      return `${event.name}！ ${event.aura}と${event.frame}がおそろいになりました`;
   }
+}
+
+/**
+ * おそろいになったできごと（DESIGN-UPDATE-3 §2.3）。作業中に装備やキャラを変えて、おそろいになったときだけ作る。
+ * @param previousSetId 前に見たときのおそろいの組（おそろいでなければ null。この作業でまだ見ていなければ undefined）
+ * @param current いまのおそろいの組
+ */
+export function setEvent(previousSetId: string | null | undefined, current: TickerSet | null, at: number): TickerEvent | null {
+  if (previousSetId === undefined || current === null || current.setId === previousSetId) return null;
+  return { id: `set:${current.setId}:${at}`, at, kind: 'set', ...current };
 }
 
 function eventLine(event: TickerEvent, isNew: boolean): TickerLine {
   return { key: `event:${event.id}`, kind: event.kind, text: eventText(event), isNew };
 }
 
-/** いつもの文（表の順番：次の首都まで → 現地の様子 → 今日 → 今週 → ガチャ → ログイン → 季節 → 進み具合） */
+/** いつもの文（表の順番：次の首都まで → 現地の様子 → 今日 → 今週 → ガチャ → ログイン → 季節 → おそろい → 進み具合） */
 export function routineLines(state: TickerState): TickerLine[] {
   const lines: TickerLine[] = [];
   const add = (kind: TickerKind, text: string) => lines.push({ key: kind, kind, text, isNew: false });
@@ -130,6 +153,7 @@ export function routineLines(state: TickerState): TickerLine[] {
     const names = state.season.names.map((name) => `『${name}』`).join('');
     add('season', `いまは${state.season.label}。${names}が出やすくなっています`);
   }
+  if (state.set) add('set', `${state.set.name}中：${state.set.aura} × ${state.set.frame}`);
   if (state.progress) add('progress', `この周は ${state.progress.index}か所目 ／ ${state.progress.total}か所`);
   return lines;
 }

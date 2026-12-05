@@ -17,7 +17,7 @@ import { souvenirById } from '../data/souvenirData';
 import { capitalLabel, capitalName, positionLatLon, ROUTE, seasonAtTravel } from '../data/world';
 import { db } from '../db/db';
 import { useArrivalPostcards } from '../hooks/useArrivalPostcards';
-import { useEquippedAura, useEquippedFrame } from '../hooks/useAuras';
+import { useActiveSet, useEquippedAura, useEquippedFrame } from '../hooks/useAuras';
 import { useLoginStreaks } from '../hooks/useLoginStreaks';
 import { useNow } from '../hooks/useNow';
 import { useAchievements } from '../hooks/useRecords';
@@ -48,7 +48,8 @@ import {
 import { beansForSouvenirKind } from '../lib/souvenir';
 import { prepareSound } from '../lib/sound';
 import { tagDisplay } from '../lib/tags';
-import type { TickerEvent, TickerState } from '../lib/ticker';
+import { setItemNames } from '../lib/sets';
+import type { TickerEvent, TickerSet, TickerState } from '../lib/ticker';
 import { dayKeyOf } from '../lib/time';
 import { activeMsForDistanceKm, arrivalEtaAt, liveTravel, minutesToArrival } from '../lib/travel';
 import { SKY_LABELS, skyPhaseAt, WEATHER_LABELS, weatherCategory } from '../lib/weather';
@@ -81,6 +82,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
   const wallet = useWallet();
   const aura = useEquippedAura();
   const frame = useEquippedFrame();
+  const itemSet = useActiveSet();
   const streaks = useLoginStreaks(now);
   const weekMs = useWeekTotalMs(minuteNow, session);
   const achievementsView = useAchievements();
@@ -174,6 +176,9 @@ export function WorkingScreen({ session, onNavigate }: Props) {
       return typeof at === 'number' ? [{ id: def.id, name: def.name, at }] : [];
     });
   }, [achievementsView]);
+  // おそろい中の組（DESIGN-UPDATE-3 §2.3）。読み込み中は undefined
+  const tickerSet: TickerSet | null | undefined =
+    itemSet === undefined ? undefined : itemSet && { setId: itemSet.id, name: itemSet.name, ...setItemNames(itemSet) };
   const tickerState: TickerState = {
     paused,
     next: position
@@ -199,6 +204,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
     login: streaks && todayMs !== undefined ? liveLoginStatus(streaks, todayMs, todayArrivals) : null,
     season: season && pickup.length > 0 ? { label: SEASON_LABELS[season], names: pickup.map((item) => item.name) } : null,
     progress: live ? { index: live.state.fromIndex + 1, total: ROUTE.segments.length } : null,
+    set: tickerSet ?? null,
     achievements: recentAchievements,
   };
 
@@ -333,6 +339,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
         state={tickerState}
         events={tickerEvents}
         weather={weather}
+        set={tickerSet}
         ready={live !== undefined && todayRecords !== undefined && wallet !== undefined}
       />
 

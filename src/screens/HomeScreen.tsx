@@ -4,7 +4,7 @@ import { FrameOverlay } from '../components/FrameArt';
 import { TravelCard } from '../components/TravelCard';
 import { db } from '../db/db';
 import { getLastStart } from '../db/settings';
-import { useEquippedFrame } from '../hooks/useAuras';
+import { useActiveSet, useEquippedFrame } from '../hooks/useAuras';
 import { characterArtUrl, useCharacters } from '../hooks/useCharacters';
 import { useLoginStreaks } from '../hooks/useLoginStreaks';
 import { useNow } from '../hooks/useNow';
@@ -45,6 +45,8 @@ export function HomeScreen({ onStart, onOpenAura }: Props) {
   // アイコン枠（そらまめのときは付けない。DESIGN-UPDATE-2 §4.1）
   const equippedFrame = useEquippedFrame();
   const frame = loaded ? visibleFrame(equippedFrame?.id ?? null, current.id) : null;
+  // おそろい中の組（称号の下に小さく金色で出す。DESIGN-UPDATE-3 §2.3）
+  const itemSet = useActiveSet();
   const tags = useLiveQuery(() => db.tags.toArray(), []);
   // 読み込み中は undefined、まだ一度も作業していなければ null
   const lastStart = useLiveQuery(() => getLastStart(), []);
@@ -74,6 +76,7 @@ export function HomeScreen({ onStart, onOpenAura }: Props) {
         <div className="home-head-text">
           <h1 className="home-name">{loaded ? current.name : ' '}</h1>
           {title && <p className="home-title">{title}</p>}
+          {itemSet && <p className="home-set">{itemSet.name}中</p>}
         </div>
         {streaks && <span className="streak-pill">連続 {streaks.current}日</span>}
       </header>

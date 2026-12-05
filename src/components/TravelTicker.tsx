@@ -5,12 +5,14 @@ import {
   advanceTicker,
   createTickerCursor,
   enqueueEvents,
+  setEvent,
   shownEventsOf,
   tickerLines,
   type TickerCursor,
   type TickerEvent,
   type TickerKind,
   type TickerLine,
+  type TickerSet,
   type TickerState,
 } from '../lib/ticker';
 import { WEATHER_LABELS, weatherCategory, type WeatherCategory, type WeatherSnapshot } from '../lib/weather';
@@ -30,6 +32,7 @@ const KIND_ICONS: Record<TickerKind, IconName> = {
   gacha: 'bean',
   login: 'calendar',
   season: 'leaf',
+  set: 'sparkle',
   progress: 'pin',
 };
 
@@ -53,6 +56,10 @@ interface TickerMemory {
   /** 天気の変化を見るための、前に取った天気（この作業の間に取ったものだけ） */
   baseline: { fetchedAt: number; category: WeatherCategory } | null;
   weatherEvents: TickerEvent[];
+  /** 前に見たおそろいの組（おそろいでなければ null。この作業でまだ見ていなければ undefined） */
+  setBaseline: string | null | undefined;
+  /** この作業の間に、おそろいになったできごと（DESIGN-UPDATE-3 §2.3） */
+  setEvents: TickerEvent[];
 }
 
 let memory: TickerMemory | null = null;
@@ -67,6 +74,8 @@ function memoryOf(sessionStartAt: number): TickerMemory {
       serial: 0,
       baseline: null,
       weatherEvents: [],
+      setBaseline: undefined,
+      setEvents: [],
     };
   }
   return memory;
@@ -81,6 +90,8 @@ interface Props {
   events: ReadonlyArray<TickerEvent>;
   /** いま出している天気（分類が変わったら「天気が変わりました」のできごとにする） */
   weather: WeatherSnapshot | null | undefined;
+  /** いまのおそろいの組（おそろいでなければ null、装備・キャラの読み込み中は undefined）。おそろいになったら、できごとにする */
+  set: TickerSet | null | undefined;
   /** 旅の進み具合・今日の記録を読み込み終えたか（読み込み中に、欠けた文から出し始めないため） */
   ready: boolean;
 }
@@ -91,16 +102,17 @@ interface Props {
  * アプリが裏に回っている間は切り替えず、戻ったら、その間に起きたできごとから順に出す。
  * 文の作り方と順番は src/lib/ticker.ts（画面から切り離した関数）
  */
-export function TravelTicker({ sessionStartAt, state, events, weather, ready }: Props) {
+export function TravelTicker({ sessionStartAt, state, events, weather, set, ready }: Props) {
   const mem = memoryOf(sessionStartAt);
   const [loaded, setLoaded] = useState(mem.loaded);
   const [shown, setShown] = useState<Shown | null>(mem.shown);
   const [weatherCount, setWeatherCount] = useState(mem.weatherEvents.length);
+  const [setCount, setSetCount] = useState(mem.setEvents.length);
 
   // 切り替えのときに、いちばん新しい状態から文を作るため
   const stateRef = useRef(state);
   stateRef.current = state;
-  const allEvents = [...events, ...mem.weatherEvents];
+  const allEvents = [...events, ...mem.weatherEvents, ...mem.setEvents];
   const eventsRef = useRef(allEvents);
   eventsRef.current = allEvents;
   const eventsKey = allEvents.map((e) => e.id).join('|');
@@ -167,6 +179,22 @@ export function TravelTicker({ sessionStartAt, state, events, weather, ready }: 
     m.baseline = { fetchedAt, category };
   }, [fetchedAt, code, sessionStartAt]);
 
+  // おそろいの組が変わって、おそろいになったら、できごとにする（作業を始めたときに、もうおそろいだったときは出さない）
+  const setRef = useRef(set);
+  setRef.current = set;
+  const setKey = set === undefined ? undefined : (set?.setId ?? null);
+  useEffect(() => {
+    const current = setRef.current;
+    if (current === undefined) return;
+    const m = memoryOf(sessionStartAt);
+    const event = setEvent(m.setBaseline, current, Date.now());
+    m.setBaseline = current ? current.setId : null;
+    if (event) {
+      m.setEvents = [...m.setEvents, event];
+      setSetCount(m.setEvents.length);
+    }
+  }, [setKey, sessionStartAt]);
+
   // できごとを受け取る。新しいものがあれば、すぐにその文にする。最初に出すときも、すぐに1つ出す
   useEffect(() => {
     if (!loaded || !ready) return;
@@ -177,7 +205,7 @@ export function TravelTicker({ sessionStartAt, state, events, weather, ready }: 
     if (added) setTickerSeen(sessionStartAt, m.cursor.seenIds).catch((error: unknown) => console.error(error));
     if ((added || !m.shown) && document.visibilityState === 'visible') advance();
     restart();
-  }, [loaded, ready, eventsKey, weatherCount, sessionStartAt, advance, restart]);
+  }, [loaded, ready, eventsKey, weatherCount, setCount, sessionStartAt, advance, restart]);
 
   // 裏から戻ったら、その間に起きたできごとを先に出す
   useEffect(() => {

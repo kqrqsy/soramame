@@ -444,6 +444,13 @@ button {
   color: var(--text-sub);
 }
 
+/* おそろい中の組（称号の下に小さく金色で。DESIGN-UPDATE-3 §2.3） */
+.home-set {
+  font-size: var(--fs-11);
+  font-weight: 700;
+  color: var(--gold);
+}
+
 .streak-pill {
   flex-shrink: 0;
   padding: var(--space-1) 10px;

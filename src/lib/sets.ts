@@ -41,6 +41,11 @@ export function activeSet(
   return set && set.auraId === auraId && set.frameId === frameId ? set : null;
 }
 
+/** 組のオーラと枠の名前（旅だより・図鑑に出す） */
+export function setItemNames(set: ItemSet): { aura: string; frame: string } {
+  return { aura: gachaItemById(set.auraId)?.name ?? '', frame: gachaItemById(set.frameId)?.name ?? '' };
+}
+
 /** そのオーラ・枠が入っている組。どの組にも入っていなければ undefined */
 export function setOfItem(itemId: string): ItemSet | undefined {
   return SET_BY_ITEM.get(itemId);
