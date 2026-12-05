@@ -4,13 +4,17 @@
  * （設定を変えたら、使い方も自動で変わるように）。
  */
 import { GAME_CONFIG } from '../config/gameConfig';
-import { AURAS, RARITIES, RARITY_LABELS, SEASON_LABELS, type Rarity, type Season } from '../data/auras';
+import { ACHIEVEMENT_CONTEXT } from '../data/achievementContext';
+import { RARITIES, RARITY_LABELS, SEASON_LABELS, type Rarity, type Season } from '../data/auras';
+import { GACHA_ITEMS, type ItemKind } from '../data/gachaItems';
+import { ITEM_SETS } from '../data/sets';
 import { ROUTE, ROUTE_COUNTRIES, WORLD_SOURCES } from '../data/world';
-import { ACHIEVEMENT_CATEGORIES, type AchievementCategory } from './achievements';
+import { ACHIEVEMENT_CATEGORIES, achievementDefs, type AchievementCategory } from './achievements';
 import { unlockCost } from './character';
 import { formatKm, formatPercent } from './format';
 import { pickupItems } from './gacha';
 import { RANKS } from './rank';
+import { isSecretSet, NORMAL_SETS, setItemNames } from './sets';
 import { heatmapLegendLabels } from './stats';
 import { SKY_LABELS, WEATHER_LABELS } from './weather';
 
@@ -111,9 +115,37 @@ export function rankRows(): string[][] {
   });
 }
 
-/** レア度ごとのオーラの数（例：N 15種） */
-function auraCountText(rarities: ReadonlyArray<Rarity>): string {
-  return rarities.map((r) => `${RARITY_LABELS[r]} ${AURAS.filter((a) => a.rarity === r).length}種`).join('・');
+/** その種類（オーラ・枠）の、そのレア度のものの数 */
+function countOf(kind: ItemKind, rarity: Rarity): number {
+  return GACHA_ITEMS.filter((item) => item.kind === kind && item.rarity === rarity).length;
+}
+
+/** その種類の、通常（シークレットでない）ものの数 */
+function normalCountOf(kind: ItemKind): number {
+  return GACHA_ITEMS.filter((item) => item.kind === kind && item.rarity !== 'SECRET').length;
+}
+
+/** レア度ごとの数（例：N 30種・R 24種） */
+function itemCountText(kind: ItemKind, rarities: ReadonlyArray<Rarity>): string {
+  return rarities.map((r) => `${RARITY_LABELS[r]} ${countOf(kind, r)}種`).join('・');
+}
+
+/** おそろいの組の例（例：春そろい＝桜 × 桜の輪） */
+function setExamples(count: number): string {
+  return NORMAL_SETS.slice(0, count)
+    .map((set) => {
+      const names = setItemNames(set);
+      return `${set.name}＝${names.aura} × ${names.frame}`;
+    })
+    .join('、');
+}
+
+/** 分類の実績の「名前（称号）」の並び。secretOpen が false なら、シークレットの実績は出さない */
+function achievementTitles(category: AchievementCategory, secretOpen: boolean, filter: (id: string) => boolean = () => true): string {
+  return achievementDefs(ACHIEVEMENT_CONTEXT)
+    .filter((def) => def.category === category && filter(def.id) && (secretOpen || !def.secret))
+    .map((def) => (def.name === def.title ? def.name : `${def.name}（${def.title}）`))
+    .join('、');
 }
 
 /** 季節ピックアップのオーラと枠（例：春＝桜・桜の輪） */
@@ -134,15 +166,18 @@ function joinNumbers(values: ReadonlyArray<number>): string {
 
 /**
  * 使い方の中身（上から順に出す）。
- * secretOpen：シークレットのオーラを1つでも持っているか。持っていない間は、シークレットの名前を出さない（SPEC §8.4）
+ * secretOpen：シークレット（オーラか枠）を1つでも持っているか。持っていない間は、シークレットの名前を出さない（SPEC §8.4）
  */
 export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSection[] {
   const c = GAME_CONFIG;
   const kmPerHour = c.speedKmPerMin * 60;
   const minSessionMin = c.minSessionSec / 60;
   const normalRarities = RARITIES.filter((r) => r !== 'SECRET');
-  const normalAuras = AURAS.filter((a) => a.rarity !== 'SECRET').length;
-  const secretAuras = AURAS.filter((a) => a.rarity === 'SECRET').length;
+  const normalAuras = normalCountOf('aura');
+  const secretAuras = countOf('aura', 'SECRET');
+  const normalFrames = normalCountOf('frame');
+  const secretFrames = countOf('frame', 'SECRET');
+  const secretSets = ITEM_SETS.filter(isSecretSet).length;
   const a = c.achievements;
   const regions = WORLD_SOURCES.regionLists.map((r) => r.region).join('・');
 
@@ -157,10 +192,10 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           '設定を変えたいときは「設定を変えて開始」を押します。下から出るシートで、モード（計時／カウントダウン）・タグ・一言メモを選んで「開始」を押します。シートは、下へなぞる・✕・後ろの暗いところを押すと閉じます。',
           '作業中は、地図の上をキャラが飛びます。休むときは「休憩」、続けるときは「再開」を押します。',
           `終わったら「長押しで終了」を${c.ui.longPressMs / 1000}秒押し続けます。押している間、ボタンの中が金色で満ちていきます。途中で指を離すと取り消しになります。進んだ距離・着いた首都・もらった豆などが出ます。`,
-          '豆を使って、「オーラ」の画面でガチャを引いたり、キャラを解放したりできます。',
+          '豆を使って、「ガチャ」の画面でガチャを引いたり、キャラを解放したりできます。',
         ),
-        text('下の切り替えボタンで「ホーム・オーラ・図鑑・記録・設定」の画面を切り替えます。'),
-        text('作業中・休憩中の画面では、下の切り替えボタンが消えます。左上の「メニュー」から、オーラ・図鑑・記録・設定の画面へ行けます。ほかの画面にいる間は、下に「作業中 ・ 戻る」の帯が出て、押すと作業中の画面に戻ります。'),
+        text('下の切り替えボタンで「ホーム・ガチャ・図鑑・記録・設定」の画面を切り替えます。'),
+        text('作業中・休憩中の画面では、下の切り替えボタンが消えます。左上の「メニュー」から、ガチャ・図鑑・記録・設定の画面へ行けます。ほかの画面にいる間は、下に「作業中 ・ 戻る」の帯が出て、押すと作業中の画面に戻ります。'),
         text('画面の「？」を押すと、短い説明が出ます。'),
       ],
     },
@@ -211,8 +246,8 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
         text('作業中の画面は、地図が画面いっぱいに広がります。右上に現地の天気・気温・時刻、下のパネルに経過時間（カウントダウンなら残り時間）とタグ、「○○まで あと○分」と到着予想時刻、進み具合（例：62% ・ 残り430km）、持っている豆（この作業でたまっている豆は「＋○」）、今日と累計の移動距離が出ます。'),
         heading('旅だより'),
         list(
-          `作業中・休憩中の画面のいちばん下の帯に、旅の知らせが1行ずつ、約${c.ticker.intervalSec}秒ごとに切り替わって出ます（次の首都まで・現地の様子・今日の作業・今週の段位・ガチャ・連続ログイン・季節ピックアップ・この周の何か所目か）。`,
-          `首都に着いた・おみやげを手に入れた・赤道や日付変更線を越えた・天気が変わった、といったできごとがあると、すぐにその知らせになり、頭に「NEW」が付いて${c.ticker.eventRepeat}回続けて出ます。`,
+          `作業中・休憩中の画面のいちばん下の帯に、旅の知らせが1行ずつ、約${c.ticker.intervalSec}秒ごとに切り替わって出ます（次の首都まで・現地の様子・今日の作業・今週の段位・ガチャ・連続ログイン・季節ピックアップ・おそろい・この周の何か所目か）。`,
+          `首都に着いた・おみやげを手に入れた・赤道や日付変更線を越えた・天気が変わった・おそろいになった、といったできごとがあると、すぐにその知らせになり、頭に「NEW」が付いて${c.ticker.eventRepeat}回続けて出ます。`,
           `この${c.ticker.recentAchievementDays}日の間に達成した実績も、ときどき出ます。`,
           'アプリを閉じている間は切り替わりません。開き直すと、その間に起きたできごとから順に出ます。',
         ),
@@ -230,6 +265,7 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           '最後の拡大の大きさと、追いかけているかどうかは、次に作業するときも同じです。',
           '点を押すと、その首都の名前が出ます。何もないところを押すと消えます。',
           '地図の上のキャラは、飛行中の画像を丸く切り抜いて出します（アイコンのような丸）。',
+          'アイコン枠を付けていれば、キャラの丸のまわりに枠が付きます。地図を拡大・縮小しても、キャラの丸と枠の大きさは変わりません。',
         ),
       ],
     },
@@ -273,9 +309,14 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
     },
     {
       id: 'gacha',
-      title: 'ガチャとオーラ',
+      title: 'ガチャ・オーラ・アイコン枠',
       blocks: [
-        text(`「オーラ」の画面で、豆${c.gacha.cost}粒で1回ガチャを引けます。オーラは、作業中にキャラの通った跡に出る、桜や紅葉などの飾りです。`),
+        text(
+          `下の「ガチャ」の画面で、豆${c.gacha.cost}粒で1回ガチャを引けます。上の切り替え「ガチャ／オーラ／枠／キャラ」で、ガチャ・持っているオーラ・持っているアイコン枠・キャラの画面を切り替えます。`,
+        ),
+        text(
+          'ガチャからは、オーラとアイコン枠が出ます。オーラは、作業中にキャラの通った跡に出る、桜や紅葉などの飾りです。アイコン枠は、作業中の地図のキャラの丸と、ホームのアイコンのまわりに付く飾りです。',
+        ),
         text(
           `豆が${c.gacha.cost * 2}粒以上あれば、まとめて最大${c.gacha.multiMax}回引けます（${c.gacha.multiMax}回分の${(c.gacha.cost * c.gacha.multiMax).toLocaleString()}粒に足りないときは、いまの豆で引ける回数分）。値段と確率は、1回ずつ引くのと同じです（おまけや割引はありません）。`,
         ),
@@ -283,30 +324,45 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
         list(
           ...(secretOpen
             ? [
-                `オーラは通常${normalAuras}種（${auraCountText(normalRarities)}）と、シークレット「幻想郷シリーズ」${secretAuras}種です。`,
+                `オーラは通常${normalAuras}種（${itemCountText('aura', normalRarities)}）と、シークレット「幻想郷シリーズ」${secretAuras}種です。`,
+                `アイコン枠は通常${normalFrames}種（${itemCountText('frame', normalRarities)}）と、シークレット${secretFrames}種です。`,
                 'シークレットのうち、まだ持っていないものは、図鑑や交換の一覧で「？？？」と出ます。',
               ]
             : [
-                `オーラは${normalAuras}種（${auraCountText(normalRarities)}）です。`,
-                `確率の表の「${HIDDEN_NAME}」は、まだひみつのオーラです。1つ手に入れると、名前がわかります。`,
+                `オーラは${normalAuras}種（${itemCountText('aura', normalRarities)}）、アイコン枠は${normalFrames}種（${itemCountText('frame', normalRarities)}）です。`,
+                `確率の表の「${HIDDEN_NAME}」は、まだひみつのものです。1つ手に入れると、名前がわかります。`,
               ]),
-          '同じレア度の中では、どれも同じ確率です。',
-          '初めて手に入れたオーラは、何も装備していなければ自動で装備します。「オーラ」の画面で付け替えたり、外したりできます。',
-          '図鑑では、まだ持っていないオーラは影だけを出します。',
+          'まずレア度が決まり、そのレア度のオーラとアイコン枠を合わせた中から1つが出ます。同じレア度の中では、どれも同じ確率です。',
+          '初めて手に入れたオーラ・枠は、その種類のものを何も装備していなければ、自動で装備します。上の「オーラ」「枠」の切り替えで、付け替えたり外したりできます。',
+          'アイコン枠は、どのキャラにも同じ枠が1つ付きます。仮キャラのそらまめには付きません（そらまめを使っている間は、枠を装備していても出ません）。',
+          '動く枠は、ゆっくり回ります。スマホの「視差効果を減らす」（動きを減らす設定）をオンにしていると止まります。西へ飛ぶときも、枠の左右は反対にしません。',
+          '図鑑では、まだ持っていないオーラ・枠は影だけを出します。',
           `豆が${c.gacha.cost}粒に足りないときは、ガチャのボタンの下に、いまの豆とあと何粒かが出ます。`,
         ),
         heading('まとめて引いたとき'),
         list(
-          '引いた分の搭乗券が、裏向きで並びます。券を押すと1枚ずつめくれます。',
+          '引いた分の搭乗券が、裏向きで並びます。券を押すと1枚ずつめくれます。めくった券には「オーラ」「アイコン枠」の札が付きます。',
           '「全部めくる」を押すと、レア度の低い順にめくり、いちばんレア度の高い券が最後になります。上のほうを押すと、すぐに全部めくります。',
-          '同じまとめ引きの中で、同じオーラが2回出たら、2回目はかぶり（かけら）になります。',
-          '何も装備していなければ、そのまとめ引きで初めて手に入れた中で、いちばんレア度の高いオーラを装備します。',
+          '同じまとめ引きの中で、同じものが2回出たら、2回目はかぶり（かけら）になります。',
+          'オーラ・枠それぞれ、何も装備していなければ、そのまとめ引きで初めて手に入れた中で、いちばんレア度の高いものを装備します。',
         ),
         heading('季節ピックアップ'),
         list(
-          `いまいる場所の季節に合ったオーラが、同じレア度のほかのオーラの${c.gacha.seasonalPickupWeight}倍出やすくなります（${pickupText()}）。`,
+          `いまいる場所の季節に合ったオーラと枠が、同じレア度のほかのものの${c.gacha.seasonalPickupWeight}倍出やすくなります（${pickupText()}）。`,
           '北半球では3〜5月が春・6〜8月が夏・9〜11月が秋・12〜2月が冬。南半球では季節が逆になります。月はスマホの日付で決まります。',
           `熱帯（緯度が±${c.tropicLatitude}°の内側）にいるときは、ピックアップはありません。`,
+        ),
+        heading('おそろい'),
+        list(
+          secretOpen
+            ? `同じモチーフのオーラと枠の組が${NORMAL_SETS.length}組と、シークレットの組が${secretSets}組あります（例：${setExamples(2)}）。`
+            : `同じモチーフのオーラと枠の組が${NORMAL_SETS.length}組あります（例：${setExamples(2)}）。`,
+          '組のオーラと枠を両方とも装備すると「おそろい中」になり、旅だよりに「春そろい中：桜 × 桜の輪」、ホームの称号の下に「春そろい中」と出ます。作業中におそろいになったときは、旅だよりにすぐ「春そろい！」と出ます。',
+          'そらまめを使っているときは、おそろいになりません（そらまめには枠が付かないため）。',
+          `おそろい中のまま作業を終えると（${minSessionMin}分以上の記録が残ったとき）、組の名前が称号になります。`,
+          '「オーラ」「枠」の切り替えでは、装備中のものと組になる相手に「おそろい」の札が付きます。札を押すと、組の名前が出ます。',
+          'ガチャやかけらの交換で、ある組のオーラと枠が両方そろうと、結果に「おそろいがそろいました」と出ます。',
+          '図鑑の「装備」の「おそろい」で、組ごとに、持っているかどうかと、称号をもらった日を見られます。',
         ),
       ],
     },
@@ -314,13 +370,14 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
       id: 'fragments',
       title: 'かけらと交換',
       blocks: [
-        text('もう持っているオーラが出たら、かけらになります。かけらを集めると、まだ持っていないオーラを選んで交換できます。'),
+        text('もう持っているオーラ・枠が出たら、かけらになります。かけらを集めると、まだ持っていないオーラ・枠を選んで交換できます。'),
         table(['レア度', 'かぶったときのかけら', '交換に必要なかけら'], fragmentRows(secretOpen)),
         list(
-          'かけらは、どのレア度のオーラの交換にも使えます。',
+          'かけらは、オーラと枠のどちらの交換にも使えます。どのレア度の交換にも使えます。',
+          '交換は、「オーラ」「枠」の切り替えの下の「かけらで交換」から選びます。',
           secretOpen
-            ? `シークレットのうち、まだ持っていないものは「${HIDDEN_NAME}」と出て、交換すると名前がわかります。`
-            : `「${HIDDEN_NAME}」のオーラは、ガチャで1つ手に入れてから、交換の一覧に出ます。`,
+            ? `シークレットのうち、まだ持っていないものは「${HIDDEN_NAME}」と出て、交換すると名前がわかります。オーラ・枠それぞれ、その種類のシークレットを1つ持ってから、交換の一覧に出ます。`
+            : `「${HIDDEN_NAME}」のものは、ガチャで同じ種類（オーラか枠）のものを1つ手に入れてから、交換の一覧に出ます。`,
         ),
       ],
     },
@@ -330,7 +387,7 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
       blocks: [
         list(
           'はじめは、仮キャラ「そらまめ」（羽の生えたコーヒー豆）が飛びます。',
-          '「オーラ」の画面の上の「キャラ」から、好きなキャラを登録できます。画像は自分のスマホから読み込みます。',
+          '「ガチャ」の画面の上の「キャラ」から、好きなキャラを登録できます。画像は自分のスマホから読み込みます。',
           '画像は「飛行中」（必ず登録）・「休憩中」・「到着ポーズ」・「アイコン」の4枚まで。登録していない画像のところには、飛行中の画像が出ます（休憩と到着のハガキはのぞく）。',
           `読み込んだ画像は、長いほうの辺が${c.character.imageMaxPx}px（休憩中の画像は${c.character.restImageMaxPx}px、到着ポーズの画像は${c.character.arrivalImageMaxPx}px）になるように縮めて、このスマホの中だけに保存します。背景が透明な正方形の画像がおすすめです。`,
           '休憩中の画像は、休憩の画面に横長の「休憩のハガキ」として出し、後ろにも同じ画像を大きく広げてぼかして敷きます。横長（3:2）の画像がおすすめです。正方形の画像は、上と下が切れます。',
@@ -361,12 +418,19 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           'おみやげを持ち物に入れるのは、作業を終えたときです。',
           'スタンプ帳には、首都ごとに、初めて着いた日と着いた回数が残ります。',
         ),
+        heading('ハガキの差出人の印'),
+        list(
+          'ハガキの右下には、キャラの丸いアイコンと、着いたときに付けていたアイコン枠を描いた「差出人の印」が出ます（アイコンの画像がなければ、飛行中の画像）。',
+          '着いたときに枠を付けていなかったとき・そらまめだったときは、差出人の印は出ません。',
+          'あとで枠を付け替えても、前のハガキの印は変わりません。この印ができる前のハガキには出ません。',
+          '作業中に着いたときのハガキでは、差出人の印があると、消印をハガキの右上に押します。',
+        ),
         heading('図鑑（下の「図鑑」）'),
         list(
-          'オーラ・おみやげ：持っていないものは、シルエットで出ます。おみやげを押すと、説明・手に入れた日・首都・出典が出ます。',
+          '装備（オーラ／アイコン枠／おそろい）・おみやげ：持っていないものは、シルエットで出ます。おみやげを押すと、説明・手に入れた日・首都・出典が出ます。',
           '地図：着いたことのある首都の国が塗られます。',
           'スタンプ：首都をルートの順に並べ、まだの首都は点線の枠で出ます。',
-          'ハガキ：集めたハガキを新しい順に見られます。',
+          'ハガキ：集めたハガキを新しい順に見られます。旅日記のハガキにも、差出人の印が出ます。',
         ),
       ],
     },
@@ -393,10 +457,17 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           `${categoryLabel('work')}：1日${joinNumbers(a.dayHours)}時間、累計${joinNumbers(a.totalHours)}時間`,
           `${categoryLabel('weather')}：雪の首都に到着、夜に到着（夜間飛行）、雨の日の到着${joinNumbers(a.rainArrivals)}回`,
           `${categoryLabel('rank')}：初めてダイヤ、${joinNumbers(a.goldStreakWeeks)}週連続でゴールド以上`,
+          `${categoryLabel('set')}：おそろいの組ごと（組の名前が称号。例：春そろい）、${achievementTitles('set', secretOpen, (id) => id.startsWith('sets-'))}`,
+          `${categoryLabel('collection')}：${achievementTitles('collection', secretOpen)}${secretOpen ? '' : `、ほかに「${HIDDEN_NAME}」の実績`}`,
         ),
         list(
           '実績を達成すると、称号を1つ選べます。選んだ称号は、ホームのキャラ名の下に出ます。',
           '天気の実績は、天気が取れたハガキだけで数えます。',
+          'おそろいの実績は、おそろい中のまま作業を終えた記録で数えます。この実績ができる前の記録は数えません。',
+          'コレクションの実績は、ガチャで出たものも、かけらで交換したものも数えます。達成した日は、条件のうち最後の1つを手に入れた日です。ガチャ・交換で達成したときは、その結果に「実績達成！」と出ます。',
+          secretOpen
+            ? 'シークレットに関わる実績も、名前と条件が出ています。'
+            : `「${HIDDEN_NAME}」の実績は、ひみつのものを1つ手に入れると、名前と条件がわかります。`,
         ),
       ],
     },

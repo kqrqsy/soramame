@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { AURAS } from '../data/auras';
+import { GACHA_ITEMS } from '../data/gachaItems';
 import {
   aboutHours,
   beanRows,
@@ -243,5 +244,51 @@ describe('使い方の、まとめ引き（DESIGN.md §11.1）', () => {
   it('結果の券は、押すとめくれ、「全部めくる」ではいちばんレア度の高い券が最後になることを書く', () => {
     expect(text).toContain('「全部めくる」');
     expect(text).toContain('いちばんレア度の高い券が最後');
+  });
+});
+
+describe('使い方の、アイコン枠・おそろい・コレクション（DESIGN-UPDATE-2・3）', () => {
+  const closed = allText(false);
+  const open = allText(true);
+  const titles = guideSections({ secretOpen: false }).map((s) => s.title);
+
+  it('見出しは「ガチャ・オーラ・アイコン枠」', () => {
+    expect(titles).toContain('ガチャ・オーラ・アイコン枠');
+  });
+
+  it('下のタブは「ガチャ」で、上の切り替えは「ガチャ／オーラ／枠／キャラ」。古い「オーラ」の画面という書き方は残さない', () => {
+    expect(closed).toContain('ホーム・ガチャ・図鑑・記録・設定');
+    expect(closed).toContain('「ガチャ／オーラ／枠／キャラ」');
+    expect(closed).not.toContain('「オーラ」の画面');
+    expect(closed).not.toContain('ホーム・オーラ・図鑑');
+  });
+
+  it('枠の数はデータから出し、そらまめには付かないことを書く', () => {
+    const normalFrames = GACHA_ITEMS.filter((item) => item.kind === 'frame' && item.rarity !== 'SECRET').length;
+    expect(closed).toContain(`アイコン枠は${normalFrames}種`);
+    expect(closed).toContain('そらまめには付きません');
+  });
+
+  it('おそろい：組の例・そらまめでは数えないこと・作業を終えると称号', () => {
+    expect(closed).toContain('春そろい');
+    expect(closed).toContain('そらまめを使っているときは、おそろいになりません');
+    expect(closed).toContain('作業を終えると');
+  });
+
+  it('記録・段位・実績に、おそろいとコレクションの実績を書く', () => {
+    expect(closed).toContain('おそろい上手');
+    expect(closed).toContain('コレクション');
+    expect(closed).toContain('N全種');
+    expect(closed).toContain('そらまめ大図鑑');
+  });
+
+  it('シークレットを持つまでは、シークレットのコレクションの実績の名前を出さない', () => {
+    expect(closed).not.toContain('幻想の旅人');
+    expect(open).toContain('幻想の旅人');
+    expect(open).toContain('結界の番人');
+  });
+
+  it('ハガキの差出人の印を書く', () => {
+    expect(closed).toContain('差出人の印');
   });
 });

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useOwnedAuras } from '../hooks/useAuras';
+import { useOwnedItemIds } from '../hooks/useAuras';
 import { ownsSecret } from '../lib/gacha';
 import { guideSections, type GuideBlock } from '../lib/guide';
 
@@ -13,9 +13,9 @@ interface Props {
  * 見出しを押すと、その見出しの説明が開く。中身と数字は src/lib/guide.ts で作る
  */
 export function GuideScreen({ onBack }: Props) {
-  const owned = useOwnedAuras();
-  // シークレットを1つも持っていない間は、使い方にもシークレットの名前を出さない（SPEC §8.4）
-  const secretOpen = ownsSecret(new Set((owned ?? []).map((row) => row.id)));
+  const ownedIds = useOwnedItemIds();
+  // シークレット（オーラ・枠どちらでも）を1つも持っていない間は、使い方にもシークレットの名前を出さない（SPEC §8.4）
+  const secretOpen = ownsSecret(ownedIds ?? new Set<string>());
   const sections = useMemo(() => guideSections({ secretOpen }), [secretOpen]);
 
   return (
