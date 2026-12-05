@@ -162,10 +162,17 @@ describe('使い方の中身', () => {
 describe('使い方の地図と休憩中の画像（SPEC §13.2〜§13.4）', () => {
   const text = allText(false);
 
-  it('地図の拡大・縮小の4つの段階と、点を押すと首都の名前が出ることを書く', () => {
-    for (const label of ['近く', '区間', '広く', '世界']) expect(text).toContain(label);
-    expect(text).toContain('「＋」「－」');
+  it('地図は指で動かし（ピンチ・なぞる）、「現在地」「区間」のボタンがあり、点を押すと首都の名前が出ることを書く（DESIGN.md §11.2）', () => {
+    expect(text).toContain('2本の指で広げる・狭める');
+    expect(text).toContain('1本の指でなぞる');
+    expect(text).toContain('「現在地」');
+    expect(text).toContain('「区間」');
     expect(text).toContain('点を押すと、その首都の名前');
+    expect(text).not.toContain('「＋」「－」');
+  });
+
+  it('いちばん拡大すると、画面の横幅が約40km（gameConfig から）', () => {
+    expect(text).toContain(`約${GAME_CONFIG.map.gesture.maxZoomWidthKm}km`);
   });
 
   it('休憩中の画像は横長（3:2）がおすすめで、1024pxまで保存することを書く', () => {

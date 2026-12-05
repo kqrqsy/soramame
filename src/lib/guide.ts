@@ -10,7 +10,6 @@ import { ACHIEVEMENT_CATEGORIES, type AchievementCategory } from './achievements
 import { unlockCost } from './character';
 import { formatKm, formatPercent } from './format';
 import { pickupAura } from './gacha';
-import { MAP_ZOOM_LABELS, MAP_ZOOM_LEVELS } from './mapZoom';
 import { RANKS } from './rank';
 import { heatmapLegendLabels } from './stats';
 import { SKY_LABELS, WEATHER_LABELS } from './weather';
@@ -222,13 +221,13 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           '作業中・休憩中は、スマホの画面が自動で消えないようにします（できない機種もあります）。',
           '設定の「作業中は画面を消さない」をオフにすると、いつもどおり画面が消えます。',
         ),
-        heading('作業中の地図（拡大・縮小）'),
+        heading('作業中の地図（指で動かす）'),
         list(
-          `地図の右はしの「＋」「－」で、地図を「${MAP_ZOOM_LEVELS.map((level) => MAP_ZOOM_LABELS[level]).join('・')}」の${MAP_ZOOM_LEVELS.length}段階に切り替えられます。選んだ段階は、次に作業するときも同じです。`,
-          `近く：キャラのまわり（横幅 約${num(c.map.zoom.closeKm)}km）を大きく映します。キャラとオーラが${c.map.zoom.closeScale}倍になり、キャラが進んでいくのがよく見えます。キャラが地図の端に近づくと、キャラが真ん中になるように描き直します。`,
-          '区間：出発した首都と次の首都が収まる地図です（はじめはこれ）。',
-          `広く：キャラのまわり（横幅 約${num(c.map.zoom.wideKm)}km）を映します。近くにある首都が点で出ます。`,
-          '世界：地球全体を映します。ルートの首都がすべて点で出ます。',
+          `2本の指で広げる・狭める（ピンチ）と、地図を拡大・縮小できます。いちばん縮小すると地球全体、いちばん拡大すると画面の横幅が約${num(c.map.gesture.maxZoomWidthKm)}kmです。`,
+          '1本の指でなぞると、地図を動かせます。2回続けて押しても、地図は何もしません。',
+          'はじめは、キャラがいつも地図の真ん中にいるように追いかけます。ピンチで拡大・縮小しても、キャラを真ん中にしたままです。地図をなぞると、追いかけるのをやめて、その場所にとどまります。',
+          '地図の右はしの丸いボタン：「現在地」を押すと、キャラのところへ戻って、また追いかけます（追いかけている間は金色）。「区間」を押すと、出発した首都と次の首都が両方入る大きさにして、キャラを追いかけます。',
+          '最後の拡大の大きさと、追いかけているかどうかは、次に作業するときも同じです。',
           '点を押すと、その首都の名前が出ます。何もないところを押すと消えます。',
           '地図の上のキャラは、飛行中の画像を丸く切り抜いて出します（アイコンのような丸）。',
         ),

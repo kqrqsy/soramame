@@ -1,13 +1,15 @@
 /**
  * 各種設定の読み書き（SPEC §19 settings）
  */
-import { DEFAULT_MAP_ZOOM, isMapZoomLevel, type MapZoomLevel } from '../lib/mapZoom';
+import { parseMapView, type SavedMapView } from '../lib/mapGesture';
 import { parseLastStart, type LastStart } from '../lib/quickStart';
 import { DEFAULT_TEXT_SCALE, isTextScale, type TextScale } from '../lib/textScale';
 import { db } from './db';
 
 const LAST_COUNTDOWN_MINUTES = 'lastCountdownMinutes';
-const MAP_ZOOM_LEVEL = 'mapZoomLevel';
+const MAP_VIEW = 'mapView';
+/** 前の版の地図の段階（＋／－のボタン）。もう使わないので、読み込んだら捨てる */
+const OLD_MAP_ZOOM_LEVEL = 'mapZoomLevel';
 const LAST_START = 'lastStart';
 const KEEP_SCREEN_ON = 'keepScreenOn';
 const TICKER_SEEN = 'tickerSeen';
@@ -24,15 +26,20 @@ export async function setLastCountdownMinutes(minutes: number): Promise<void> {
   await db.settings.put({ key: LAST_COUNTDOWN_MINUTES, value: minutes });
 }
 
-/** 作業中の地図の段階（SPEC §13.2）。まだ選んでいない・保存した値がおかしいときは「区間」 */
-export async function getMapZoomLevel(): Promise<MapZoomLevel> {
-  const row = await db.settings.get(MAP_ZOOM_LEVEL);
-  return isMapZoomLevel(row?.value) ? row.value : DEFAULT_MAP_ZOOM;
+/**
+ * 作業中の地図の見え方（拡大率と、キャラを追いかけるか。DESIGN.md §11.2）。
+ * まだ保存していない・保存した値がおかしいときは null（「区間」の大きさで追いかけて始める）。
+ * 前の版の mapZoomLevel が残っていたら、ここで捨てる
+ */
+export async function getMapView(): Promise<SavedMapView | null> {
+  const [row, old] = await Promise.all([db.settings.get(MAP_VIEW), db.settings.get(OLD_MAP_ZOOM_LEVEL)]);
+  if (old) await db.settings.delete(OLD_MAP_ZOOM_LEVEL);
+  return parseMapView(row?.value);
 }
 
-/** 作業中の地図の段階を保存する（次に作業するときも使う） */
-export async function setMapZoomLevel(level: MapZoomLevel): Promise<void> {
-  await db.settings.put({ key: MAP_ZOOM_LEVEL, value: level });
+/** 作業中の地図の見え方を保存する（次に作業するときも使う） */
+export async function setMapView(view: SavedMapView): Promise<void> {
+  await db.settings.put({ key: MAP_VIEW, value: { k: view.k, follow: view.follow } });
 }
 
 /** 前回の作業の設定（モード・時間・タグ。DESIGN.md §4.1）。まだ一度も作業していなければ null */

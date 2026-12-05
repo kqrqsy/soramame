@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { AuraEffect } from '../data/auras';
-import { createParticleSystem, particleAlpha, stepParticles, type Emitter } from './particles';
+import { createParticleSystem, particleAlpha, remapParticles, stepParticles, type Emitter } from './particles';
 
 const MAX = GAME_CONFIG.aura.maxParticles;
 const STEP = GAME_CONFIG.aura.maxStepSec;
@@ -127,5 +127,21 @@ describe('particleAlpha（粒の濃さ）', () => {
 
   it('オーラごとの濃さ（alpha）をかける', () => {
     expect(particleAlpha({ age: life * 0.5, life }, 0.4)).toBeCloseTo(0.4);
+  });
+});
+
+describe('remapParticles（地図を拡大・移動したとき、粒も地図といっしょに動かす。DESIGN.md §11.2）', () => {
+  it('粒の位置を、前の変換から新しい変換に移す（大きさは変えない）', () => {
+    const system = createParticleSystem();
+    run(system, effect({ rate: 50 }), { x: 100, y: 60, dirX: 1, dirY: 0 }, STEP, 2);
+    const before = system.particles.map((p) => ({ x: p.x, y: p.y, size: p.size }));
+    expect(before.length).toBeGreaterThan(0);
+    remapParticles(system, { k: 2, x: 10, y: 20 }, { k: 4, x: -30, y: 5 });
+    system.particles.forEach((p, i) => {
+      const base = { x: (before[i]!.x - 10) / 2, y: (before[i]!.y - 20) / 2 };
+      expect(p.x).toBeCloseTo(base.x * 4 - 30, 9);
+      expect(p.y).toBeCloseTo(base.y * 4 + 5, 9);
+      expect(p.size).toBe(before[i]!.size);
+    });
   });
 });

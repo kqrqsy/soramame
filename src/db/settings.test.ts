@@ -1,30 +1,37 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from './db';
-import { getMapZoomLevel, setMapZoomLevel } from './settings';
+import { getMapView, setMapView } from './settings';
+import { scaleExtent } from '../lib/mapGesture';
 
 beforeEach(async () => {
   await db.delete();
   await db.open();
 });
 
-describe('地図の段階の保存（SPEC §13.2）', () => {
-  it('まだ選んでいなければ「区間」', async () => {
-    expect(await getMapZoomLevel()).toBe('segment');
+describe('地図の見え方の保存（settings の mapView。DESIGN.md §11.2）', () => {
+  it('まだ保存していなければ null（「区間」の大きさで、追いかけて始める）', async () => {
+    expect(await getMapView()).toBeNull();
   });
 
-  it('選んだ段階を覚えておく', async () => {
-    await setMapZoomLevel('close');
-    expect(await getMapZoomLevel()).toBe('close');
-    await setMapZoomLevel('world');
-    expect(await getMapZoomLevel()).toBe('world');
+  it('拡大率と「追いかける」かどうかを保存し、読み直せる', async () => {
+    await setMapView({ k: 42.5, follow: false });
+    expect(await getMapView()).toEqual({ k: 42.5, follow: false });
+    await setMapView({ k: 3, follow: true });
+    expect(await getMapView()).toEqual({ k: 3, follow: true });
   });
 
-  it('保存した値が段階でなければ（古い値・壊れた値）、「区間」に戻す', async () => {
-    await db.settings.put({ key: 'mapZoomLevel', value: 'zoom-9' });
-    expect(await getMapZoomLevel()).toBe('segment');
-    await db.settings.put({ key: 'mapZoomLevel', value: 3 });
-    expect(await getMapZoomLevel()).toBe('segment');
+  it('古い mapZoomLevel があっても壊れない（読み込んだら捨てる）', async () => {
+    await db.settings.put({ key: 'mapZoomLevel', value: 'close' });
+    expect(await getMapView()).toBeNull();
+    expect(await db.settings.get('mapZoomLevel')).toBeUndefined();
+  });
+
+  it('保存した値がおかしければ null。拡大率は範囲の中にする', async () => {
+    await db.settings.put({ key: 'mapView', value: 'segment' });
+    expect(await getMapView()).toBeNull();
+    await db.settings.put({ key: 'mapView', value: { k: 1e9, follow: true } });
+    expect(await getMapView()).toEqual({ k: scaleExtent()[1], follow: true });
   });
 });
 

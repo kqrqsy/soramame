@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { Aura, AuraEffect, ShapeKind } from '../data/auras';
-import { createParticleSystem, particleAlpha, stepParticles, type Emitter } from '../lib/particles';
+import { createParticleSystem, particleAlpha, remapParticles, stepParticles, type Emitter, type ParticleView } from '../lib/particles';
 import { drawParticle } from './auraShapes';
 import { beginFrame, fitCanvas, prefersReducedMotion } from './canvasUtils';
 
@@ -16,6 +16,11 @@ interface Props {
   height: number;
   /** 粒が出る場所（キャラの位置と進む向き）。null なら新しい粒を出さない */
   emitter: Emitter | null;
+  /**
+   * 地図の変換（作業中の地図だけ。DESIGN.md §11.2）。変わったら、出ている粒も地図といっしょに動かす。
+   * 粒の大きさは変えない
+   */
+  view?: ParticleView;
   className?: string;
 }
 
@@ -24,13 +29,18 @@ interface Props {
  * 画面の描き直しには requestAnimationFrame を使う（見た目の動きのためだけ。時間の計算には使わない）。
  * アプリが裏にあるあいだは止まり、戻ったときも粒が一気に出ないよう、1回に進める時間に上限がある。
  */
-export function AuraCanvas({ effect, width, height, emitter, className }: Props) {
+export function AuraCanvas({ effect, width, height, emitter, view, className }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // キャラの位置は描き直しのたびに変わるので、アニメーションを止めずに最新の値を読めるよう ref に入れる
   const emitterRef = useRef(emitter);
+  const viewRef = useRef(view);
   useEffect(() => {
     emitterRef.current = emitter;
+    viewRef.current = view;
   });
+  // 動きを減らす設定のときは、キャラが動いたり地図を動かしたりしたら、止まった絵を描き直す
+  const still = prefersReducedMotion();
+  const stillKey = still && emitter ? `${Math.round(emitter.x)},${Math.round(emitter.y)}` : '';
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -63,9 +73,16 @@ export function AuraCanvas({ effect, width, height, emitter, className }: Props)
 
     let frame = 0;
     let last: number | null = null;
+    // 粒の位置の元にした地図の変換。地図が動いたら、粒もいっしょに動かす
+    let applied = viewRef.current;
     const tick = (time: number) => {
       const dt = last === null ? 0 : (time - last) / 1000;
       last = time;
+      const nextView = viewRef.current;
+      if (applied && nextView && (applied.k !== nextView.k || applied.x !== nextView.x || applied.y !== nextView.y)) {
+        remapParticles(system, applied, nextView);
+      }
+      applied = nextView;
       const at = emitterRef.current;
       if (at) stepParticles(system, effect, at, dt, Math.random);
       draw();
@@ -73,7 +90,7 @@ export function AuraCanvas({ effect, width, height, emitter, className }: Props)
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [effect, width, height]);
+  }, [effect, width, height, stillKey]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

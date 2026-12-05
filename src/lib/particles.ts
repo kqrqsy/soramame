@@ -232,3 +232,22 @@ export function particleAlpha(p: Pick<Particle, 'age' | 'life'>, maxAlpha: numbe
   else if (t > 1 - CONFIG.fadeOutRatio) a = (1 - t) / CONFIG.fadeOutRatio;
   return Math.max(0, Math.min(1, a)) * maxAlpha;
 }
+
+/** 地図の変換（画面の上の位置 = 基準の地図の位置 × k + (x, y)。lib/mapGesture.ts の ViewTransform と同じ形） */
+export interface ParticleView {
+  k: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * 地図を拡大・移動したとき、出ている粒を地図といっしょに動かす（DESIGN.md §11.2）。
+ * 位置だけを前の変換から新しい変換に移し、粒の大きさ・速さは変えない
+ */
+export function remapParticles(system: ParticleSystem, from: ParticleView, to: ParticleView): void {
+  const ratio = to.k / from.k;
+  for (const p of system.particles) {
+    p.x = (p.x - from.x) * ratio + to.x;
+    p.y = (p.y - from.y) * ratio + to.y;
+  }
+}
