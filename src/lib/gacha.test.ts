@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
-import { AURAS, RARITIES, type Rarity } from '../data/auras';
+import { RARITIES, type Rarity } from '../data/auras';
+import { GACHA_ITEMS, gachaItemById, itemsOf, type GachaItem } from '../data/gachaItems';
 import {
   autoEquipChoice,
   batchSummary,
   batchSummaryText,
   drawGacha,
   drawGachaBatch,
+  duplicateFragments,
   exchangeBlocker,
   exchangeCost,
   exchangeTargets,
@@ -14,9 +16,12 @@ import {
   multiPullCount,
   multiPullLabel,
   ownsSecret,
-  pickAuraOfRarity,
+  pickItemOfRarity,
   pickRarity,
-  pickupAura,
+  pickupItems,
+  pickupLabel,
+  rarityContents,
+  rarityContentsText,
   revealAllOrder,
   resolveDraw,
   seasonAt,
@@ -33,29 +38,42 @@ function scripted(...values: number[]) {
   return () => values[i++]!;
 }
 
+/** そのレア度のオーラと枠を合わせた ID（抽選の並び） */
 function idsOf(rarity: Rarity): string[] {
-  return AURAS.filter((a) => a.rarity === rarity).map((a) => a.id);
+  return GACHA_ITEMS.filter((item) => item.rarity === rarity).map((item) => item.id);
 }
 
-describe('オーラの一覧（SPEC §8.1・§8.4）', () => {
-  it('N 15・R 12・SR 8・SSR 5・シークレット 8', () => {
-    expect(idsOf('N')).toHaveLength(15);
-    expect(idsOf('R')).toHaveLength(12);
-    expect(idsOf('SR')).toHaveLength(8);
-    expect(idsOf('SSR')).toHaveLength(5);
-    expect(idsOf('SECRET')).toHaveLength(8);
-  });
+const item = (id: string): GachaItem => gachaItemById(id)!;
 
-  it('ID と名前は重ならない', () => {
-    expect(new Set(AURAS.map((a) => a.id)).size).toBe(AURAS.length);
-    expect(new Set(AURAS.map((a) => a.name)).size).toBe(AURAS.length);
+describe('季節ピックアップ（SPEC §7.4・DESIGN-UPDATE-2 §5）', () => {
+  it('春＝桜・桜の輪、夏＝蛍・朝顔の輪、秋＝紅葉・紅葉の輪、冬＝雪の結晶・雪の輪', () => {
+    expect(pickupItems('spring').map((i) => i.name)).toEqual(['桜', '桜の輪']);
+    expect(pickupItems('summer').map((i) => i.name)).toEqual(['蛍', '朝顔の輪']);
+    expect(pickupItems('autumn').map((i) => i.name)).toEqual(['紅葉', '紅葉の輪']);
+    expect(pickupItems('winter').map((i) => i.name)).toEqual(['雪の結晶', '雪の輪']);
+    expect(pickupItems('winter').map((i) => i.kind)).toEqual(['aura', 'frame']);
   });
+});
 
-  it('季節ピックアップは 春＝桜・夏＝蛍・秋＝紅葉・冬＝雪の結晶（SPEC §7.4）', () => {
-    expect(pickupAura('spring')?.name).toBe('桜');
-    expect(pickupAura('summer')?.name).toBe('蛍');
-    expect(pickupAura('autumn')?.name).toBe('紅葉');
-    expect(pickupAura('winter')?.name).toBe('雪の結晶');
+describe('pickupLabel（季節ピックアップの表示。DESIGN-UPDATE-2 §5）', () => {
+  it('オーラと枠の両方の名前を「」でくくって並べる', () => {
+    expect(pickupLabel('winter')).toBe('「雪の結晶」「雪の輪」');
+    expect(pickupLabel('summer')).toBe('「蛍」「朝顔の輪」');
+  });
+});
+
+describe('rarityContentsText（出る確率の表の「オーラ○種・枠○種」）', () => {
+  it('レア度ごとの数を文にする', () => {
+    expect(rarityContentsText('N')).toBe('オーラ30種・枠8種');
+    expect(rarityContentsText('SECRET')).toBe('オーラ12種・枠4種');
+  });
+});
+
+describe('rarityContents（出る確率の表の「オーラ○種・枠○種」。DESIGN-UPDATE-2 §6.2）', () => {
+  it('レア度ごとの、オーラと枠の数', () => {
+    expect(rarityContents('N')).toEqual({ aura: 30, frame: 8 });
+    expect(rarityContents('SSR')).toEqual({ aura: 10, frame: 3 });
+    expect(rarityContents('SECRET')).toEqual({ aura: 12, frame: 4 });
   });
 });
 
@@ -82,45 +100,71 @@ describe('pickRarity（排出率。SPEC §7.2）', () => {
   });
 });
 
-describe('pickAuraOfRarity（同じレア度の中から1つ選ぶ）', () => {
-  function countPicks(rarity: Rarity, n: number, season: Parameters<typeof pickAuraOfRarity>[2]) {
+describe('pickItemOfRarity（同じレア度のオーラと枠を合わせた中から1つ選ぶ。DESIGN-UPDATE-2 §1.2）', () => {
+  function countPicks(rarity: Rarity, n: number, season: Parameters<typeof pickItemOfRarity>[2]) {
     const counts = new Map<string, number>();
     for (const r of evenly(n)) {
-      const aura = pickAuraOfRarity(rarity, r, season);
-      expect(aura.rarity).toBe(rarity);
-      counts.set(aura.id, (counts.get(aura.id) ?? 0) + 1);
+      const picked = pickItemOfRarity(rarity, r, season);
+      expect(picked.rarity).toBe(rarity);
+      counts.set(picked.id, (counts.get(picked.id) ?? 0) + 1);
     }
     return counts;
   }
 
-  it('季節ピックアップがなければ均等', () => {
-    const counts = countPicks('N', 1500, null);
-    for (const id of idsOf('N')) expect(counts.get(id)).toBe(100);
+  it('季節ピックアップがなければ、オーラも枠も均等（N は 38種）', () => {
+    const ids = idsOf('N');
+    expect(ids).toHaveLength(38);
+    const counts = countPicks('N', ids.length * 100, null);
+    for (const id of ids) expect(counts.get(id), id).toBe(100);
+    expect(ids.filter((id) => item(id).kind === 'frame')).toHaveLength(8);
   });
 
-  it('季節ピックアップのオーラは重み3倍（春なら桜）', () => {
+  it('季節ピックアップは、オーラと枠の両方の重みが3倍（春なら桜と桜の輪）', () => {
     const weight = GAME_CONFIG.gacha.seasonalPickupWeight;
-    const others = idsOf('R').length - 1;
-    const counts = countPicks('R', (others + weight) * 1000, 'spring');
-    expect(counts.get('cherry-blossoms')).toBe(weight * 1000);
-    for (const id of idsOf('R').filter((id) => id !== 'cherry-blossoms')) expect(counts.get(id)).toBe(1000);
+    const ids = idsOf('R');
+    const others = ids.length - 2;
+    const counts = countPicks('R', (others + weight * 2) * 100, 'spring');
+    expect(counts.get('cherry-blossoms')).toBe(weight * 100);
+    expect(counts.get('frame-sakura')).toBe(weight * 100);
+    for (const id of ids.filter((id) => id !== 'cherry-blossoms' && id !== 'frame-sakura')) expect(counts.get(id), id).toBe(100);
+  });
+
+  it('夏は、蛍と朝顔の輪が3倍（朝顔のオーラはふつう）', () => {
+    const weight = GAME_CONFIG.gacha.seasonalPickupWeight;
+    const ids = idsOf('R');
+    const counts = countPicks('R', (ids.length - 2 + weight * 2) * 100, 'summer');
+    expect(counts.get('fireflies')).toBe(weight * 100);
+    expect(counts.get('frame-morning-glory')).toBe(weight * 100);
+    expect(counts.get('morning-glories')).toBe(100);
   });
 
   it('ピックアップの対象がないレア度は、季節があっても均等', () => {
-    const counts = countPicks('SR', 800, 'winter');
-    for (const id of idsOf('SR')) expect(counts.get(id)).toBe(100);
+    const ids = idsOf('SR');
+    const counts = countPicks('SR', ids.length * 100, 'winter');
+    for (const id of ids) expect(counts.get(id)).toBe(100);
   });
 
-  it('シークレット8種も均等', () => {
-    const counts = countPicks('SECRET', 800, 'summer');
-    for (const id of idsOf('SECRET')) expect(counts.get(id)).toBe(100);
+  it('シークレット16種（オーラ12・枠4）も均等', () => {
+    const ids = idsOf('SECRET');
+    expect(ids).toHaveLength(16);
+    const counts = countPicks('SECRET', 1600, 'summer');
+    for (const id of ids) expect(counts.get(id)).toBe(100);
+  });
+
+  it('1回で枠が出る確率は、約22.5%（DESIGN-UPDATE-2 §1.2。季節ピックアップなし）', () => {
+    const frameShare = RARITIES.reduce((sum, rarity) => {
+      const c = rarityContents(rarity);
+      return sum + GAME_CONFIG.gacha.rates[rarity] * (c.frame / (c.aura + c.frame));
+    }, 0);
+    expect(frameShare).toBeCloseTo(0.225, 2);
   });
 });
 
 describe('drawGacha（1回引く）', () => {
-  it('1つ目の乱数でレア度、2つ目の乱数でオーラを決める', () => {
+  it('1つ目の乱数でレア度、2つ目の乱数でオーラか枠を決める', () => {
     expect(drawGacha(scripted(0.995, 0), null).id).toBe(idsOf('SECRET')[0]);
     expect(drawGacha(scripted(0.5, 0.999), null).id).toBe(idsOf('N').at(-1));
+    expect(drawGacha(scripted(0.5, 0.999), null).kind).toBe('frame');
   });
 });
 
@@ -154,58 +198,83 @@ describe('seasonAt（現在地の季節。SPEC §7.4）', () => {
 });
 
 describe('resolveDraw（新しく手に入ったか、かぶったか。SPEC §7.3）', () => {
-  it('持っていなければ新しいオーラで、かけらは0', () => {
-    const aura = AURAS.find((a) => a.rarity === 'SR')!;
-    expect(resolveDraw(aura, new Set())).toEqual({ aura, isNew: true, fragments: 0 });
+  it('持っていなければ新しく手に入れたもので、かけらは0', () => {
+    const sr = itemsOf('frame', 'SR')[0]!;
+    expect(resolveDraw(sr, new Set())).toEqual({ item: sr, isNew: true, fragments: 0 });
   });
 
-  it('かぶったら、レア度に応じたかけらになる（シークレットは30）', () => {
+  it('かぶったら、レア度に応じたかけらになる。オーラと枠で同じ（シークレットは30）', () => {
     for (const rarity of RARITIES) {
-      const aura = AURAS.find((a) => a.rarity === rarity)!;
-      expect(resolveDraw(aura, new Set([aura.id]))).toEqual({
-        aura,
-        isNew: false,
-        fragments: GAME_CONFIG.fragments.onDuplicate[rarity],
-      });
+      for (const kind of ['aura', 'frame'] as const) {
+        const it = itemsOf(kind, rarity)[0]!;
+        expect(resolveDraw(it, new Set([it.id]))).toEqual({
+          item: it,
+          isNew: false,
+          fragments: GAME_CONFIG.fragments.onDuplicate[rarity] * GAME_CONFIG.fragments.duplicateMultiplier,
+        });
+      }
     }
+  });
+
+  it('duplicateFragments：かぶったときのかけらに、duplicateMultiplier を掛ける', () => {
+    expect(GAME_CONFIG.fragments.duplicateMultiplier).toBe(1);
+    expect(duplicateFragments('SR', 1)).toBe(GAME_CONFIG.fragments.onDuplicate.SR);
+    expect(duplicateFragments('SR', 2)).toBe(GAME_CONFIG.fragments.onDuplicate.SR * 2);
+    expect(duplicateFragments('N', 2)).toBe(2);
   });
 });
 
-describe('交換（SPEC §7.3）', () => {
-  const firstSecret = AURAS.find((a) => a.rarity === 'SECRET')!;
-  const secondSecret = AURAS.filter((a) => a.rarity === 'SECRET')[1]!;
-  const anN = AURAS.find((a) => a.rarity === 'N')!;
+describe('交換（SPEC §7.3。かけらはオーラと枠で共通）', () => {
+  const secretAuras = itemsOf('aura', 'SECRET');
+  const secretFrames = itemsOf('frame', 'SECRET');
+  const anN = itemsOf('aura', 'N')[0]!;
+  const aFrame = itemsOf('frame', 'R')[0]!;
 
-  it('交換に必要なかけらはレア度ごとに決まっている（シークレットは300）', () => {
+  it('交換に必要なかけらはレア度ごとに決まっている（オーラも枠も。シークレットは300）', () => {
     for (const rarity of RARITIES) {
-      const aura = AURAS.find((a) => a.rarity === rarity)!;
-      expect(exchangeCost(aura)).toBe(GAME_CONFIG.fragments.exchangeCost[rarity]);
+      expect(exchangeCost(itemsOf('aura', rarity)[0]!)).toBe(GAME_CONFIG.fragments.exchangeCost[rarity]);
+      expect(exchangeCost(itemsOf('frame', rarity)[0]!)).toBe(GAME_CONFIG.fragments.exchangeCost[rarity]);
     }
   });
 
   it('シークレットを1つも持っていない間は、交換の一覧にシークレットを出さない', () => {
     const owned = new Set([anN.id]);
     expect(ownsSecret(owned)).toBe(false);
-    const targets = exchangeTargets(owned);
-    expect(targets.some((a) => a.rarity === 'SECRET')).toBe(false);
-    expect(targets.some((a) => a.id === anN.id)).toBe(false); // 持っているものも出さない
-    expect(targets).toHaveLength(AURAS.length - 8 - 1);
+    const auras = exchangeTargets(owned, 'aura');
+    expect(auras.some((a) => a.rarity === 'SECRET')).toBe(false);
+    expect(auras.some((a) => a.id === anN.id)).toBe(false); // 持っているものも出さない
+    expect(auras).toHaveLength(80 - 1);
+    expect(exchangeTargets(owned, 'frame')).toHaveLength(24);
+    expect(exchangeTargets(owned, 'frame').every((f) => f.kind === 'frame')).toBe(true);
   });
 
-  it('シークレットを1つ持つと、まだ持っていないシークレットも交換できる', () => {
-    const owned = new Set([firstSecret.id]);
+  it('シークレットのオーラを1つ持つと、まだ持っていないシークレットのオーラも交換できる（枠のシークレットは、枠を1つ持つまで出ない）', () => {
+    const owned = new Set([secretAuras[0]!.id]);
     expect(ownsSecret(owned)).toBe(true);
-    const targets = exchangeTargets(owned);
-    expect(targets.some((a) => a.id === secondSecret.id)).toBe(true);
-    expect(targets.some((a) => a.id === firstSecret.id)).toBe(false);
+    expect(ownsSecret(owned, 'aura')).toBe(true);
+    expect(ownsSecret(owned, 'frame')).toBe(false);
+    const auras = exchangeTargets(owned, 'aura');
+    expect(auras.some((a) => a.id === secretAuras[1]!.id)).toBe(true);
+    expect(auras.some((a) => a.id === secretAuras[0]!.id)).toBe(false);
+    expect(exchangeTargets(owned, 'frame').some((f) => f.rarity === 'SECRET')).toBe(false);
+  });
+
+  it('シークレットの枠を1つ持つと、ほかのシークレットの枠も交換できる', () => {
+    const owned = new Set([secretFrames[0]!.id]);
+    expect(ownsSecret(owned, 'frame')).toBe(true);
+    expect(ownsSecret(owned, 'aura')).toBe(false);
+    expect(exchangeTargets(owned, 'frame').filter((f) => f.rarity === 'SECRET')).toHaveLength(3);
   });
 
   it('交換できない理由：持っている／まだ出ていない／かけらが足りない', () => {
+    const secondSecret = secretAuras[1]!;
     expect(exchangeBlocker(anN, new Set([anN.id]), 999)).toBe('owned');
     expect(exchangeBlocker(secondSecret, new Set(), 999)).toBe('hidden');
+    expect(exchangeBlocker(secretFrames[1]!, new Set([secretAuras[0]!.id]), 999)).toBe('hidden');
     expect(exchangeBlocker(anN, new Set(), exchangeCost(anN) - 1)).toBe('notEnough');
     expect(exchangeBlocker(anN, new Set(), exchangeCost(anN))).toBeNull();
-    expect(exchangeBlocker(secondSecret, new Set([firstSecret.id]), exchangeCost(secondSecret))).toBeNull();
+    expect(exchangeBlocker(aFrame, new Set(), exchangeCost(aFrame))).toBeNull();
+    expect(exchangeBlocker(secondSecret, new Set([secretAuras[0]!.id]), exchangeCost(secondSecret))).toBeNull();
   });
 });
 
@@ -228,66 +297,64 @@ describe('multiPullCount（いまの豆で、まとめて引ける回数）', ()
 });
 
 describe('drawGachaBatch（N回続けて引く）', () => {
-  /** 決めた順に数を返す、テスト用の乱数 */
-  function scripted(...values: number[]) {
-    let i = 0;
-    return () => values[i++]!;
-  }
-  const firstN = AURAS.find((a) => a.rarity === 'N')!;
-  const firstR = AURAS.find((a) => a.rarity === 'R')!;
+  const firstN = item(idsOf('N')[0]!);
+  const firstR = item(idsOf('R')[0]!);
+  const lastN = item(idsOf('N').at(-1)!);
 
   it('引いた順に結果を返す。同じまとめ引きの中で2回目に出たものは、かぶり（かけら）', () => {
-    const outcomes = drawGachaBatch(scripted(0.5, 0, 0.6, 0, 0.5, 0), null, 3, new Set());
+    const outcomes = drawGachaBatch(scripted(0.5, 0, 0.6, 0, 0.5, 0, 0.5, 0.999), null, 4, new Set());
     expect(outcomes).toEqual([
-      { aura: firstN, isNew: true, fragments: 0 },
-      { aura: firstR, isNew: true, fragments: 0 },
-      { aura: firstN, isNew: false, fragments: GAME_CONFIG.fragments.onDuplicate.N },
+      { item: firstN, isNew: true, fragments: 0 },
+      { item: firstR, isNew: true, fragments: 0 },
+      { item: firstN, isNew: false, fragments: GAME_CONFIG.fragments.onDuplicate.N },
+      { item: lastN, isNew: true, fragments: 0 },
     ]);
+    expect(outcomes.map((o) => o.item.kind)).toEqual(['aura', 'aura', 'aura', 'frame']);
   });
 
-  it('もう持っているオーラは、1回目からかぶり', () => {
+  it('もう持っているものは、1回目からかぶり', () => {
     const outcomes = drawGachaBatch(scripted(0.6, 0), null, 1, new Set([firstR.id]));
-    expect(outcomes).toEqual([{ aura: firstR, isNew: false, fragments: GAME_CONFIG.fragments.onDuplicate.R }]);
+    expect(outcomes).toEqual([{ item: firstR, isNew: false, fragments: GAME_CONFIG.fragments.onDuplicate.R }]);
   });
 
   it('季節ピックアップは、N回とも同じ季節で決める', () => {
-    // Rの中で、桜（1番目）の重みが3倍になるので、真ん中より手前は桜になる
-    const outcomes = drawGachaBatch(scripted(0.6, 0.2, 0.6, 0.2), 'spring', 2, new Set());
-    expect(outcomes.map((o) => o.aura.name)).toEqual(['桜', '桜']);
+    // Rの中で、桜（1番目）の重みが3倍になるので、いちばん手前は桜になる
+    const outcomes = drawGachaBatch(scripted(0.6, 0.02, 0.6, 0.02), 'spring', 2, new Set());
+    expect(outcomes.map((o) => o.item.name)).toEqual(['桜', '桜']);
   });
 });
 
-describe('autoEquipChoice（何も装備していないときに装備するオーラ）', () => {
-  const [n1, n2] = AURAS.filter((a) => a.rarity === 'N');
-  const [sr1, sr2] = AURAS.filter((a) => a.rarity === 'SR');
-  const ssr = AURAS.find((a) => a.rarity === 'SSR')!;
+describe('autoEquipChoice（何も装備していないときに装備するもの。DESIGN-UPDATE-2 §4.1）', () => {
+  const [n1, n2] = itemsOf('aura', 'N');
+  const [sr1, sr2] = itemsOf('aura', 'SR');
+  const ssr = itemsOf('aura', 'SSR')[0]!;
+  const [fN, fN2] = itemsOf('frame', 'N');
+  const fSR = itemsOf('frame', 'SR')[0]!;
+  const fSSR = itemsOf('frame', 'SSR')[0]!;
+  const out = (it: GachaItem, isNew = true) => ({ item: it, isNew, fragments: isNew ? 0 : 1 });
 
-  it('初めて手に入れた中で、いちばんレア度の高いもの', () => {
-    const outcomes = [
-      { aura: n1!, isNew: true, fragments: 0 },
-      { aura: sr1!, isNew: true, fragments: 0 },
-      { aura: ssr, isNew: false, fragments: 30 },
-    ];
-    expect(autoEquipChoice(outcomes)).toBe(sr1);
+  it('オーラ：初めて手に入れたオーラの中で、いちばんレア度の高いもの（枠は数えない）', () => {
+    expect(autoEquipChoice([out(n1!), out(sr1!), out(ssr, false), out(fSSR)], 'aura')).toBe(sr1);
+  });
+
+  it('枠：初めて手に入れた枠の中で、いちばんレア度の高いもの', () => {
+    expect(autoEquipChoice([out(fN!), out(ssr), out(fSR), out(fSSR, false)], 'frame')).toBe(fSR);
+    expect(autoEquipChoice([out(fN2!), out(fN!)], 'frame')).toBe(fN2);
   });
 
   it('同じレア度なら、先に出たもの', () => {
-    const outcomes = [
-      { aura: n2!, isNew: true, fragments: 0 },
-      { aura: sr2!, isNew: true, fragments: 0 },
-      { aura: sr1!, isNew: true, fragments: 0 },
-    ];
-    expect(autoEquipChoice(outcomes)).toBe(sr2);
+    expect(autoEquipChoice([out(n2!), out(sr2!), out(sr1!)], 'aura')).toBe(sr2);
   });
 
-  it('初めてのものがなければ null', () => {
-    expect(autoEquipChoice([{ aura: n1!, isNew: false, fragments: 1 }])).toBeNull();
-    expect(autoEquipChoice([])).toBeNull();
+  it('その種類の初めてのものがなければ null', () => {
+    expect(autoEquipChoice([out(n1!, false)], 'aura')).toBeNull();
+    expect(autoEquipChoice([out(n1!)], 'frame')).toBeNull();
+    expect(autoEquipChoice([], 'aura')).toBeNull();
   });
 });
 
 describe('revealAllOrder（「全部めくる」でめくる順）', () => {
-  const pick = (rarity: Rarity) => ({ aura: AURAS.find((a) => a.rarity === rarity)!, isNew: true, fragments: 0 });
+  const pick = (rarity: Rarity) => ({ item: itemsOf('aura', rarity)[0]!, isNew: true, fragments: 0 });
 
   it('まだめくっていない券を、レア度の低い順に。いちばんレア度の高い券が最後', () => {
     const outcomes = [pick('SR'), pick('N'), pick('SECRET'), pick('R'), pick('N')];
@@ -302,11 +369,11 @@ describe('revealAllOrder（「全部めくる」でめくる順）', () => {
 
 describe('batchSummary（結果のまとめ）', () => {
   it('NEW の数・かぶりの数・かぶりでもらったかけらの合計', () => {
-    const [a, b] = AURAS;
+    const [a, b] = GACHA_ITEMS;
     const outcomes = [
-      { aura: a!, isNew: true, fragments: 0 },
-      { aura: b!, isNew: false, fragments: 3 },
-      { aura: a!, isNew: false, fragments: 1 },
+      { item: a!, isNew: true, fragments: 0 },
+      { item: b!, isNew: false, fragments: 3 },
+      { item: a!, isNew: false, fragments: 1 },
     ];
     expect(batchSummary(outcomes)).toEqual({ newCount: 1, duplicateCount: 2, fragments: 4 });
   });

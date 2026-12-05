@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { AURAS } from '../data/auras';
 import {
   aboutHours,
   beanRows,
@@ -116,7 +117,7 @@ describe('使い方のシークレットの出し方（SPEC §8.4）', () => {
   });
 
   it('1つ持ったら、名前と数を出す', () => {
-    expect(allText(true)).toContain('シークレット「幻想郷シリーズ」8種');
+    expect(allText(true)).toContain(`シークレット「幻想郷シリーズ」${AURAS.filter((a) => a.rarity === 'SECRET').length}種`);
   });
 });
 

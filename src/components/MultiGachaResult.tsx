@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
-import { RARITY_LABELS, type Aura } from '../data/auras';
+import { RARITY_LABELS } from '../data/auras';
+import { ITEM_KIND_LABELS, type GachaItem } from '../data/gachaItems';
 import { batchSummary, batchSummaryText, multiPullLabel, revealAllOrder, type DrawOutcome } from '../lib/gacha';
-import { AuraIcon } from './AuraCanvas';
 import { prefersReducedMotion } from './canvasUtils';
+import { ItemIcon, ItemKindTag } from './ItemArt';
 import { RarityBadge } from './RarityBadge';
 
 interface Props {
   /** 引いた順の結果 */
   outcomes: ReadonlyArray<DrawOutcome>;
-  /** 空いていたので自動で装備したオーラ（装備しなければ null） */
-  equipped: Aura | null;
+  /** 空いていたので自動で装備したもの（オーラ・枠。なければ空） */
+  equipped: ReadonlyArray<GachaItem>;
+  /** 下に足して出す文（おそろいがそろった・実績を達成した など。DESIGN-UPDATE-3） */
+  notes?: ReadonlyArray<string>;
   /** いまの豆で、もう一度まとめて引ける回数（2回未満なら「もう一度」は出さない） */
   againCount: number;
   onAgain: () => void;
@@ -22,7 +25,7 @@ interface Props {
  * 1枚ずつ押すとめくれる。「全部めくる」はレア度の低い順にめくり、いちばんレア度の高い券を最後にする。
  * 上のほうを押すと、演出を飛ばして全部表にする。SR以上はめくるときにレア度の色で光り、シークレットは紫の夜空になる
  */
-export function MultiGachaResult({ outcomes, equipped, againCount, onAgain, onClose }: Props) {
+export function MultiGachaResult({ outcomes, equipped, notes = [], againCount, onAgain, onClose }: Props) {
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(() => new Set());
   const [sequencing, setSequencing] = useState(false);
   // 演出を飛ばしたときは、めくる動きも出さない
@@ -97,7 +100,16 @@ export function MultiGachaResult({ outcomes, equipped, againCount, onAgain, onCl
               <p className="multi-result-summary" role="status">
                 {batchSummaryText(summary)}
               </p>
-              {equipped && <p className="multi-result-note">「{equipped.name}」を装備しました</p>}
+              {equipped.map((item) => (
+                <p key={item.id} className="multi-result-note">
+                  {ITEM_KIND_LABELS[item.kind]}「{item.name}」を装備しました
+                </p>
+              ))}
+              {notes.map((note) => (
+                <p key={note} className="multi-result-note result-extra-note">
+                  {note}
+                </p>
+              ))}
               <div className="button-row">
                 {againCount >= 2 && (
                   <button type="button" className="btn btn-secondary btn-grow" onClick={onAgain}>
@@ -120,12 +132,14 @@ export function MultiGachaResult({ outcomes, equipped, againCount, onAgain, onCl
   );
 }
 
-/** 1枚の搭乗券。裏は「行き先 ？？？」、表はオーラの絵・レア度・名前・「NEW!」か「かけら＋○」 */
+/**
+ * 1枚の搭乗券。裏は「行き先 ？？？」、表は絵・レア度・「オーラ」か「アイコン枠」の札・名前・「NEW!」か「かけら＋○」
+ */
 function MiniPass({ outcome, index, revealed, onFlip }: { outcome: DrawOutcome; index: number; revealed: boolean; onFlip: () => void }) {
-  const { aura, isNew, fragments } = outcome;
-  const rarity = aura.rarity.toLowerCase();
+  const { item, isNew, fragments } = outcome;
+  const rarity = item.rarity.toLowerCase();
   const label = revealed
-    ? `${aura.name}（${RARITY_LABELS[aura.rarity]}）${isNew ? '、NEW' : `、かけら＋${fragments}`}`
+    ? `${ITEM_KIND_LABELS[item.kind]}「${item.name}」（${RARITY_LABELS[item.rarity]}）${isNew ? '、NEW' : `、かけら＋${fragments}`}`
     : `${index + 1}枚目の搭乗券をめくる`;
   return (
     <button
@@ -149,10 +163,13 @@ function MiniPass({ outcome, index, revealed, onFlip }: { outcome: DrawOutcome; 
           {/* 表の中身は、めくってから出す（めくる前に名前がわからないように） */}
           {revealed && (
             <>
-              <AuraIcon aura={aura} className="mini-pass-icon" />
+              <ItemIcon item={item} className="mini-pass-icon" />
               <span className="mini-pass-info">
-                <RarityBadge rarity={aura.rarity} />
-                <span className="mini-pass-name">{aura.name}</span>
+                <span className="mini-pass-tags">
+                  <RarityBadge rarity={item.rarity} />
+                  <ItemKindTag kind={item.kind} />
+                </span>
+                <span className="mini-pass-name">{item.name}</span>
                 <span className={isNew ? 'mini-pass-new' : 'mini-pass-fragments'}>{isNew ? 'NEW!' : `かけら＋${fragments}`}</span>
               </span>
             </>

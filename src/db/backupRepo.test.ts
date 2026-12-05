@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { BACKUP_APP, BACKUP_FORMAT } from '../lib/backup';
+import { BACKUP_APP, BACKUP_FORMAT, parseBackup } from '../lib/backup';
 import { exportBackup, importBackup } from './backupRepo';
 import { ACTIVE_SESSION_KEY, db, TRAVEL_KEY, WALLET_KEY } from './db';
 
@@ -33,6 +33,8 @@ async function seed() {
   await db.wallet.put({ key: WALLET_KEY, beans: 123, fragments: 45 });
   await db.auras.put({ id: 'stardust', obtainedAt: 500, count: 2 });
   await db.settings.put({ key: 'equippedAuraId', value: 'stardust' });
+  await db.frames.put({ id: 'frame-cloud', obtainedAt: 600, count: 1 });
+  await db.settings.put({ key: 'equippedFrameId', value: 'frame-cloud' });
   await db.characters.add({
     name: 'ひとり目',
     images: { flying: image([1, 2, 3]), resting: null, arrival: image([9, 8]), icon: null },
@@ -54,6 +56,13 @@ describe('バックアップの書き出し（SPEC §19）', () => {
     // キャラの画像は文字になっていて、JSON にできる
     expect(() => JSON.stringify(file)).not.toThrow();
     expect(JSON.stringify(file.tables.characters)).not.toContain('{}');
+  });
+
+  it('持っているアイコン枠（frames）と、装備中の枠も入る（DESIGN-UPDATE-2 §7）', async () => {
+    await seed();
+    const file = await exportBackup(5000);
+    expect(file.tables.frames).toEqual([{ id: 'frame-cloud', obtainedAt: 600, count: 1 }]);
+    expect(file.tables.settings).toContainEqual({ key: 'equippedFrameId', value: 'frame-cloud' });
   });
 
   it('作業中の状態（activeSession）は書き出さない', async () => {
@@ -103,6 +112,29 @@ describe('バックアップの読み込み（いまのデータを置きかえ�
     await importBackup(file);
     expect(await db.characters.count()).toBe(0);
     expect(await db.sessions.count()).toBe(1);
+  });
+
+  it('書き出したファイルを読み込むと、持っている枠と装備中の枠も戻る', async () => {
+    await seed();
+    const file = JSON.parse(JSON.stringify(await exportBackup(5000)));
+    await db.frames.clear();
+    await db.settings.put({ key: 'equippedFrameId', value: null });
+    await importBackup(file);
+    expect(await db.frames.toArray()).toEqual([{ id: 'frame-cloud', obtainedAt: 600, count: 1 }]);
+    expect((await db.settings.get('equippedFrameId'))?.value).toBe('frame-cloud');
+  });
+
+  it('版7のアプリで書き出したファイル（frames がない）も読み込める。枠は0のまま、オーラは戻る', async () => {
+    await seed();
+    const file = JSON.parse(JSON.stringify(await exportBackup(5000)));
+    file.dbVersion = 7;
+    delete file.tables.frames;
+    file.tables.settings = file.tables.settings.filter((row: { key: string }) => row.key !== 'equippedFrameId');
+    expect(parseBackup(JSON.stringify(file), db.verno).ok).toBe(true);
+    expect(await importBackup(file)).toEqual({ ok: true });
+    expect(await db.frames.count()).toBe(0);
+    expect((await db.auras.toArray()).map((a) => a.id)).toEqual(['stardust']);
+    expect(await db.settings.get('equippedFrameId')).toBeUndefined();
   });
 
   it('作業中は読み込まない（作業中の状態が消えないように）', async () => {

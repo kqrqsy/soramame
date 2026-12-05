@@ -169,11 +169,35 @@ export const GAME_CONFIG = {
     /** 一度にまとめて引ける回数の上限（DESIGN.md §11.1）。値段・確率は1回ずつと同じ */
     multiMax: 10,
     rates: { N: 0.59, R: 0.3, SR: 0.08, SSR: 0.02, SECRET: 0.01 },
+    /** 季節ピックアップの対象（seasonalPickup）の出やすさ。同じレア度のほかのものの何倍か */
     seasonalPickupWeight: 3,
   },
+  /**
+   * 季節ピックアップの対象（DESIGN-UPDATE-2 §5）。オーラと枠の id。
+   * 春＝桜・桜の輪、夏＝蛍・朝顔の輪、秋＝紅葉・紅葉の輪、冬＝雪の結晶・雪の輪
+   */
+  seasonalPickup: {
+    spring: ['cherry-blossoms', 'frame-sakura'],
+    summer: ['fireflies', 'frame-morning-glory'],
+    autumn: ['autumn-leaves', 'frame-maple'],
+    winter: ['snowflakes', 'frame-snow'],
+  },
+  /** かけら（オーラと枠で共通。SPEC §7.3） */
   fragments: {
     onDuplicate: { N: 1, R: 3, SR: 10, SSR: 30, SECRET: 30 },
     exchangeCost: { N: 5, R: 15, SR: 50, SSR: 150, SECRET: 300 },
+    /** かぶったときのかけらに掛ける数（DESIGN-UPDATE-2 §8。2にすると、全部そろうまでが早くなる） */
+    duplicateMultiplier: 1,
+  },
+  /** アイコン枠（DESIGN-UPDATE-2 §4.2）。大きさは、キャラの丸（直径40）と同じ座標で */
+  frame: {
+    /** 枠を描く輪の内側と外側の半径 */
+    ringInner: 20,
+    ringOuter: 28,
+    /** 翼などの飾りが出てよい半径 */
+    ornamentMax: 34,
+    /** 動く枠の1周（脈打つ枠は1回）の時間の下限（秒） */
+    minRotationSec: 10,
   },
   /** キャラ解放の豆（SPEC §9.4）：最初の1人は無料、2人目は baseCost、そこから step ずつ上がる */
   characterUnlock: { firstFree: true, baseCost: 300, step: 100 },

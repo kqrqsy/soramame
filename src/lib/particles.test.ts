@@ -104,6 +104,31 @@ describe('stepParticles（オーラの粒を動かす。SPEC §8.3）', () => {
     }
   });
 
+  it('follow の粒は、キャラの進む向きを vx・vy に持つ（矢印が進む向きを向くため。DESIGN-UPDATE-2 §2）', () => {
+    const system = createParticleSystem();
+    run(system, effect({ motion: 'follow', rate: 10 }), EAST, STEP, 1);
+    const p = system.particles[0]!;
+    expect([p.vx, p.vy]).toEqual([1, 0]);
+    const south = { x: 100, y: 100, dirX: 0, dirY: 1 };
+    run(system, effect({ motion: 'follow', rate: 0 }), south, STEP, 1);
+    expect([p.vx, p.vy]).toEqual([0, 1]);
+    // 向きは持つが、位置はキャラに合わせたまま（動かない）
+    expect([p.x, p.y]).toEqual([100, 100]);
+  });
+
+  it('follow の粒は、offset の分だけ、進む向き（ahead）と上（up）へずれて置かれる', () => {
+    const system = createParticleSystem();
+    const fx = effect({ motion: 'follow', rate: 10, offset: { ahead: 30, up: 0 } });
+    run(system, fx, EAST, STEP, 1);
+    const p = system.particles[0]!;
+    expect([p.x, p.y]).toEqual([130, 100]);
+    run(system, { ...fx, rate: 0 }, { x: 50, y: 60, dirX: 0, dirY: -1 }, STEP, 1);
+    expect([p.x, p.y]).toEqual([50, 30]);
+    const above = createParticleSystem();
+    run(above, effect({ motion: 'follow', rate: 10, offset: { ahead: 0, up: 30 } }), EAST, STEP, 1);
+    expect([above.particles[0]!.x, above.particles[0]!.y]).toEqual([100, 70]);
+  });
+
   it('stay の粒は、出た場所にとどまり、だんだん大きくなる', () => {
     const system = createParticleSystem();
     run(system, effect({ motion: 'stay', rate: 10, size: [2, 10] }), EAST, STEP, 1);

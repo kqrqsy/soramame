@@ -14,7 +14,7 @@ import { useWeekResultToShow } from './hooks/useWeekResult';
 import { scrollScreenToTop } from './lib/scrollTop';
 import { playChime } from './lib/sound';
 import { withViewTransition } from './lib/viewTransition';
-import { AuraScreen } from './screens/AuraScreen';
+import { GachaScreen } from './screens/GachaScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -117,7 +117,7 @@ export function App() {
           ) : (
             <HomeScreen onStart={() => toggleStart(true)} onOpenAura={() => go('aura')} />
           ))}
-        {tab === 'aura' && <AuraScreen />}
+        {tab === 'aura' && <GachaScreen />}
         {tab === 'zukan' && <ZukanScreen />}
         {tab === 'history' && <RecordsScreen />}
         {tab === 'settings' && <SettingsScreen />}

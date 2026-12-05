@@ -114,8 +114,12 @@ function spawn(effect: AuraEffect, emitter: Emitter, rng: Rng, index: number, co
     case 'orbit':
       angle = rng() * TAU;
       break;
-    case 'stay':
     case 'follow':
+      // 位置はキャラに合わせる（速さは使わない）。進む向きだけを持たせて、矢印などが向きをそろえられるようにする
+      vx = dirX;
+      vy = dirY;
+      break;
+    case 'stay':
       break;
   }
 
@@ -151,8 +155,12 @@ function placeAnchored(p: Particle, effect: AuraEffect, emitter: Emitter) {
     p.x = emitter.x + Math.cos(p.angle) * CONFIG.orbitRadius;
     p.y = emitter.y + Math.sin(p.angle) * CONFIG.orbitRadius * 0.6;
   } else if (effect.motion === 'follow') {
-    p.x = emitter.x;
-    p.y = emitter.y;
+    const ahead = effect.offset?.ahead ?? 0;
+    const up = effect.offset?.up ?? 0;
+    p.x = emitter.x + emitter.dirX * ahead;
+    p.y = emitter.y + emitter.dirY * ahead - up;
+    p.vx = emitter.dirX;
+    p.vy = emitter.dirY;
   }
 }
 

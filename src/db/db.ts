@@ -38,15 +38,18 @@ export interface WalletRow {
   fragments: number;
 }
 
-/** 持っているオーラ（SPEC §19 auras） */
+/** 持っているオーラ（SPEC §19 auras）。持っているアイコン枠（frames）も同じ形 */
 export interface OwnedAuraRow {
-  /** オーラのID（src/data/auras.ts） */
+  /** オーラのID（src/data/auras.ts）。枠なら枠のID（src/data/frames.ts。frame- で始まる） */
   id: string;
   /** 初めて手に入れた時刻 */
   obtainedAt: number;
   /** 手に入れた回数（かぶりも含む） */
   count: number;
 }
+
+/** 持っているアイコン枠（DESIGN-UPDATE-2 §7。中身は auras と同じ） */
+export type OwnedFrameRow = OwnedAuraRow;
 
 /**
  * 作業中に着いた首都（SPEC §19 pendingArrivals）。着いた瞬間にハガキを出し、そのときの天気を覚えておく。
@@ -116,6 +119,7 @@ export class SoramameDB extends Dexie {
   souvenirs!: EntityTable<OwnedSouvenirRow, 'id'>;
   weekResults!: EntityTable<WeekResultRow, 'weekKey'>;
   characters!: EntityTable<CharacterRow, 'id'>;
+  frames!: EntityTable<OwnedFrameRow, 'id'>;
 
   constructor() {
     super('soramame');
@@ -159,6 +163,11 @@ export class SoramameDB extends Dexie {
     // フェーズ8：登録したキャラを追加（SPEC §9。画像も端末の中だけに保存する）
     this.version(7).stores({
       characters: '++id, registeredAt',
+    });
+
+    // DESIGN-UPDATE-2：持っているアイコン枠を追加（中身は auras と同じ。版7までのデータはそのまま）
+    this.version(8).stores({
+      frames: 'id',
     });
 
     // データベースを初めて作ったときだけ、見本のタグとプリセットを入れる

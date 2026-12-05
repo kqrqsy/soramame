@@ -29,7 +29,7 @@ import { useWeekTotalMs } from '../hooks/useWeekTotalMs';
 import { sessionBeans } from '../lib/beans';
 import { crossingsDuring } from '../lib/crossings';
 import { formatClock, formatDuration, formatKm, formatLocalTime, formatTime } from '../lib/format';
-import { pickupAura } from '../lib/gacha';
+import { pickupItems } from '../lib/gacha';
 import { distanceKmOfDay, totalMsOfDay } from '../lib/history';
 import { liveLoginStatus } from '../lib/login';
 import { weekRankStatus } from '../lib/rank';
@@ -163,7 +163,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
 
   // 旅だよりの「いまの状態」
   const season = saved ? seasonAtTravel(saved, activeMs, new Date(minuteNow)) : null;
-  const pickup = season ? pickupAura(season) : undefined;
+  const pickup = season ? pickupItems(season) : [];
   const nearId = position ? (position.fraction < 0.5 ? position.fromId : position.toId) : null;
   const todayArrivals = postcards.all.filter(({ row }) => dayKeyOf(row.at) === todayKey).length;
   const recentAchievements = useMemo(() => {
@@ -196,7 +196,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
     week: weekMs !== undefined ? weekRankStatus(weekMs) : null,
     gacha: wallet ? { beans: wallet.beans, cost: GAME_CONFIG.gacha.cost } : null,
     login: streaks && todayMs !== undefined ? liveLoginStatus(streaks, todayMs, todayArrivals) : null,
-    season: season && pickup ? { label: SEASON_LABELS[season], auraName: pickup.name } : null,
+    season: season && pickup.length > 0 ? { label: SEASON_LABELS[season], names: pickup.map((item) => item.name) } : null,
     progress: live ? { index: live.state.fromIndex + 1, total: ROUTE.segments.length } : null,
     achievements: recentAchievements,
   };

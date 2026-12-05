@@ -26,7 +26,7 @@ function baseState(overrides: Partial<TickerState> = {}): TickerState {
     week: { label: 'ブロンズ', next: { label: 'シルバー', hours: 13 } },
     gacha: { beans: 15, cost: 30 },
     login: { todayDone: true, streak: 1, remainingMin: 0 },
-    season: { label: '冬', auraName: '雪の結晶' },
+    season: { label: '冬', names: ['雪の結晶', '雪の輪'] },
     progress: { index: 2, total: 197 },
     achievements: [],
     ...overrides,
@@ -46,7 +46,7 @@ describe('旅だよりの文（DESIGN.md §6.3）', () => {
       '今週は ブロンズ。シルバーまで あと13時間',
       'ガチャまで あと15粒',
       '連続ログイン 1日目',
-      'いまは冬。『雪の結晶』が出やすくなっています',
+      'いまは冬。『雪の結晶』『雪の輪』が出やすくなっています',
       'この周は 2か所目 ／ 197か所',
     ]);
   });

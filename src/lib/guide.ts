@@ -9,7 +9,7 @@ import { ROUTE, ROUTE_COUNTRIES, WORLD_SOURCES } from '../data/world';
 import { ACHIEVEMENT_CATEGORIES, type AchievementCategory } from './achievements';
 import { unlockCost } from './character';
 import { formatKm, formatPercent } from './format';
-import { pickupAura } from './gacha';
+import { pickupItems } from './gacha';
 import { RANKS } from './rank';
 import { heatmapLegendLabels } from './stats';
 import { SKY_LABELS, WEATHER_LABELS } from './weather';
@@ -116,10 +116,10 @@ function auraCountText(rarities: ReadonlyArray<Rarity>): string {
   return rarities.map((r) => `${RARITY_LABELS[r]} ${AURAS.filter((a) => a.rarity === r).length}種`).join('・');
 }
 
-/** 季節ピックアップのオーラ（例：春＝桜） */
+/** 季節ピックアップのオーラと枠（例：春＝桜・桜の輪） */
 function pickupText(): string {
   const seasons: Season[] = ['spring', 'summer', 'autumn', 'winter'];
-  return seasons.map((s) => `${SEASON_LABELS[s]}＝${pickupAura(s)?.name ?? 'なし'}`).join('、');
+  return seasons.map((s) => `${SEASON_LABELS[s]}＝${pickupItems(s).map((item) => item.name).join('・') || 'なし'}`).join('、');
 }
 
 /** 実績の分類の表示名（例：旅） */

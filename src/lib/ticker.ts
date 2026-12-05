@@ -69,7 +69,8 @@ export interface TickerState {
   /** 連続ログイン：今日はログイン済みか・何日連続か・ログインまで作業あと何分か */
   login: { todayDone: boolean; streak: number; remainingMin: number } | null;
   /** 季節ピックアップ：季節の名前とオーラの名前。熱帯なら null */
-  season: { label: string; auraName: string } | null;
+  /** 季節ピックアップ（季節の名前と、出やすいオーラ・枠の名前）。熱帯なら null */
+  season: { label: string; names: ReadonlyArray<string> } | null;
   /** 進み具合：この周の何か所目に向かっているか */
   progress: { index: number; total: number } | null;
   /** 達成した実績（名前と、達成した時刻） */
@@ -125,7 +126,10 @@ export function routineLines(state: TickerState): TickerLine[] {
       todayDone ? `連続ログイン ${streak}日目` : `今日はまだログインしていません。あと${remainingMin}分の作業でログイン`,
     );
   }
-  if (state.season) add('season', `いまは${state.season.label}。『${state.season.auraName}』が出やすくなっています`);
+  if (state.season) {
+    const names = state.season.names.map((name) => `『${name}』`).join('');
+    add('season', `いまは${state.season.label}。${names}が出やすくなっています`);
+  }
   if (state.progress) add('progress', `この周は ${state.progress.index}か所目 ／ ${state.progress.total}か所`);
   return lines;
 }
