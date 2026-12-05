@@ -609,3 +609,16 @@ export function FrameBadge({
     </svg>
   );
 }
+
+/**
+ * HTML の丸いアイコン（img など）の上に重ねる枠。親の要素を position: relative にして、その中に置く。
+ * 親の大きさ＝キャラの丸の大きさとして、飾りの分だけはみ出して描く
+ */
+export function FrameOverlay({ frame, animate = true }: { frame: Frame; animate?: boolean }) {
+  const span = `${FRAME_SPAN_RATIO * 100}%`;
+  return (
+    <svg className="frame-overlay" viewBox={`${-R_MAX} ${-R_MAX} ${R_MAX * 2} ${R_MAX * 2}`} style={{ width: span, height: span }} aria-hidden="true">
+      <FrameShape frame={frame} animate={animate} />
+    </svg>
+  );
+}

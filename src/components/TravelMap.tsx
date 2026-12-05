@@ -12,11 +12,13 @@ import {
 } from 'react';
 import { GAME_CONFIG } from '../config/gameConfig';
 import type { Aura } from '../data/auras';
+import type { Frame } from '../data/frames';
 import type { CapitalData } from '../data/types';
 import { capitalById, capitalLabel, capitalName, ROUTE, segmentLabel } from '../data/world';
 import { getMapView, setMapView } from '../db/settings';
 import { characterArtUrl, useCurrentCharacter } from '../hooks/useCharacters';
 import { useWorldShapes } from '../hooks/useWorldShapes';
+import { visibleFrame } from '../lib/equip';
 import { interpolateGreatCircle, type LatLon } from '../lib/geo';
 import {
   applyTransform,
@@ -46,6 +48,7 @@ import type { SkyPhase, WeatherCategory } from '../lib/weather';
 import type { WorldShapes } from '../lib/worldShapes';
 import { AuraCanvas } from './AuraCanvas';
 import { prefersReducedMotion } from './canvasUtils';
+import { FrameShape } from './FrameArt';
 import { Icon } from './Icon';
 import { WeatherCanvas } from './WeatherCanvas';
 
@@ -129,6 +132,8 @@ interface Props {
   position: TravelPosition;
   /** 装備中のオーラ。キャラの通った跡に描く（SPEC §13） */
   aura?: Aura | null;
+  /** 装備中のアイコン枠。キャラの丸のまわりに描く（そらまめのときは描かない。DESIGN-UPDATE-2 §4） */
+  frame?: Frame | null;
   /** 空の色。地図の海と陸の色を変える（SPEC §12.3） */
   sky?: SkyPhase;
   /** 天気。雨・雪・霧・雷・雲を地図に重ねる（SPEC §12.2）。わからなければ null */
@@ -174,11 +179,14 @@ function TravelMapView({
   from,
   to,
   aura = null,
+  frame = null,
   sky = 'day',
   weather = null,
 }: Props & { from: CapitalData; to: CapitalData }) {
   // 地図の上を飛ぶのは、使っているキャラの「飛行中」の画像（SPEC §9.3）
   const character = useCurrentCharacter();
+  // 枠は、そらまめには付けない（DESIGN-UPDATE-2 §4.1）
+  const shownFrame = visibleFrame(frame?.id ?? null, character.id);
   const shapes = useWorldShapes();
   const containerRef = useRef<HTMLDivElement>(null);
   const { size, measured } = useMapSize(containerRef);
@@ -548,6 +556,7 @@ function TravelMapView({
           original={character.id === null}
           diameter={GAME_CONFIG.map.characterDiameter}
           flip={headingWest}
+          frame={shownFrame}
         />
         {selectedPoint && <CapitalTag point={selectedPoint} label={capitalLabel(selectedPoint.id)} size={size} />}
       </svg>
@@ -632,12 +641,15 @@ function MapCharacter({
   original,
   diameter,
   flip,
+  frame,
 }: {
   point: Pt;
   url: string;
   original: boolean;
   diameter: number;
   flip: boolean;
+  /** アイコン枠（なければ null）。地図を拡大・縮小しても、キャラの丸と同じく大きさは変わらない */
+  frame: Frame | null;
 }) {
   // 丸で切り抜くための名前（ページの中で重ならないように）。記号は url(#…) で使えないので取る
   const clipId = `map-character-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -650,7 +662,8 @@ function MapCharacter({
           <circle r={r} />
         </clipPath>
       </defs>
-      <circle className="map-character-ring" r={r + 2} />
+      {/* 枠を付けているときは、いつもの金色の輪のかわりに枠を描く */}
+      {!frame && <circle className="map-character-ring" r={r + 2} />}
       <g transform={flip ? 'scale(-1 1)' : undefined} clipPath={`url(#${clipId})`}>
         <image
           href={url}
@@ -661,6 +674,12 @@ function MapCharacter({
           preserveAspectRatio={original ? 'xMidYMid meet' : 'xMidYMid slice'}
         />
       </g>
+      {/* 枠は左右を反対にしない（西へ飛ぶときも、模様・文字はそのまま） */}
+      {frame && (
+        <g transform={`scale(${diameter / (GAME_CONFIG.frame.ringInner * 2)})`}>
+          <FrameShape frame={frame} />
+        </g>
+      )}
     </g>
   );
 }

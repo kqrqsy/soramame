@@ -3030,6 +3030,133 @@ button {
   filter: brightness(0) opacity(0.22);
 }
 
+/* ---------------- アイコン枠（DESIGN-UPDATE-2 §4・§6） ---------------- */
+
+/* 丸いアイコンと枠を1つにした絵。飾りの分だけ、丸より大きい（丸の直径＝絵の幅の 40/68） */
+.frame-badge {
+  display: block;
+  overflow: visible;
+}
+
+.frame-badge-placeholder {
+  fill: var(--frame-placeholder);
+}
+
+/* まだ持っていない枠の影：全部を1色で描く（FrameArt の tone） */
+.frame-badge.is-silhouette {
+  color: var(--frame-silhouette);
+}
+
+.frame-badge.is-silhouette .frame-badge-placeholder {
+  fill: var(--surface-card);
+}
+
+/* 一覧の小さな絵（オーラの絵と同じ大きさの箱に、枠の絵を入れる） */
+.aura-icon.frame-icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.frame-icon-badge {
+  width: 88%;
+  height: 88%;
+}
+
+/* 枠の見本（オーラの見本と同じ箱。真ん中に大きく） */
+.frame-stage {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-1);
+}
+
+.frame-stage-badge {
+  width: 46%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.frame-stage-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-11);
+}
+
+/* HTML のアイコンの上に重ねる枠（大きさは FrameArt が親の大きさから決める） */
+.frame-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: visible;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* ホームの見出しのアイコン：枠を付けたときは、金色のふちのかわりに枠を描く */
+.home-icon-wrap {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+}
+
+.home-icon-wrap.is-framed {
+  margin: 0 var(--space-2);
+}
+
+.home-icon-wrap.is-framed .home-icon {
+  border: none;
+}
+
+/* 「オーラ」「アイコン枠」の小さな札 */
+.item-kind-tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: var(--fs-11);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.item-kind-tag.kind-aura {
+  background: var(--kind-aura-bg);
+  color: var(--kind-aura-text);
+}
+
+.item-kind-tag.kind-frame {
+  background: var(--kind-frame-bg);
+  color: var(--kind-frame-text);
+}
+
+.mini-pass-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+/* 出る確率の表の「オーラ○種・枠○種」 */
+.rate-list li .rate-contents {
+  flex: 1;
+  margin: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--fs-12);
+  text-align: right;
+}
+
+.gacha-sub {
+  color: var(--text-muted);
+  font-size: var(--fs-12);
+}
+
+/* 図鑑「装備」の中の切り替え、シークレットの数 */
+.zukan-subviews {
+  margin-bottom: var(--space-3);
+}
+
+.zukan-progress-secret {
+  margin-left: var(--space-2);
+  font-size: var(--fs-12);
+}
+
 /* まだ持っていないシークレット（影も出さない） */
 .aura-icon.is-hidden {
   display: grid;

@@ -17,7 +17,7 @@ import { souvenirById } from '../data/souvenirData';
 import { capitalLabel, capitalName, positionLatLon, ROUTE, seasonAtTravel } from '../data/world';
 import { db } from '../db/db';
 import { useArrivalPostcards } from '../hooks/useArrivalPostcards';
-import { useEquippedAura } from '../hooks/useAuras';
+import { useEquippedAura, useEquippedFrame } from '../hooks/useAuras';
 import { useLoginStreaks } from '../hooks/useLoginStreaks';
 import { useNow } from '../hooks/useNow';
 import { useAchievements } from '../hooks/useRecords';
@@ -80,6 +80,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
   const tags = useLiveQuery(() => db.tags.toArray(), []);
   const wallet = useWallet();
   const aura = useEquippedAura();
+  const frame = useEquippedFrame();
   const streaks = useLoginStreaks(now);
   const weekMs = useWeekTotalMs(minuteNow, session);
   const achievementsView = useAchievements();
@@ -223,7 +224,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
         {paused ? (
           <RestScene restMs={currentPauseMs(session, now)} startedAt={currentPauseStartAt(session) ?? now} />
         ) : live ? (
-          <TravelMap position={live.position} aura={aura ?? null} sky={sky} weather={weatherCat} />
+          <TravelMap position={live.position} aura={aura ?? null} frame={frame ?? null} sky={sky} weather={weatherCat} />
         ) : (
           <div className="travel-map is-empty">…</div>
         )}

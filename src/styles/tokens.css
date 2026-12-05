@@ -110,6 +110,14 @@
   --glass-panel: rgb(58 44 34 / 0.9);
   --white: #ffffff;
   --white-soft: rgb(255 255 255 / 0.35);
+  /* アイコン枠（DESIGN-UPDATE-2 §6。DESIGN.md にない色。自分で決めた）：見本の灰色の丸と、図鑑の影 */
+  --frame-placeholder: #8c8378;
+  --frame-silhouette: rgb(140 123 102 / 0.55);
+  /* 「オーラ」「アイコン枠」の札（ガチャの結果。自分で決めた）。暗い面・券の紙のどちらでも読めるよう、塗りつぶしにする */
+  --kind-aura-bg: #d6e6f5;
+  --kind-aura-text: #23476b;
+  --kind-frame-bg: #f3e0b0;
+  --kind-frame-text: #6a4710;
   /* 紙の上の影（図鑑のハガキ・パスポートの折り目。DESIGN.md にない色。自分で決めた） */
   --card-shadow: rgb(31 42 68 / 0.18);
   --fold-shadow: rgb(31 42 68 / 0.22);

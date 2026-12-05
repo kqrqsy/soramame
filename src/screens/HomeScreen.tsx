@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { FrameOverlay } from '../components/FrameArt';
 import { TravelCard } from '../components/TravelCard';
 import { db } from '../db/db';
 import { getLastStart } from '../db/settings';
+import { useEquippedFrame } from '../hooks/useAuras';
 import { characterArtUrl, useCharacters } from '../hooks/useCharacters';
 import { useLoginStreaks } from '../hooks/useLoginStreaks';
 import { useNow } from '../hooks/useNow';
@@ -11,6 +13,7 @@ import { useTodayTotalMs } from '../hooks/useTodayTotalMs';
 import { useTravelState } from '../hooks/useTravelState';
 import { useWallet } from '../hooks/useWallet';
 import { useWeekTotalMs } from '../hooks/useWeekTotalMs';
+import { visibleFrame } from '../lib/equip';
 import { formatDuration } from '../lib/format';
 import { lastStartLabel, quickStartOptions } from '../lib/quickStart';
 import { weekRankStatus } from '../lib/rank';
@@ -39,6 +42,9 @@ export function HomeScreen({ onStart, onOpenAura }: Props) {
   const wallet = useWallet();
   const title = useEquippedTitle();
   const { current, loaded } = useCharacters();
+  // アイコン枠（そらまめのときは付けない。DESIGN-UPDATE-2 §4.1）
+  const equippedFrame = useEquippedFrame();
+  const frame = loaded ? visibleFrame(equippedFrame?.id ?? null, current.id) : null;
   const tags = useLiveQuery(() => db.tags.toArray(), []);
   // 読み込み中は undefined、まだ一度も作業していなければ null
   const lastStart = useLiveQuery(() => getLastStart(), []);
@@ -58,7 +64,10 @@ export function HomeScreen({ onStart, onOpenAura }: Props) {
       {/* 使っているキャラ（SPEC §3）と、選んでいる称号（SPEC §17）、連続ログイン */}
       <header className="home-head">
         {loaded ? (
-          <img draggable={false} className="home-icon" src={characterArtUrl(current, 'icon')} alt="" width={40} height={40} />
+          <span className={frame ? 'home-icon-wrap is-framed' : 'home-icon-wrap'}>
+            <img draggable={false} className="home-icon" src={characterArtUrl(current, 'icon')} alt="" width={40} height={40} />
+            {frame && <FrameOverlay frame={frame} />}
+          </span>
         ) : (
           <span className="home-icon" />
         )}
