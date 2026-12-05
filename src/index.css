@@ -1365,44 +1365,112 @@ button {
   pointer-events: none;
 }
 
-/* 休憩中のカフェ（画像を横長で大きく出す。DESIGN.md §4.4） */
+/* 休憩中：「ぼかした背景＋休憩ハガキ」（DESIGN.md §11.4）。数値は RestScene.tsx が gameConfig の rest から渡す */
 .rest-scene {
   position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   height: 100%;
-  background: linear-gradient(180deg, var(--cafe-wall-top) 0%, var(--cafe-wall) 62%, var(--cafe-floor) 62%, var(--cafe-floor-dark) 100%);
+  overflow: hidden;
+  background: var(--lounge-bg);
+  /* 上の「メニュー」・天気の札の下から、ハガキを置く */
+  padding-top: calc(env(safe-area-inset-top) + var(--space-2) + var(--tap));
 }
 
-.rest-image {
+/* 後ろに敷く、休憩中の画像を大きく広げてぼかして暗くしたもの（端のぼけたところが見えないよう、少し大きくする） */
+.rest-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(var(--rest-blur)) brightness(var(--rest-brightness)) saturate(var(--rest-saturate));
+  transform: scale(var(--rest-backdrop-scale));
+}
+
+/* ハガキを置く場所：上の札と下のパネルのあいだの、上下の真ん中 */
+.rest-postcard-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+/* 休憩のハガキ：横長3:2・白いふち・角10px・少し傾ける。影はうすく1つだけ（「影は使わない」の例外） */
+.rest-postcard {
+  position: relative;
+  margin: 0;
+  /* 横幅は画面の幅から左右の余白を引いた幅。背の低い画面では、高さに収まる幅まで小さくする */
+  width: min(100cqw - var(--rest-side) * 2, (100cqh - var(--space-4)) * 1.5);
+  aspect-ratio: 3 / 2;
+  border: var(--rest-border) solid var(--paper-card);
+  border-radius: 10px;
+  background: var(--paper-card);
+  overflow: hidden;
+  transform: rotate(var(--rest-tilt));
+  box-shadow: 0 6px 18px var(--card-shadow);
+}
+
+.rest-postcard-image {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  height: 100%;
   object-fit: cover;
-  background: var(--cafe-wall);
+  /* ふちの内側の角も少し丸める */
+  border-radius: 4px;
 }
 
-/* 「カフェで休憩中」「休憩 0:00」の帯：画像の下のほうに重ねる（少し透ける暗い茶色と、クリーム色の枠） */
-.rest-caption {
+/* 左上の消印（赤い二重丸と波線） */
+.rest-postmark {
   position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: var(--space-3);
+  top: 4px;
+  left: 4px;
+  width: 38%;
+  max-width: 120px;
+  height: auto;
+}
+
+.rest-postmark-base {
+  fill: var(--paper-card);
+  opacity: 0.6;
+}
+
+.rest-postmark-ink {
+  fill: none;
+  stroke: var(--ticket-red);
+  opacity: 0.85;
+}
+
+.rest-postmark-text {
+  fill: var(--ticket-red);
+  opacity: 0.9;
+  font-family: var(--font-body);
+}
+
+/* 下のふちの内側の、半透明の白い帯：左に「カフェで休憩中」、右に「休憩 0:00」 */
+.rest-postcard-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--lounge-text);
-  border-radius: var(--radius-pill);
-  background: var(--glass-deep);
-  color: var(--lounge-text);
+  background: color-mix(in srgb, var(--paper-card) 90%, transparent);
+  color: var(--ink);
   font-size: var(--fs-14);
   font-weight: 700;
+  border-radius: 0 0 4px 4px;
 }
 
 .rest-time {
   font-family: var(--font-display);
   font-weight: 400;
+  white-space: nowrap;
 }
 
 /* ========== オーラ ========== */
@@ -3971,6 +4039,17 @@ button.souvenir-slot:focus-visible {
   align-items: flex-start;
 }
 
+/* 休憩中の画像の見本：休憩の画面と同じハガキの形で、上に大きく出す（DESIGN.md §11.4） */
+.character-slot.is-postcard {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.rest-postcard.is-preview {
+  width: calc(100% - var(--space-4));
+  margin: var(--space-2) auto;
+}
+
 /* 透明な部分がわかるよう、市松模様の上に見本を出す */
 .character-slot-preview {
   flex: none;
@@ -4054,22 +4133,6 @@ label.btn.is-disabled {
 
 .character-form-actions .btn {
   flex: 1;
-}
-
-/* 休憩中（登録したキャラ）：休憩中の画像を、部屋（カフェの色の背景）いっぱいに横長で出す（SPEC §13.4）。
-   はみ出したところは切って真ん中を残す。透明なところからは部屋の色が見える */
-.rest-character-scene {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--cafe-wall-top) 0%, var(--cafe-wall) 62%, var(--cafe-floor) 62%, var(--cafe-floor-dark) 100%);
-}
-
-.rest-character {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* 到着のお知らせ：到着ポーズと「○○に到着！」 */

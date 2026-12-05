@@ -188,11 +188,3 @@
     --dur-long: 0ms;
   }
 }
-
-/* 休憩中のカフェの部屋（肌色の壁と茶色の床。いままでの色のまま） */
-:root {
-  --cafe-wall-top: #f6e3c8;
-  --cafe-wall: #fbefdc;
-  --cafe-floor: #c99a6b;
-  --cafe-floor-dark: #b5865a;
-}

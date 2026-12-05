@@ -11,6 +11,7 @@ import {
   remainingMsAt,
   resumeSession,
   currentPauseMs,
+  currentPauseStartAt,
   shouldRecord,
   timeAtActiveMs,
   type ActiveSession,
@@ -317,5 +318,22 @@ describe('currentPauseMs（いまの休憩の長さ）', () => {
   it('休憩中でなければ0（前に休憩した分は数えない）', () => {
     const s = stopwatch({ pauses: [{ startAt: T0 + 10 * MIN, endAt: T0 + 12 * MIN }] });
     expect(currentPauseMs(s, T0 + 25 * MIN)).toBe(0);
+  });
+});
+
+describe('currentPauseStartAt（いまの休憩を始めた時刻。休憩のハガキの消印。DESIGN.md §11.4）', () => {
+  it('休憩中なら、いまの休憩を始めた時刻', () => {
+    const s = stopwatch({
+      pauses: [
+        { startAt: T0 + 5 * MIN, endAt: T0 + 6 * MIN },
+        { startAt: T0 + 10 * MIN, endAt: null },
+      ],
+    });
+    expect(currentPauseStartAt(s)).toBe(T0 + 10 * MIN);
+  });
+
+  it('休憩中でなければ null', () => {
+    expect(currentPauseStartAt(stopwatch())).toBeNull();
+    expect(currentPauseStartAt(stopwatch({ pauses: [{ startAt: T0 + 10 * MIN, endAt: T0 + 12 * MIN }] }))).toBeNull();
   });
 });

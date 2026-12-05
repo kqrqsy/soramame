@@ -25,7 +25,8 @@ export const CHARACTER_IMAGE_SLOTS: ReadonlyArray<{ kind: CharacterImageKind; la
     kind: 'resting',
     label: '休憩中',
     required: false,
-    usage: '休憩中（カフェ）の画面いっぱいに出ます。横長（3:2）の画像がおすすめです。正方形の画像は、上と下が切れます。',
+    usage:
+      '休憩中の画面に、ハガキの形で出ます（後ろにもぼかして広げます）。横長（3:2）の画像がおすすめです。正方形の画像は、上と下が切れます。ないときはカフェの絵です。',
   },
   {
     kind: 'arrival',
@@ -48,6 +49,15 @@ export function characterImage<T>(images: CharacterImages<T>, kind: CharacterIma
 export function postcardPose<T>(id: number | null, images: CharacterImages<T>): T | null {
   if (id === null) return null;
   return images.arrival ?? null;
+}
+
+/**
+ * 休憩のハガキに出す画像（DESIGN.md §11.4）。登録したキャラ（id がある）で、休憩中の画像を登録しているときだけ、その画像。
+ * それ以外（仮キャラ・休憩中の画像のないキャラ）は null で、カフェの絵（cafe-resting.svg）にする（飛行中の画像では代えない）
+ */
+export function restPhoto<T>(id: number | null, images: CharacterImages<T>): T | null {
+  if (id === null) return null;
+  return images.resting ?? null;
 }
 
 /**

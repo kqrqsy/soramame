@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { characterImage, characterNameError, fitWithin, imageMaxPxFor, normalizeCharacterName, postcardPose, unlockCost } from './character';
+import {
+  characterImage,
+  characterNameError,
+  fitWithin,
+  imageMaxPxFor,
+  normalizeCharacterName,
+  postcardPose,
+  restPhoto,
+  unlockCost,
+} from './character';
 
 describe('キャラ解放の費用（SPEC §9.4）', () => {
   it('最初の1人は無料、2人目は300粒、そこから100粒ずつ上がる', () => {
@@ -82,5 +91,19 @@ describe('postcardPose（ハガキを到着ポーズの絵にするか。SPEC §
 
   it('仮キャラ（id が null）は、到着の絵があっても null（風景のハガキ）', () => {
     expect(postcardPose(null, { flying: 'F', resting: 'R', arrival: 'A', icon: 'I' })).toBeNull();
+  });
+});
+
+describe('restPhoto（休憩のハガキに、登録した休憩中の画像を出すか。DESIGN.md §11.4）', () => {
+  it('登録したキャラで、休憩中の画像があるときは、その画像（後ろにもぼかして敷く）', () => {
+    expect(restPhoto(3, { flying: 'F', resting: 'R', arrival: null, icon: null })).toBe('R');
+  });
+
+  it('登録したキャラでも、休憩中の画像がないときは null（カフェの絵。飛行中の画像では代えない）', () => {
+    expect(restPhoto(3, { flying: 'F', resting: null, arrival: 'A', icon: 'I' })).toBeNull();
+  });
+
+  it('仮キャラ（id が null）は null（カフェの絵）', () => {
+    expect(restPhoto(null, { flying: 'F', resting: 'R', arrival: 'A', icon: 'I' })).toBeNull();
   });
 });

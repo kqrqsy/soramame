@@ -182,6 +182,12 @@ export function timeAtActiveMs(record: Pick<SessionRecord, 'startAt' | 'endAt' |
   return record.endAt;
 }
 
+/** いまの休憩を始めた時刻（休憩中でなければ null。休憩のハガキの消印に使う。DESIGN.md §11.4） */
+export function currentPauseStartAt(session: ActiveSession): number | null {
+  const last = session.pauses[session.pauses.length - 1];
+  return last && last.endAt === null ? last.startAt : null;
+}
+
 /** いまの休憩（一時停止）の長さ（ミリ秒）。休憩中でなければ0 */
 export function currentPauseMs(session: ActiveSession, now: number): number {
   const last = session.pauses[session.pauses.length - 1];

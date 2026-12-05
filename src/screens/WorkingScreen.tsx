@@ -37,6 +37,7 @@ import { safely } from '../lib/safely';
 import {
   activeMsAt,
   currentPauseMs,
+  currentPauseStartAt,
   finishSession,
   isPaused,
   remainingMsAt,
@@ -220,7 +221,7 @@ export function WorkingScreen({ session, onNavigate }: Props) {
     <section className={paused ? 'screen working is-paused' : 'screen working'}>
       <div className="working-stage">
         {paused ? (
-          <RestScene restMs={currentPauseMs(session, now)} />
+          <RestScene restMs={currentPauseMs(session, now)} startedAt={currentPauseStartAt(session) ?? now} />
         ) : live ? (
           <TravelMap position={live.position} aura={aura ?? null} sky={sky} weather={weatherCat} />
         ) : (

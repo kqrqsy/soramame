@@ -19,6 +19,7 @@ import {
   type CharacterImages,
 } from '../../lib/character';
 import { safely } from '../../lib/safely';
+import { RestPostcard } from '../RestScene';
 import { shrinkImage } from './shrinkImage';
 
 interface Props {
@@ -147,6 +148,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
                   usage={slot.usage}
                   required={slot.required}
                   wide={slot.kind === 'resting' || slot.kind === 'arrival'}
+                  postcard={slot.kind === 'resting'}
                   image={images[slot.kind]}
                   disabled={busy}
                   failed={imageError === slot.kind}
@@ -157,7 +159,7 @@ export function CharacterForm({ characterId, onClose }: Props) {
             </ul>
             <p className="field-note">
               背景が透明なPNGで、正方形（512×512px くらい）がおすすめです（休憩中と到着ポーズは横長）。選んだ画像は小さくしてから保存します。
-              入れていない画像のところには、飛行中の画像が出ます。飛行中の画像は右向きがおすすめです（西へ飛ぶときは、左右を反対にして出します）。
+              入れていない画像のところには、飛行中の画像が出ます（休憩中の画像がないときの休憩の画面はカフェの絵、到着ポーズがないときのハガキは風景の絵です）。飛行中の画像は右向きがおすすめです（西へ飛ぶときは、左右を反対にして出します）。
             </p>
 
             <p className="character-notice">
@@ -198,6 +200,8 @@ interface SlotProps {
   required: boolean;
   /** 横長（3:2）の見本にするか（休憩中と到着ポーズの画像。休憩の画面・ハガキと同じ切り方で見せる） */
   wide: boolean;
+  /** 見本を休憩のハガキの形で出すか（休憩中の画像。DESIGN.md §11.4） */
+  postcard?: boolean;
   image: Blob | null;
   disabled: boolean;
   failed: boolean;
@@ -206,13 +210,19 @@ interface SlotProps {
 }
 
 /** 画像1枚分：見本・選ぶボタン・外すボタン */
-function ImageSlot({ label, usage, required, wide, image, disabled, failed, onPick, onClear }: SlotProps) {
+function ImageSlot({ label, usage, required, wide, postcard = false, image, disabled, failed, onPick, onClear }: SlotProps) {
   const url = useObjectUrl(image);
+  // 休憩中の画像は、休憩の画面と同じハガキの形で見せる（画像を選んだあと）
+  const asPostcard = postcard && url !== null;
   return (
-    <li className="character-slot">
-      <span className={`character-slot-preview${wide ? ' is-wide' : ''}`}>
-        {url ? <img draggable={false} src={url} alt={`${label}の画像`} /> : <span className="character-slot-empty">なし</span>}
-      </span>
+    <li className={asPostcard ? 'character-slot is-postcard' : 'character-slot'}>
+      {asPostcard ? (
+        <RestPostcard className="is-preview" src={url} alt={`${label}の画像`} />
+      ) : (
+        <span className={`character-slot-preview${wide ? ' is-wide' : ''}`}>
+          {url ? <img draggable={false} src={url} alt={`${label}の画像`} /> : <span className="character-slot-empty">なし</span>}
+        </span>
+      )}
       <span className="character-slot-body">
         <span className="character-slot-label">
           {label}

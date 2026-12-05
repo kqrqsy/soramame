@@ -172,6 +172,12 @@ describe('使い方の地図と休憩中の画像（SPEC §13.2〜§13.4）', ()
     expect(text).toContain('横長（3:2）');
     expect(text).toContain('1024px');
   });
+
+  it('休憩の画面はハガキの形で、休憩中の画像がないときはカフェの絵になることを書く（DESIGN.md §11.4）', () => {
+    expect(text).toContain('休憩のハガキ');
+    expect(text).toContain('ぼかして');
+    expect(text).toContain('休憩中の画像を登録していないキャラと、仮キャラ「そらまめ」は、カフェの絵');
+  });
 });
 
 describe('使い方の、画面の操作（DESIGN.md §3・§4・§6）', () => {
