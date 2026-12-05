@@ -43,7 +43,7 @@ export function CharacterPanel() {
   return (
     <div className="character-panel">
       <div className="card character-current">
-        <img className="character-current-icon" src={characterArtUrl(current, 'icon')} alt="" />
+        <img draggable={false} className="character-current-icon" src={characterArtUrl(current, 'icon')} alt="" />
         <div>
           <div className="card-label">
             いまのキャラ
@@ -116,7 +116,7 @@ interface ItemProps {
 function CharacterItem({ art, note, isCurrent, unlock, onUse, onEdit }: ItemProps) {
   return (
     <li className={`character-item${isCurrent ? ' is-current' : ''}${art.unlocked ? '' : ' is-locked'}`}>
-      <img className="character-item-icon" src={characterArtUrl(art, 'icon')} alt="" />
+      <img draggable={false} className="character-item-icon" src={characterArtUrl(art, 'icon')} alt="" />
       <span className="character-item-body">
         <span className="character-item-name">{art.name}</span>
         <span className="character-item-note">{note}</span>

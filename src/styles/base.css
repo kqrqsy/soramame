@@ -1,0 +1,71 @@
+/*
+ * ========== アプリらしく動かすための土台（DESIGN.md §11.3） ==========
+ * ・画面の拡大（ダブルタップ・ピンチ・入力欄を押したとき）を止める
+ * ・画面が横にずれないようにする
+ * ・長押しで文字が選ばれたり、メニューが出たりしないようにする
+ * ピンチの拡大は CSS だけでは止められないので、lib/pageGuards.ts でも止めている。
+ * 色は書かない（色は tokens.css）
+ */
+
+html {
+  /* ダブルタップで拡大しない（地図は指の操作を自分で受けるので、.travel-map で none にしている） */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* ページ全体はスクロールさせない。それぞれの画面が、自分の枠（.app-main）の中でスクロールする */
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#root {
+  height: 100%;
+}
+
+/* いちばん外の枠：はみ出したものを横に出さない（ずれの原因にしない） */
+.app {
+  height: 100dvh;
+  overflow-x: clip;
+}
+
+/* 画面ごとのスクロールの枠。端まで行っても、ページ全体を引っぱらない */
+.app-main {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 長押しで文字を選ばない・メニューを出さない（入力欄の中の文字は選べる） */
+* {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* 画像を指でつかんで動かさない（<img> には draggable="false" も付ける） */
+img,
+image {
+  -webkit-user-drag: none;
+}
+
+/* 16px より小さいと、iPhone で入力欄を押したときに画面が拡大される */
+input,
+textarea,
+select {
+  font-size: max(16px, 1rem);
+}

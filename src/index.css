@@ -6,8 +6,6 @@
   line-height: 1.6;
   /* 数字の幅をそろえる（タイマーの数字がぶれないように。DESIGN.md §2.4） */
   font-variant-numeric: tabular-nums;
-  -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
 }
 
 * {
@@ -29,7 +27,6 @@
 
 body {
   margin: 0;
-  min-height: 100dvh;
   background: var(--surface-bg);
 }
 
@@ -68,7 +65,6 @@ button {
 .app {
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100dvh;
   background: var(--surface-bg);
 }
 
@@ -295,8 +291,8 @@ button {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--field-bg);
-  /* 16px 未満だと iPhone で入力時に画面が拡大されてしまう */
-  font-size: 16px;
+  /* 16px 未満だと iPhone で入力時に画面が拡大されてしまう（styles/base.css） */
+  font-size: max(16px, 1rem);
 }
 
 .input:focus {
@@ -2084,6 +2080,13 @@ button {
   gap: 8px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
+}
+
+/* 名前の下に、選ぶボタンを並べる行（文字の大きさ） */
+.setting-row.is-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
 }
 
 .setting-row.is-editing {

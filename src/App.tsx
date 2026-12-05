@@ -8,8 +8,10 @@ import { markWeekResultShown } from './db/recordRepo';
 import { fillPendingPostcards } from './db/weatherRepo';
 import { useCountdownWatcher } from './hooks/useCountdownWatcher';
 import { useKeepScreenOn } from './hooks/useKeepScreenOn';
+import { useApplyTextScale } from './hooks/useTextScale';
 import { useWakeLock } from './hooks/useWakeLock';
 import { useWeekResultToShow } from './hooks/useWeekResult';
+import { scrollScreenToTop } from './lib/scrollTop';
 import { playChime } from './lib/sound';
 import { withViewTransition } from './lib/viewTransition';
 import { AuraScreen } from './screens/AuraScreen';
@@ -29,6 +31,14 @@ export function App() {
   const [showStart, setShowStart] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const keepScreenOn = useKeepScreenOn();
+
+  // 設定「文字の大きさ」を画面全体に当てる（DESIGN.md §11.3）
+  useApplyTextScale();
+
+  // 画面を切り替えたら、新しい画面は一番上から見せる（スクロールの枠は画面どうしで共通のため）
+  useEffect(() => {
+    scrollScreenToTop();
+  }, [tab]);
 
   // 起動したとき：保存したデータから、作業中のセッションを復元する
   useEffect(() => {

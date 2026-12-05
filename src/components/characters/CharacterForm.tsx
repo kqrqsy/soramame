@@ -211,7 +211,7 @@ function ImageSlot({ label, usage, required, wide, image, disabled, failed, onPi
   return (
     <li className="character-slot">
       <span className={`character-slot-preview${wide ? ' is-wide' : ''}`}>
-        {url ? <img src={url} alt={`${label}の画像`} /> : <span className="character-slot-empty">なし</span>}
+        {url ? <img draggable={false} src={url} alt={`${label}の画像`} /> : <span className="character-slot-empty">なし</span>}
       </span>
       <span className="character-slot-body">
         <span className="character-slot-label">

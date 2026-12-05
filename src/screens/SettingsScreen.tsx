@@ -8,12 +8,15 @@ import { Icon } from '../components/Icon';
 import { WORLD_SOURCES } from '../data/world';
 import { db } from '../db/db';
 import { addPreset, deletePreset, movePreset } from '../db/presetsRepo';
-import { setKeepScreenOn } from '../db/settings';
+import { setKeepScreenOn, setTextScale } from '../db/settings';
 import { addTag, deleteTag, moveTag, renameTag, setTagColor } from '../db/tagsRepo';
 import { useKeepScreenOn } from '../hooks/useKeepScreenOn';
+import { useTextScale } from '../hooks/useTextScale';
 import { MINUTES_ERROR_MESSAGES, parseMinutes, sortedPresets } from '../lib/presets';
 import { safely } from '../lib/safely';
+import { scrollScreenToTop } from '../lib/scrollTop';
 import { TAG_NAME_ERROR_MESSAGES, visibleTags, type Tag } from '../lib/tags';
+import { TEXT_SCALES, TEXT_SCALE_LABELS } from '../lib/textScale';
 import { GuideScreen } from './GuideScreen';
 
 /** 設定画面：使い方、タグの管理、カウントダウンのプリセットの管理、バックアップ、東方Projectの二次創作であることの表示、データの出典（SPEC §3-12・§3.1・§9.3） */
@@ -22,7 +25,7 @@ export function SettingsScreen() {
 
   // 使い方を開いたとき・設定に戻ったときは、一番上から見せる（下までスクロールしたままにしない）
   useEffect(() => {
-    window.scrollTo(0, 0);
+    scrollScreenToTop();
   }, [showGuide]);
 
   if (showGuide) return <GuideScreen onBack={() => setShowGuide(false)} />;
@@ -58,10 +61,32 @@ function GuideEntry({ onOpen }: { onOpen: () => void }) {
 
 function ScreenSettings() {
   const keepScreenOn = useKeepScreenOn();
+  const textScale = useTextScale();
   return (
     <section className="card settings-section">
       <h2 className="section-title">画面</h2>
       <ul className="setting-list">
+        <li className="setting-row is-stacked">
+          <span className="setting-name" id="text-scale-label">
+            文字の大きさ
+          </span>
+          {/* DESIGN.md §11.3：ふつう 100%・大きい 115%・とても大きい 130% */}
+          <div className="segmented" role="radiogroup" aria-labelledby="text-scale-label">
+            {TEXT_SCALES.map((scale) => (
+              <button
+                key={scale}
+                type="button"
+                role="radio"
+                aria-checked={textScale === scale}
+                className={textScale === scale ? 'segment is-selected' : 'segment'}
+                disabled={textScale === undefined}
+                onClick={() => void safely(() => setTextScale(scale))}
+              >
+                {TEXT_SCALE_LABELS[scale]}
+              </button>
+            ))}
+          </div>
+        </li>
         <li className="setting-row">
           <label className="setting-name" htmlFor="keep-screen-on">
             作業中は画面を消さない

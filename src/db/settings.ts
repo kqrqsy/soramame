@@ -3,6 +3,7 @@
  */
 import { DEFAULT_MAP_ZOOM, isMapZoomLevel, type MapZoomLevel } from '../lib/mapZoom';
 import { parseLastStart, type LastStart } from '../lib/quickStart';
+import { DEFAULT_TEXT_SCALE, isTextScale, type TextScale } from '../lib/textScale';
 import { db } from './db';
 
 const LAST_COUNTDOWN_MINUTES = 'lastCountdownMinutes';
@@ -10,6 +11,7 @@ const MAP_ZOOM_LEVEL = 'mapZoomLevel';
 const LAST_START = 'lastStart';
 const KEEP_SCREEN_ON = 'keepScreenOn';
 const TICKER_SEEN = 'tickerSeen';
+const TEXT_SCALE = 'textScale';
 
 /** 前回使ったカウントダウンの時間（分）。まだなければ undefined */
 export async function getLastCountdownMinutes(): Promise<number | undefined> {
@@ -53,6 +55,17 @@ export async function getKeepScreenOn(): Promise<boolean> {
 /** 作業中は画面を消さないかを保存する */
 export async function setKeepScreenOn(on: boolean): Promise<void> {
   await db.settings.put({ key: KEEP_SCREEN_ON, value: on });
+}
+
+/** 文字の大きさ（DESIGN.md §11.3）。まだ選んでいない・保存した値がおかしいときは「ふつう」 */
+export async function getTextScale(): Promise<TextScale> {
+  const row = await db.settings.get(TEXT_SCALE);
+  return isTextScale(row?.value) ? row.value : DEFAULT_TEXT_SCALE;
+}
+
+/** 文字の大きさを保存する */
+export async function setTextScale(scale: TextScale): Promise<void> {
+  await db.settings.put({ key: TEXT_SCALE, value: scale });
 }
 
 /**

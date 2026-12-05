@@ -58,7 +58,7 @@ export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, 
       <div className="entry-card theme-paper">
         <div className="entry-card-band">
           {showBandPose && (
-            <img className="arrival-pose" src={characterArtUrl(character, 'arrival')} alt={`${character.name}の到着ポーズ`} />
+            <img draggable={false} className="arrival-pose" src={characterArtUrl(character, 'arrival')} alt={`${character.name}の到着ポーズ`} />
           )}
           {flag && (
             <span className="arrival-flag" role="img" aria-label={`${country!.nameJa}の国旗`}>

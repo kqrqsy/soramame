@@ -16,10 +16,10 @@ export function RestScene({ restMs }: Props) {
   return (
     <div className="rest-scene">
       {original ? (
-        <img className="rest-image" src={characterArtUrl(character, 'resting')} alt="カフェでひと休みしているキャラ" />
+        <img draggable={false} className="rest-image" src={characterArtUrl(character, 'resting')} alt="カフェでひと休みしているキャラ" />
       ) : (
         <div className="rest-image rest-character-scene">
-          <img className="rest-character" src={characterArtUrl(character, 'resting')} alt={`カフェでひと休みしている${character.name}`} />
+          <img draggable={false} className="rest-character" src={characterArtUrl(character, 'resting')} alt={`カフェでひと休みしている${character.name}`} />
         </div>
       )}
       <div className="rest-caption">

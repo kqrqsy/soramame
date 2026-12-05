@@ -131,14 +131,15 @@
   --font-display: 'Dela Gothic One', 'Zen Kaku Gothic New', system-ui, sans-serif;
   --font-body: 'Zen Kaku Gothic New', system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
     'Yu Gothic UI', 'Meiryo', sans-serif;
-  --fs-11: 11px;
-  --fs-12: 12px;
-  --fs-14: 14px;
-  --fs-16: 16px;
-  --fs-20: 20px;
-  --fs-28: 28px;
-  --fs-40: 40px;
-  --fs-timer: 52px;
+  /* rem で書く（1rem = 16px）。設定「文字の大きさ」で html の文字を大きくすると、全体が大きくなる（DESIGN.md §11.3） */
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: 1.75rem;
+  --fs-40: 2.5rem;
+  --fs-timer: 3.25rem;
 
   /* ---------- 形・余白・動き（DESIGN.md §2.5） ---------- */
   --radius-card: 12px;

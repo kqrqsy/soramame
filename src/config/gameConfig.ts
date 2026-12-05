@@ -163,6 +163,8 @@ export const GAME_CONFIG = {
   beans: { perKm: 50, onArrival: 5, onDuplicateSouvenir: 10, onSouvenirNotReady: 10 },
   gacha: {
     cost: 30,
+    /** 一度にまとめて引ける回数の上限（DESIGN.md §11.1）。値段・確率は1回ずつと同じ */
+    multiMax: 10,
     rates: { N: 0.59, R: 0.3, SR: 0.08, SSR: 0.02, SECRET: 0.01 },
     seasonalPickupWeight: 3,
   },
@@ -214,6 +216,8 @@ export const GAME_CONFIG = {
     longPressHintMs: 2000,
     /** ガチャの豆が足りないときのお知らせを出しておく時間（ミリ秒。DESIGN.md §4.5） */
     noticeMs: 2500,
+    /** 指がこれ以上（px）動いたら「押した」ではなく「動かした」とみなす（DESIGN.md §11.2） */
+    tapMoveTolerancePx: 8,
     /** 搭乗券の半券が切れて、オーラが出てくるまでの時間（ミリ秒。DESIGN.md §5.2。動きの「大きい」400ms） */
     ticketTearMs: 400,
     /** 半券を右へなぞって切るときの、なぞる長さ（px。DESIGN.md §5.2） */
@@ -223,6 +227,15 @@ export const GAME_CONFIG = {
     /** スタンプ帳の1ページに押すスタンプの数（見開きの左右1列ずつ。DESIGN.md §5.3） */
     stampsPerPage: 4,
   },
+  /** 休憩中の画面（DESIGN.md §11.4）：ぼかした背景と、休憩のハガキ */
+  rest: {
+    /** 後ろに敷く休憩の画像のぼかし（px）・明るさ・あざやかさ・広げる倍率（ぼかした端が見えないように少し広げる） */
+    backdrop: { blurPx: 28, brightness: 0.45, saturate: 1.1, scale: 1.2 },
+    /** ハガキの傾き（度）・白いふちの太さ（px）・画面の左右の余白（px） */
+    postcard: { tiltDeg: -1.5, borderPx: 8, sideMarginPx: 16 },
+  },
+  /** 設定「文字の大きさ」（DESIGN.md §11.3）：画面全体の文字を何倍にするか */
+  textScale: { normal: 1, large: 1.15, xlarge: 1.3 },
   /** 旅だより（作業中の画面の下の帯。DESIGN.md §6） */
   ticker: {
     /** 文を切り替える間隔（秒） */

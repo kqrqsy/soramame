@@ -28,6 +28,21 @@ describe('地図の段階の保存（SPEC §13.2）', () => {
   });
 });
 
+describe('文字の大きさの保存（DESIGN.md §11.3）', () => {
+  it('まだ選んでいなければ「ふつう」。選んだら覚えておく', async () => {
+    const { getTextScale, setTextScale } = await import('./settings');
+    expect(await getTextScale()).toBe('normal');
+    await setTextScale('xlarge');
+    expect(await getTextScale()).toBe('xlarge');
+  });
+
+  it('保存した値がおかしければ「ふつう」に戻す', async () => {
+    const { getTextScale } = await import('./settings');
+    await db.settings.put({ key: 'textScale', value: 1.3 });
+    expect(await getTextScale()).toBe('normal');
+  });
+});
+
 describe('前回の作業の設定と、画面を消さない設定（DESIGN.md §4.1・§3.4）', () => {
   it('前回の作業の設定：まだなければ null、保存したら読める', async () => {
     const { getLastStart, setLastStart } = await import('./settings');

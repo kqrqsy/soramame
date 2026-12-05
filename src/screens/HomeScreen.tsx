@@ -58,7 +58,7 @@ export function HomeScreen({ onStart, onOpenAura }: Props) {
       {/* 使っているキャラ（SPEC §3）と、選んでいる称号（SPEC §17）、連続ログイン */}
       <header className="home-head">
         {loaded ? (
-          <img className="home-icon" src={characterArtUrl(current, 'icon')} alt="" width={40} height={40} />
+          <img draggable={false} className="home-icon" src={characterArtUrl(current, 'icon')} alt="" width={40} height={40} />
         ) : (
           <span className="home-icon" />
         )}
