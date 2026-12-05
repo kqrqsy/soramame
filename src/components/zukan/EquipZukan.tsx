@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { RARITIES, type Rarity } from '../../data/auras';
-import { itemsOf, type ItemKind } from '../../data/gachaItems';
+import { gachaItemById, itemsOf, type GachaItem, type ItemKind } from '../../data/gachaItems';
+import type { ItemSet } from '../../data/sets';
 import type { OwnedAuraRow } from '../../db/db';
 import { useOwnedAuras, useOwnedFrames } from '../../hooks/useAuras';
+import { useAchievements } from '../../hooks/useRecords';
 import { formatDayDate } from '../../lib/format';
 import { ownsSecret } from '../../lib/gacha';
+import { isSecretSet, NORMAL_SETS, setLabel, visibleSets } from '../../lib/sets';
 import { AuraIcon } from '../AuraCanvas';
 import { FrameBadge } from '../FrameArt';
 import { HelpTip } from '../HelpTip';
@@ -14,22 +17,23 @@ import { RarityBadge } from '../RarityBadge';
 /** まだ持っていないシークレットは、名前もシルエットも出さない（SPEC §8.4） */
 const HIDDEN_NAME = '？？？';
 
-/** 図鑑「装備」の中の切り替え（DESIGN-UPDATE-2 §6.4） */
-type EquipView = 'aura' | 'frame';
+/** 図鑑「装備」の中の切り替え（DESIGN-UPDATE-2 §6.4・DESIGN-UPDATE-3 §2.3） */
+type EquipView = 'aura' | 'frame' | 'set';
 
 const VIEWS: Array<{ id: EquipView; label: string }> = [
   { id: 'aura', label: 'オーラ' },
   { id: 'frame', label: 'アイコン枠' },
+  { id: 'set', label: 'おそろい' },
 ];
 
-/** 図鑑の「装備」：オーラ／アイコン枠 を切り替えて見る */
+/** 図鑑の「装備」：オーラ／アイコン枠／おそろい を切り替えて見る */
 export function EquipZukan() {
   const [view, setView] = useState<EquipView>('aura');
   const auras = useOwnedAuras();
   const frames = useOwnedFrames();
   return (
     <>
-      <div className="segmented zukan-subviews" role="tablist" aria-label="オーラとアイコン枠の切り替え">
+      <div className="segmented zukan-subviews" role="tablist" aria-label="オーラ・アイコン枠・おそろいの切り替え">
         {VIEWS.map((v) => (
           <button
             key={v.id}
@@ -45,6 +49,7 @@ export function EquipZukan() {
       </div>
       {view === 'aura' && <ItemZukan kind="aura" owned={auras} />}
       {view === 'frame' && <ItemZukan kind="frame" owned={frames} />}
+      {view === 'set' && <SetZukan owned={auras && frames ? [...auras, ...frames] : undefined} />}
     </>
   );
 }
@@ -105,40 +110,113 @@ function ItemGroup({ kind, rarity, byId }: { kind: ItemKind; rarity: Rarity; byI
       <ul className="owned-grid">
         {all.map((item) => {
           const row = byId.get(item.id);
-          if (row) {
-            return (
-              <li key={item.id} className={`owned-tile zukan-tile ${edge}`}>
-                <ItemIcon item={item} />
-                <span className="owned-name">{item.name}</span>
-                <span className="zukan-date">{formatDayDate(row.obtainedAt)}</span>
-              </li>
-            );
-          }
-          if (secret) {
-            return (
-              <li key={item.id} className={`owned-tile zukan-tile ${edge} is-unknown`}>
-                <span className="aura-icon is-hidden" aria-hidden="true">
-                  ？
-                </span>
-                <span className="owned-name">{HIDDEN_NAME}</span>
-              </li>
-            );
-          }
+          const hidden = !row && secret;
           return (
-            <li key={item.id} className={`owned-tile zukan-tile ${edge} is-unknown`}>
-              {item.kind === 'aura' ? (
-                <AuraIcon aura={item.aura} className="is-silhouette" />
-              ) : (
-                <span className="aura-icon frame-icon" aria-hidden="true">
-                  <FrameBadge frame={item.frame} silhouette className="frame-icon-badge" />
-                </span>
-              )}
-              <span className="owned-name">{item.name}</span>
-              <span className="zukan-date">まだ</span>
+            <li key={item.id} className={row ? `owned-tile zukan-tile ${edge}` : `owned-tile zukan-tile ${edge} is-unknown`}>
+              <ItemFace item={item} owned={row !== undefined} />
+              <span className="owned-name">{hidden ? HIDDEN_NAME : item.name}</span>
+              {!hidden && <span className="zukan-date">{row ? formatDayDate(row.obtainedAt) : 'まだ'}</span>}
             </li>
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * 図鑑に出す、オーラ・枠の小さな絵。
+ * 持っているもの：絵。まだ持っていないもの：影（シルエット）。まだ持っていないシークレット：「？」（影も出さない）
+ */
+function ItemFace({ item, owned }: { item: GachaItem; owned: boolean }) {
+  if (owned) return <ItemIcon item={item} />;
+  if (item.rarity === 'SECRET') {
+    return (
+      <span className="aura-icon is-hidden" aria-hidden="true">
+        ？
+      </span>
+    );
+  }
+  return item.kind === 'aura' ? (
+    <AuraIcon aura={item.aura} className="is-silhouette" />
+  ) : (
+    <span className="aura-icon frame-icon" aria-hidden="true">
+      <FrameBadge frame={item.frame} silhouette className="frame-icon-badge" />
+    </span>
+  );
+}
+
+/**
+ * おそろいの図鑑（DESIGN-UPDATE-3 §2.3）：組ごとに、オーラと枠の見本・持っているか・称号をもらった日を並べる。
+ * シークレットの組は、シークレット（オーラか枠）を1つ持つまで欄ごと出さない。
+ * 出たあとも、持っていないシークレットは「？？？」、組の名前も、組の2つのうち1つも持っていなければ「？？？」
+ */
+function SetZukan({ owned }: { owned: OwnedAuraRow[] | undefined }) {
+  const achievements = useAchievements();
+  if (!owned || !achievements) return <p className="card-note">読み込み中…</p>;
+
+  const ownedIds = new Set(owned.map((row) => row.id));
+  const sets = visibleSets(ownedIds);
+  const achievedAt = (set: ItemSet) => achievements.status.get(`set-${set.id}`)?.achievedAt ?? null;
+  const secretSets = sets.filter(isSecretSet);
+  const countAchieved = (list: ReadonlyArray<ItemSet>) => list.filter((set) => achievedAt(set) !== null).length;
+
+  return (
+    <div className="card zukan-card">
+      <p className="zukan-progress">
+        称号をもらったおそろい <strong>{countAchieved(NORMAL_SETS)}</strong> / {NORMAL_SETS.length}組
+        {secretSets.length > 0 && (
+          <span className="zukan-progress-secret">
+            ＋シークレット {countAchieved(secretSets)} / {secretSets.length}
+          </span>
+        )}
+        <HelpTip
+          label="おそろい"
+          text="組のオーラと枠を両方とも装備して、そらまめ以外のキャラで作業を終えると、組の名前が称号になります。"
+        />
+      </p>
+      <ul className="set-list">
+        {sets.map((set) => (
+          <SetRow key={set.id} set={set} ownedIds={ownedIds} achievedAt={achievedAt(set)} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SetRow({ set, ownedIds, achievedAt }: { set: ItemSet; ownedIds: ReadonlySet<string>; achievedAt: number | null }) {
+  const aura = gachaItemById(set.auraId);
+  const frame = gachaItemById(set.frameId);
+  if (!aura || !frame) return null;
+  const secret = isSecretSet(set);
+  return (
+    <li className={secret ? 'set-row is-secret' : 'set-row'}>
+      <div className="set-row-head">
+        <span className="set-name">{setLabel(set, ownedIds)}</span>
+        <span className={achievedAt !== null ? 'set-date is-achieved' : 'set-date'}>
+          {achievedAt !== null ? `称号 ${formatDayDate(achievedAt)}` : '称号はまだ'}
+        </span>
+      </div>
+      <div className="set-pair">
+        <SetItem item={aura} owned={ownedIds.has(aura.id)} />
+        <span className="set-times" aria-hidden="true">
+          ×
+        </span>
+        <SetItem item={frame} owned={ownedIds.has(frame.id)} />
+      </div>
+    </li>
+  );
+}
+
+function SetItem({ item, owned }: { item: GachaItem; owned: boolean }) {
+  const hidden = !owned && item.rarity === 'SECRET';
+  return (
+    <div className={owned ? 'set-item' : 'set-item is-unknown'}>
+      <ItemFace item={item} owned={owned} />
+      <span className="set-item-text">
+        <span className="set-item-name">{hidden ? HIDDEN_NAME : item.name}</span>
+        <span className="set-item-state">{owned ? '持っている' : 'まだ'}</span>
+      </span>
     </div>
   );
 }

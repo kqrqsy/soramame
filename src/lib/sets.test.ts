@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_SETS } from '../data/sets';
-import { activeSet, isSecretSet, setLabel, setOfItem, setPartnerId, setsCompletedBy, visibleSets } from './sets';
+import { activeSet, isSecretSet, pairHintText, setLabel, setOfItem, setPartnerId, setsCompletedBy, visibleSets } from './sets';
 
 const ids = (...list: string[]) => new Set(list);
 
@@ -74,5 +74,21 @@ describe('図鑑に出す組（DESIGN-UPDATE-3 §2.3）', () => {
     const spring = ITEM_SETS.find((set) => set.id === 'spring')!;
     expect(setLabel(spring, ids())).toBe('春そろい');
     expect(isSecretSet(spring)).toBe(false);
+  });
+});
+
+describe('おそろいの案内（ガチャの「オーラ」「枠」の画面。DESIGN-UPDATE-3 §2.3）', () => {
+  it('「相手の名前と一緒に装備すると『組の名前』」', () => {
+    expect(pairHintText('frame-sakura', ids())).toBe('桜と一緒に装備すると『春そろい』');
+    expect(pairHintText('cherry-blossoms', ids())).toBe('桜の輪と一緒に装備すると『春そろい』');
+  });
+
+  it('相手がまだ持っていないシークレットなら、相手の名前は「？？？」', () => {
+    expect(pairHintText('ofuda', ids('ofuda'))).toBe('？？？と一緒に装備すると『お札そろい』');
+    expect(pairHintText('ofuda', ids('ofuda', 'frame-barrier-ofuda'))).toBe('結界の札と一緒に装備すると『お札そろい』');
+  });
+
+  it('どの組にも入っていなければ null', () => {
+    expect(pairHintText('frame-gold-thin', ids())).toBeNull();
   });
 });

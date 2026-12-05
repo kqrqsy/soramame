@@ -1,6 +1,7 @@
 import { setEquippedTitleId } from '../../db/recordRepo';
+import { useOwnedItemIds } from '../../hooks/useAuras';
 import { useAchievements, useEquippedTitleId } from '../../hooks/useRecords';
-import { ACHIEVEMENT_CATEGORIES, type AchievementDef, type AchievementStatus } from '../../lib/achievements';
+import { ACHIEVEMENT_CATEGORIES, isHiddenAchievement, type AchievementDef, type AchievementStatus } from '../../lib/achievements';
 import { formatDayDate } from '../../lib/format';
 import { HelpTip } from '../HelpTip';
 
@@ -17,7 +18,8 @@ function formatProgress(value: number, unit: string): string {
 export function AchievementsView() {
   const achievements = useAchievements();
   const equippedId = useEquippedTitleId();
-  if (!achievements || equippedId === undefined) return <p className="card-note">読み込み中…</p>;
+  const ownedIds = useOwnedItemIds();
+  if (!achievements || equippedId === undefined || !ownedIds) return <p className="card-note">読み込み中…</p>;
 
   const { defs, status } = achievements;
   const available = defs.filter((d) => d.available);
@@ -55,6 +57,7 @@ export function AchievementsView() {
                   def={def}
                   status={status.get(def.id) ?? { achievedAt: null, progress: 0 }}
                   equipped={def.id === equipped?.id}
+                  hidden={isHiddenAchievement(def, ownedIds)}
                 />
               ))}
           </ul>
@@ -64,7 +67,31 @@ export function AchievementsView() {
   );
 }
 
-function AchievementItem({ def, status, equipped }: { def: AchievementDef; status: AchievementStatus; equipped: boolean }) {
+function AchievementItem({
+  def,
+  status,
+  equipped,
+  hidden,
+}: {
+  def: AchievementDef;
+  status: AchievementStatus;
+  equipped: boolean;
+  /** シークレットを1つ持つまでは、名前・条件・進み具合を出さず「？？？」にする（DESIGN-UPDATE-3 §3.2） */
+  hidden: boolean;
+}) {
+  if (hidden) {
+    return (
+      <li className="achievement is-hidden">
+        <span className="achievement-mark" aria-hidden="true">
+          ☆
+        </span>
+        <div className="achievement-body">
+          <p className="achievement-name">？？？</p>
+          <p className="achievement-desc">シークレットを1つ手に入れると、わかります</p>
+        </div>
+      </li>
+    );
+  }
   const achieved = status.achievedAt !== null;
   let className = 'achievement';
   if (achieved) className += ' is-achieved';

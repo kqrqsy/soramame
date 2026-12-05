@@ -1,10 +1,14 @@
 import { useId } from 'react';
+import { GAME_CONFIG } from '../config/gameConfig';
+import type { Frame } from '../data/frames';
 import { capitalLabel } from '../data/world';
 import { characterArtUrl, useCharacterArt } from '../hooks/useCharacters';
 import { postcardPose } from '../lib/character';
+import { visibleFrame } from '../lib/equip';
 import { formatLocalDate, formatLocalTime } from '../lib/format';
 import type { PostcardWeather } from '../lib/postcard';
 import { WEATHER_LABELS, type SkyPhase, type WeatherCategory } from '../lib/weather';
+import { FRAME_SPAN_RATIO, FrameShape } from './FrameArt';
 
 /** ハガキの大きさ（座標の範囲。横3：縦2） */
 const W = 300;
@@ -105,7 +109,46 @@ interface Props {
   loading?: boolean;
   /** 着いたときに飛んでいたキャラ（ハガキに残した番号）。null・ない・削除したキャラは仮キャラで描く */
   characterId?: number | null;
+  /** 着いたときに装備していた枠（差出人の印に描く。DESIGN-UPDATE-3 §4）。null・ないときは印を出さない */
+  frameId?: string | null;
   className?: string;
+}
+
+/** 文字の帯の上の端 */
+const BAND_TOP = 164;
+
+/**
+ * 差出人の印（DESIGN-UPDATE-3 §4.1）：ハガキの右下（文字の帯のすぐ上）に、キャラの丸いアイコンと、着いたときの枠を描く。
+ * 直径は、枠の飾りを含めてハガキの横幅の18%くらい（gameConfig の postcard.senderMarkRatio）。
+ * 丸の切り方は作業中の地図の丸と同じ。動く枠も、ハガキの中では止めて描く
+ */
+function SenderMark({ id, frame, iconUrl }: { id: string; frame: Frame; iconUrl: string }) {
+  const outer = (W * GAME_CONFIG.postcard.senderMarkRatio) / 2;
+  const r = outer / FRAME_SPAN_RATIO;
+  const cx = W - 8 - outer;
+  const cy = BAND_TOP - 4 - outer;
+  return (
+    <g className="postcard-sender" transform={`translate(${cx} ${cy})`}>
+      <defs>
+        <clipPath id={`${id}-sender`}>
+          <circle r={r} />
+        </clipPath>
+      </defs>
+      <circle r={r} style={{ fill: 'var(--paper-card)' }} />
+      <image
+        href={iconUrl}
+        x={-r}
+        y={-r}
+        width={r * 2}
+        height={r * 2}
+        preserveAspectRatio="xMidYMid slice"
+        clipPath={`url(#${id}-sender)`}
+      />
+      <g transform={`scale(${r / GAME_CONFIG.frame.ringInner})`}>
+        <FrameShape frame={frame} animate={false} />
+      </g>
+    </g>
+  );
 }
 
 /**
@@ -115,9 +158,11 @@ interface Props {
  *   仮キャラは「羽の生えたコーヒー豆」
  * どちらにも、左上の「そらまめ便」の消印と、下の文字の帯（首都名・現地の日時・天気・気温）を出す
  */
-export function PostcardArt({ capitalId, at, weather, loading = false, characterId = null, className }: Props) {
+export function PostcardArt({ capitalId, at, weather, loading = false, characterId = null, frameId = null, className }: Props) {
   const id = useId().replace(/:/g, '');
   const character = useCharacterArt(characterId);
+  // 差出人の印の枠（そらまめ・削除したキャラ・枠なし・古いハガキでは出さない）
+  const senderFrame = visibleFrame(frameId, character.id);
   // 到着ポーズの絵にするとき、その画像のURL（風景のハガキにするときは null）
   const pose = postcardPose(character.id, character.urls);
   const phase: SkyPhase | 'unknown' = weather ? weather.skyPhase : 'unknown';
@@ -268,8 +313,11 @@ export function PostcardArt({ capitalId, at, weather, loading = false, character
           </text>
         </g>
 
+        {/* 差出人の印（キャラのアイコン。なければ飛行中の画像） */}
+        {senderFrame && <SenderMark id={id} frame={senderFrame} iconUrl={characterArtUrl(character, 'icon')} />}
+
         {/* 文字の帯 */}
-        <rect x={0} y={164} width={W} height={36} fill="#ffffff" opacity={0.9} />
+        <rect x={0} y={BAND_TOP} width={W} height={H - BAND_TOP} fill="#ffffff" opacity={0.9} />
         <text x={12} y={180} fontSize={13} fontWeight={700} fill="#24323d">
           {label}
         </text>

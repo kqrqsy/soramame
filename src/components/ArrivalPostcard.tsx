@@ -4,6 +4,7 @@ import { capitalLabel, countryOfCapital } from '../data/world';
 import type { PendingArrivalRow } from '../db/db';
 import { characterArtUrl, useCharacterArt } from '../hooks/useCharacters';
 import { postcardPose } from '../lib/character';
+import { visibleFrame } from '../lib/equip';
 import { flagEmoji } from '../lib/flag';
 import { postcardWeatherAt } from '../lib/postcard';
 import type { ArrivalSouvenir } from '../lib/souvenir';
@@ -38,6 +39,8 @@ export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, 
   const character = useCharacterArt(arrival.characterId);
   // 帯の小さなポーズ：登録したキャラで、ハガキが到着ポーズの絵でないときだけ
   const showBandPose = character.id !== null && postcardPose(character.id, character.urls) === null;
+  // ハガキの右下に差出人の印が出るときは、消印をハガキの右上に押す（重ならないように）
+  const hasSender = visibleFrame(arrival.frameId ?? null, character.id) !== null;
   const country = countryOfCapital(arrival.capitalId);
   const flag = country ? flagEmoji(country.code) : '';
 
@@ -69,7 +72,7 @@ export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, 
         </div>
 
         <div className="entry-card-body">
-          <div className="entry-card-postcard">
+          <div className={hasSender ? 'entry-card-postcard has-sender' : 'entry-card-postcard'}>
             <PostcardArt
               className="arrival-card"
               capitalId={arrival.capitalId}
@@ -77,6 +80,7 @@ export function ArrivalPostcard({ arrival, souvenir, visit, remaining, onClose, 
               weather={weather}
               loading={loading}
               characterId={arrival.characterId}
+              frameId={arrival.frameId}
             />
             <Postmark
               capitalId={arrival.capitalId}

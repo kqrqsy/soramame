@@ -118,6 +118,8 @@
   --kind-aura-text: #23476b;
   --kind-frame-bg: #f3e0b0;
   --kind-frame-text: #6a4710;
+  /* 「おそろい」の札を押したときの外まわり（DESIGN-UPDATE-3 §2.3。自分で決めた） */
+  --pair-tag-ring: rgb(227 176 75 / 0.45);
   /* 紙の上の影（図鑑のハガキ・パスポートの折り目。DESIGN.md にない色。自分で決めた） */
   --card-shadow: rgb(31 42 68 / 0.18);
   --fold-shadow: rgb(31 42 68 / 0.22);

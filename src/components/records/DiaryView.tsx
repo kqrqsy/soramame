@@ -132,6 +132,7 @@ function DiaryDay({
                 weather={card.weather}
                 loading={card.weatherStatus === 'pending'}
                 characterId={card.characterId}
+                frameId={card.frameId}
               />
             </li>
           ))}

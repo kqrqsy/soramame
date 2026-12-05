@@ -7,6 +7,7 @@ import { achievementDefs, evaluateAchievements, type AchievementDef, type Achiev
 import type { PostcardRecord } from '../lib/postcard';
 import type { SessionRecord } from '../lib/session';
 import { dailyTotals } from '../lib/stats';
+import { useOwnedAuras, useOwnedFrames } from './useAuras';
 
 /** すべての記録（記録が変わると自動で読み直す）。読み込み中は undefined */
 export function useAllSessions(): SessionRecord[] | undefined {
@@ -28,17 +29,21 @@ export interface AchievementsView {
   status: Map<string, AchievementStatus>;
 }
 
-/** 実績の一覧と状態（記録とハガキから計算する。SPEC §17）。読み込み中は undefined */
+/**
+ * 実績の一覧と状態（記録とハガキと持ち物から計算する。SPEC §17・DESIGN-UPDATE-3 §3）。読み込み中は undefined
+ */
 export function useAchievements(): AchievementsView | undefined {
   const sessions = useAllSessions();
   const postcards = useAllPostcards();
+  const auras = useOwnedAuras();
+  const frames = useOwnedFrames();
   return useMemo(() => {
-    if (!sessions || !postcards) return undefined;
+    if (!sessions || !postcards || !auras || !frames) return undefined;
     return {
       defs: achievementDefs(ACHIEVEMENT_CONTEXT),
-      status: evaluateAchievements(sessions, postcards, ACHIEVEMENT_CONTEXT),
+      status: evaluateAchievements(sessions, postcards, ACHIEVEMENT_CONTEXT, [...auras, ...frames]),
     };
-  }, [sessions, postcards]);
+  }, [sessions, postcards, auras, frames]);
 }
 
 /** 選んでいる称号のID（読み込み中は undefined、選んでいなければ null） */

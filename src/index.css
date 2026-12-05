@@ -2650,6 +2650,12 @@ button {
   animation: entry-postcard-in var(--dur-long) ease-out;
 }
 
+/* ハガキの右下に差出人の印があるときは、消印を右上に押す（DESIGN-UPDATE-3 §4.1） */
+.entry-card-postcard.has-sender .postmark {
+  top: -6px;
+  bottom: auto;
+}
+
 /* 消印：赤い破線の丸に首都名（ローマ字）と日付。「ポン」と押される */
 .postmark {
   position: absolute;
@@ -4688,4 +4694,150 @@ label.btn.is-disabled {
   to {
     transform: translateY(100%);
   }
+}
+
+/* ---------- おそろい（DESIGN-UPDATE-3 §2.3） ---------- */
+
+/* 「おそろい」の小さな札（押すと「○○と一緒に装備すると『春そろい』」） */
+.help-tip-button.help-tip-tag {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: var(--fs-11);
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.help-tip-button.help-tip-tag[aria-expanded='true'] {
+  color: var(--on-gold);
+  outline: 2px solid var(--pair-tag-ring);
+}
+
+/* 持っているものの一覧：札をタイルの左上に重ね、説明はタイルの幅で出す */
+.owned-cell {
+  position: relative;
+}
+
+.owned-cell > .pair-tag {
+  position: static;
+}
+
+.owned-cell > .pair-tag .help-tip-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+}
+
+.owned-cell > .pair-tag .help-tip-text {
+  top: calc(100% + 4px);
+  left: -12px;
+  right: -12px;
+  width: auto;
+  max-width: none;
+}
+
+/* 交換の一覧：名前のとなりに出す */
+.exchange-name .pair-tag {
+  margin-left: var(--space-1);
+}
+
+/* くわしく見る：おそろいの案内 */
+.aura-result-note.pair-hint {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+
+/* ガチャ・交換の結果の下に足す文（おそろいがそろった・実績達成。DESIGN-UPDATE-3 §2.3・§3.2） */
+.result-extra-note {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* 図鑑「装備」の「おそろい」：組ごとの欄 */
+.set-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.set-row {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-card);
+}
+
+.set-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.set-name {
+  font-weight: 700;
+}
+
+.set-date {
+  font-size: var(--fs-11);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.set-date.is-achieved {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.set-pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.set-times {
+  color: var(--text-muted);
+}
+
+.set-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.set-item .aura-icon {
+  flex-shrink: 0;
+}
+
+.set-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.set-item-name {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.set-item-state {
+  font-size: var(--fs-11);
+  color: var(--text-muted);
+}
+
+.set-item.is-unknown .set-item-name {
+  color: var(--text-muted);
 }

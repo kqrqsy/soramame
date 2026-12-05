@@ -11,7 +11,7 @@ import { RarityBadge } from '../components/RarityBadge';
 import { RARITIES, RARITY_LABELS, SEASON_LABELS, type Rarity, type Season } from '../data/auras';
 import { auraItem, frameItem, gachaItemById, ITEM_KIND_LABELS, itemsOf, type GachaItem, type ItemKind } from '../data/gachaItems';
 import { seasonAtTravel } from '../data/world';
-import { equipAura, equipFrame, exchangeForItem, pullGacha, pullGachaMulti } from '../db/auraRepo';
+import { equipAura, equipFrame, exchangeForItem, loadOwnedItemIds, pullGacha, pullGachaMulti } from '../db/auraRepo';
 import { useEquippedAura, useEquippedFrame, useOwnedAuras, useOwnedFrames } from '../hooks/useAuras';
 import { useNow } from '../hooks/useNow';
 import { useTravelState } from '../hooks/useTravelState';
@@ -28,8 +28,10 @@ import {
   rarityContentsText,
   type DrawOutcome,
 } from '../lib/gacha';
+import { gachaNotes } from '../lib/gachaNotes';
 import { safely } from '../lib/safely';
 import { activeMsAt, type ActiveSession } from '../lib/session';
+import { pairHintText, setPartnerId } from '../lib/sets';
 import type { TravelState } from '../lib/travel';
 import { useTimerStore } from '../store/timerStore';
 
@@ -122,6 +124,9 @@ export function GachaScreen() {
   }
   const detail = detailId ? gachaItemById(detailId) : undefined;
   const equippedIdOf = (kind: ItemKind) => (kind === 'aura' ? equippedAura?.id : equippedFrame?.id) ?? null;
+  /** 手に入れたあとに足して出す文（おそろい・コレクションの実績）。before は手に入れる前に持っていたもの */
+  const notesFor = (before: ReadonlySet<string>, gained: ReadonlyArray<GachaItem>) =>
+    gachaNotes(before, new Set([...before, ...gained.map((item) => item.id)]));
 
   async function handlePull() {
     if (busy) return;
@@ -129,13 +134,14 @@ export function GachaScreen() {
     setResult(null);
     await safely(async () => {
       // 季節ピックアップ（SPEC §7.4）：引いた瞬間の現在地と日付で季節を決める
+      const before = await loadOwnedItemIds();
       const pulled = await pullGacha({ season: currentSeason(travel, useTimerStore.getState().active, Date.now()) ?? null });
       if (!pulled.ok) {
         window.alert(`豆が足りません（1回${cost}粒）`);
         return;
       }
       setResultSerial((n) => n + 1);
-      setResult({ kind: 'gacha', equipped: pulled.equipped, notes: [], ...pulled.outcome });
+      setResult({ kind: 'gacha', equipped: pulled.equipped, notes: notesFor(before, [pulled.outcome.item]), ...pulled.outcome });
     });
     setBusy(false);
   }
@@ -148,6 +154,7 @@ export function GachaScreen() {
     await safely(async () => {
       // 季節ピックアップは、押した瞬間の現在地と日付で決め、N回とも同じにする
       const pickupSeason = currentSeason(travel, useTimerStore.getState().active, Date.now()) ?? null;
+      const before = await loadOwnedItemIds();
       const pulled = await pullGachaMulti({ count, season: pickupSeason });
       if (!pulled.ok) {
         window.alert(`豆が足りません（${count}回で${(cost * count).toLocaleString()}粒）`);
@@ -156,7 +163,8 @@ export function GachaScreen() {
       setMultiResult(null);
       setResultSerial((n) => n + 1);
       const equipped = [pulled.equippedAura, pulled.equippedFrame].filter((item): item is GachaItem => item !== null);
-      setMultiResult({ outcomes: pulled.outcomes, equipped, notes: [] });
+      const notes = notesFor(before, pulled.outcomes.map((o) => o.item));
+      setMultiResult({ outcomes: pulled.outcomes, equipped, notes });
     });
     setBusy(false);
   }
@@ -166,12 +174,14 @@ export function GachaScreen() {
     if (!window.confirm(`かけら${exchangeCost(item)}個で${ITEM_KIND_LABELS[item.kind]}「${name}」と交換しますか？`)) return;
     setBusy(true);
     await safely(async () => {
+      const before = await loadOwnedItemIds();
       const exchanged = await exchangeForItem(item.id);
       if (!exchanged.ok) {
         window.alert('交換できませんでした。かけらの数を確かめてください。');
         return;
       }
-      setResult({ kind: 'exchange', item: exchanged.item, isNew: true, fragments: 0, equipped: exchanged.equipped, notes: [] });
+      const notes = notesFor(before, [exchanged.item]);
+      setResult({ kind: 'exchange', item: exchanged.item, isNew: true, fragments: 0, equipped: exchanged.equipped, notes });
     });
     setBusy(false);
   }
@@ -304,6 +314,7 @@ export function GachaScreen() {
           kind={view}
           ownedIds={ownedIds}
           equippedId={equippedIdOf(view)}
+          pairId={setPartnerId(equippedIdOf(view === 'aura' ? 'frame' : 'aura') ?? '') ?? null}
           equipped={view === 'aura' ? (equippedAura === undefined ? undefined : equippedAura && auraItem(equippedAura)) : equippedFrame === undefined ? undefined : equippedFrame && frameItem(equippedFrame)}
           loaded={(view === 'aura' ? ownedAuras : ownedFrames) !== undefined}
           fragments={fragments}
@@ -342,6 +353,7 @@ export function GachaScreen() {
           item={detail}
           count={countById.get(detail.id) ?? 0}
           equipped={equippedIdOf(detail.kind) === detail.id}
+          pairHint={pairHintText(detail.id, ownedIds)}
           onEquip={() => void handleEquip(detail.kind, detail.id)}
           onUnequip={() => void handleEquip(detail.kind, null)}
           onClose={() => setDetailId(null)}
@@ -356,6 +368,7 @@ function ItemsPanel({
   kind,
   ownedIds,
   equippedId,
+  pairId,
   equipped,
   loaded,
   fragments,
@@ -367,6 +380,8 @@ function ItemsPanel({
   kind: ItemKind;
   ownedIds: ReadonlySet<string>;
   equippedId: string | null;
+  /** もう一方（オーラなら枠）の装備中のものと、おそろいの組になる相手。なければ null（DESIGN-UPDATE-3 §2.3） */
+  pairId: string | null;
   /** 装備中のもの。何も装備していなければ null、読み込み中は undefined */
   equipped: GachaItem | null | undefined;
   loaded: boolean;
@@ -419,7 +434,15 @@ function ItemsPanel({
         <h2 className="section-title">持っている{label}</h2>
         {loaded && ownedCount === 0 && <p className="card-note">まだありません。ガチャを引いてみましょう。</p>}
         {shownRarities.map((rarity) => (
-          <OwnedGroup key={rarity} kind={kind} rarity={rarity} ownedIds={ownedIds} equippedId={equippedId} onSelect={onSelect} />
+          <OwnedGroup
+            key={rarity}
+            kind={kind}
+            rarity={rarity}
+            ownedIds={ownedIds}
+            equippedId={equippedId}
+            pairId={pairId}
+            onSelect={onSelect}
+          />
         ))}
       </div>
 
@@ -435,7 +458,10 @@ function ItemsPanel({
               return (
                 <li key={item.id} className="exchange-row">
                   <RarityBadge rarity={item.rarity} />
-                  <span className="exchange-name">{item.rarity === 'SECRET' ? HIDDEN_NAME : item.name}</span>
+                  <span className="exchange-name">
+                    {item.rarity === 'SECRET' ? HIDDEN_NAME : item.name}
+                    {item.id === pairId && <PairTag itemId={item.id} ownedIds={ownedIds} />}
+                  </span>
                   <span className="exchange-cost">かけら{price}</span>
                   <button
                     type="button"
@@ -461,12 +487,14 @@ function OwnedGroup({
   rarity,
   ownedIds,
   equippedId,
+  pairId,
   onSelect,
 }: {
   kind: ItemKind;
   rarity: Rarity;
   ownedIds: ReadonlySet<string>;
   equippedId: string | null;
+  pairId: string | null;
   onSelect: (id: string) => void;
 }) {
   const all = itemsOf(kind, rarity);
@@ -483,7 +511,7 @@ function OwnedGroup({
       {mine.length > 0 && (
         <ul className="owned-grid">
           {mine.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="owned-cell">
               <button
                 type="button"
                 className={item.id === equippedId ? 'owned-tile is-equipped' : 'owned-tile'}
@@ -493,10 +521,19 @@ function OwnedGroup({
                 <span className="owned-name">{item.name}</span>
                 {item.id === equippedId && <span className="owned-equipped">装備中</span>}
               </button>
+              {/* 装備中のものと組になる相手には「おそろい」の札（ボタンの中にボタンを入れないよう、となりに重ねる） */}
+              {item.id === pairId && <PairTag itemId={item.id} ownedIds={ownedIds} />}
             </li>
           ))}
         </ul>
       )}
     </div>
   );
+}
+
+/** 「おそろい」の小さな札。押すと「○○と一緒に装備すると『春そろい』」と出す（DESIGN-UPDATE-3 §2.3） */
+function PairTag({ itemId, ownedIds }: { itemId: string; ownedIds: ReadonlySet<string> }) {
+  const text = pairHintText(itemId, ownedIds);
+  if (!text) return null;
+  return <HelpTip className="pair-tag" tag="おそろい" label="おそろい" text={text} />;
 }

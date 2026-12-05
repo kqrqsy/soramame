@@ -159,6 +159,8 @@ export const GAME_CONFIG = {
   postcard: {
     /** 作業中に着いたとき、ハガキを出しておく時間（秒） */
     showSec: 6,
+    /** 差出人の印の直径（枠の飾りを含む）。ハガキの横幅に対する割合（DESIGN-UPDATE-3 §4.1） */
+    senderMarkRatio: 0.18,
   },
 
   // ---- ここから下は、フェーズ2以降で使う値（SPEC §20） ----

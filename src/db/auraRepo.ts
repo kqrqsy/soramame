@@ -114,6 +114,10 @@ async function addToCollection(item: GachaItem, now: number): Promise<boolean> {
 }
 
 /** 持っているもの（オーラと枠）の ID */
+export async function loadOwnedItemIds(): Promise<Set<string>> {
+  return ownedIdSet();
+}
+
 async function ownedIdSet(): Promise<Set<string>> {
   const [auras, frames] = await Promise.all([db.auras.toCollection().primaryKeys(), db.frames.toCollection().primaryKeys()]);
   return new Set([...auras, ...frames]);

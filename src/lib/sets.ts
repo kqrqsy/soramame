@@ -58,6 +58,19 @@ export function setPartnerId(itemId: string): string | undefined {
   return set.auraId === itemId ? set.frameId : set.auraId;
 }
 
+/**
+ * おそろいの案内（「桜と一緒に装備すると『春そろい』」。DESIGN-UPDATE-3 §2.3）。
+ * 相手がまだ持っていないシークレットなら、相手の名前は「？？？」。どの組にも入っていなければ null
+ */
+export function pairHintText(itemId: string, ownedIds: ReadonlySet<string>): string | null {
+  const set = SET_BY_ITEM.get(itemId);
+  const partnerId = setPartnerId(itemId);
+  const partner = partnerId ? gachaItemById(partnerId) : undefined;
+  if (!set || !partner) return null;
+  const partnerName = partner.rarity === 'SECRET' && !ownedIds.has(partner.id) ? HIDDEN : partner.name;
+  return `${partnerName}と一緒に装備すると『${set.name}』`;
+}
+
 /** before では片方以下しか持っておらず、after で両方とも持っている組（ガチャ・交換の結果に出す） */
 export function setsCompletedBy(before: ReadonlySet<string>, after: ReadonlySet<string>): ItemSet[] {
   const complete = (owned: ReadonlySet<string>, set: ItemSet) => owned.has(set.auraId) && owned.has(set.frameId);

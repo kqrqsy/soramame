@@ -6,13 +6,16 @@ interface Props {
   text: string;
   /** 読み上げ用の、何の説明か（例：「豆について」） */
   label: string;
+  /** 「？」のかわりに出す、小さな札の文字（例：「おそろい」。DESIGN-UPDATE-3 §2.3） */
+  tag?: string;
+  className?: string;
 }
 
 /**
  * 小さな「？」ボタン（DESIGN.md §3.3）。押すと1〜2行の説明を出し、もう一度押すか、ほかのところを押すと閉じる。
  * 画面に長い説明文を置くかわりに使う（くわしい説明は「使い方」の画面にある）
  */
-export function HelpTip({ text, label }: Props) {
+export function HelpTip({ text, label, tag, className }: Props) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const ref = useRef<HTMLSpanElement>(null);
@@ -34,10 +37,10 @@ export function HelpTip({ text, label }: Props) {
   }, [open]);
 
   return (
-    <span className="help-tip" ref={ref}>
+    <span className={className ? `help-tip ${className}` : 'help-tip'} ref={ref}>
       <button
         type="button"
-        className="help-tip-button"
+        className={tag ? 'help-tip-button help-tip-tag' : 'help-tip-button'}
         aria-label={`${label}の説明`}
         aria-expanded={open}
         aria-controls={id}
@@ -46,7 +49,7 @@ export function HelpTip({ text, label }: Props) {
           setOpen((v) => !v);
         }}
       >
-        <Icon name="help" size={16} />
+        {tag ?? <Icon name="help" size={16} />}
       </button>
       {open && (
         <span id={id} className="help-tip-text" role="note">
