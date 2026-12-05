@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { GACHA_ITEMS, itemsOf } from '../data/gachaItems';
+import { ITEM_SETS } from '../data/sets';
 import type { RouteFile } from '../data/types';
 import {
   achievementDefs,
+  collectionsCompletedBy,
   evaluateAchievements,
+  isHiddenAchievement,
   newlyAchieved,
   type AchievementContext,
   type AchievementPostcard,
@@ -94,6 +98,19 @@ describe('achievementDefs（実績の一覧。SPEC §17）', () => {
       'weather-rain-10',
       'rank-diamond',
       'rank-gold-4',
+      ...ITEM_SETS.map((set) => `set-${set.id}`),
+      'sets-5',
+      'sets-all',
+      'collect-n',
+      'collect-r',
+      'collect-sr',
+      'collect-ssr',
+      'collect-aura',
+      'collect-frame',
+      'collect-secret-aura',
+      'collect-secret-frame',
+      'collect-secret',
+      'collect-all',
     ]);
   });
 
@@ -304,5 +321,173 @@ describe('newlyAchieved（作業を終えたときに、新しく達成した実
     const after = evaluateAchievements([record(at(2026, 12, 4, 9), 120), record(at(2026, 12, 4, 13), 60)], [], ctx);
     expect(newlyAchieved(before, after)).toEqual(['day-3h']);
     expect(newlyAchieved(after, after)).toEqual([]);
+  });
+});
+
+describe('おそろいの実績（DESIGN-UPDATE-3 §2.4）', () => {
+  /** 作業を終えたときの装備を残した記録 */
+  function equipped(startAt: number, auraId: string | null, frameId: string | null, characterId: number | null = 1) {
+    return { ...record(startAt, 30), equipSnapshot: { auraId, frameId, characterId } };
+  }
+  const normalSets = ITEM_SETS.filter((set) => !['ofuda', 'yin-yang', 'danmaku', 'barrier'].includes(set.id));
+
+  it('組の名前が称号になり、条件に組のオーラと枠の名前が入る', () => {
+    const spring = achievementDefs(ctx).find((d) => d.id === 'set-spring')!;
+    expect(spring.category).toBe('set');
+    expect(spring.title).toBe('春そろい');
+    expect(spring.description).toContain('桜の輪');
+    expect(achievementDefs(ctx).find((d) => d.id === 'sets-5')?.title).toBe('おそろい上手');
+    expect(achievementDefs(ctx).find((d) => d.id === 'sets-all')?.title).toBe('おそろい名人');
+  });
+
+  it('おそろい中のまま作業を終えた、最初の記録の終了時刻で達成する', () => {
+    const first = equipped(at(2026, 12, 6, 10), 'cherry-blossoms', 'frame-sakura');
+    const second = equipped(at(2026, 12, 7, 10), 'cherry-blossoms', 'frame-sakura');
+    const status = evaluateAchievements([second, first], [], ctx);
+    expect(status.get('set-spring')?.achievedAt).toBe(first.endAt);
+  });
+
+  it('そらまめ・片方だけ・組ちがいの記録では達成しない', () => {
+    const status = evaluateAchievements(
+      [
+        equipped(at(2026, 12, 6, 10), 'cherry-blossoms', 'frame-sakura', null),
+        equipped(at(2026, 12, 6, 12), 'cherry-blossoms', null),
+        equipped(at(2026, 12, 6, 14), 'cherry-blossoms', 'frame-snow'),
+      ],
+      [],
+      ctx,
+    );
+    expect(status.get('set-spring')?.achievedAt).toBeNull();
+    expect(status.get('set-winter')?.achievedAt).toBeNull();
+  });
+
+  it('装備を残していない古い記録があっても壊れず、数えない', () => {
+    const old = record(at(2026, 12, 1, 10), 60);
+    const status = evaluateAchievements([old, equipped(at(2026, 12, 6, 10), 'arrows', 'frame-compass')], [], ctx);
+    expect(status.get('set-traveler')?.achievedAt).toBe(at(2026, 12, 6, 10, 30));
+    expect(status.get('sets-5')?.progress).toBe(1);
+  });
+
+  it('通常のおそろいを5組で「おそろい上手」、全部で「おそろい名人」。シークレットの組は数えない', () => {
+    const records = normalSets.map((set, i) => equipped(at(2026, 12, 1 + i, 10), set.auraId, set.frameId));
+    const secret = ITEM_SETS.find((set) => set.id === 'ofuda')!;
+    const withSecret = [equipped(at(2026, 11, 20, 10), secret.auraId, secret.frameId), ...records];
+
+    const status = evaluateAchievements(withSecret, [], ctx);
+    expect(status.get('set-ofuda')?.achievedAt).toBe(at(2026, 11, 20, 10, 30));
+    expect(status.get('sets-5')?.achievedAt).toBe(records[4]!.endAt);
+    expect(status.get('sets-all')?.achievedAt).toBe(records[normalSets.length - 1]!.endAt);
+    expect(achievementDefs(ctx).find((d) => d.id === 'sets-all')?.goal).toBe(13);
+
+    const four = evaluateAchievements(withSecret.slice(0, 5), [], ctx);
+    expect(four.get('sets-5')?.achievedAt).toBeNull();
+    expect(four.get('sets-5')?.progress).toBe(4);
+  });
+
+  it('同じ組を何回終えても、1組と数える', () => {
+    const records = [1, 2, 3, 4, 5].map((day) => equipped(at(2026, 12, day, 10), 'cherry-blossoms', 'frame-sakura'));
+    expect(evaluateAchievements(records, [], ctx).get('sets-5')?.progress).toBe(1);
+  });
+});
+
+describe('コレクションの実績（DESIGN-UPDATE-3 §3）', () => {
+  /** 持っているもの（i 番目は、基準の時刻から i 分あとに手に入れた） */
+  function owned(ids: ReadonlyArray<string>, base = at(2026, 12, 1)) {
+    return ids.map((id, i) => ({ id, obtainedAt: base + i * MIN }));
+  }
+  const ids = (list: ReadonlyArray<{ id: string }>) => list.map((item) => item.id);
+  const normalAuras = GACHA_ITEMS.filter((item) => item.kind === 'aura' && item.rarity !== 'SECRET');
+  const normalFrames = GACHA_ITEMS.filter((item) => item.kind === 'frame' && item.rarity !== 'SECRET');
+
+  it('条件の数は、データの種類の数から決まる', () => {
+    const goal = (id: string) => achievementDefs(ctx).find((d) => d.id === id)?.goal;
+    expect(goal('collect-n')).toBe(itemsOf('aura', 'N').length);
+    expect(goal('collect-n')).toBe(30);
+    expect(goal('collect-r')).toBe(24);
+    expect(goal('collect-sr')).toBe(16);
+    expect(goal('collect-ssr')).toBe(10);
+    expect(goal('collect-aura')).toBe(80);
+    expect(goal('collect-frame')).toBe(24);
+    expect(goal('collect-secret-aura')).toBe(12);
+    expect(goal('collect-secret-frame')).toBe(4);
+    expect(goal('collect-secret')).toBe(16);
+    expect(goal('collect-all')).toBe(GACHA_ITEMS.length);
+    const titles = new Map(achievementDefs(ctx).map((d) => [d.id, d.title]));
+    expect(titles.get('collect-n')).toBe('Nの収集家');
+    expect(titles.get('collect-aura')).toBe('オーラ博士');
+    expect(titles.get('collect-frame')).toBe('額縁職人');
+    expect(titles.get('collect-secret')).toBe('幻想の住人');
+    expect(titles.get('collect-all')).toBe('そらまめ大図鑑');
+  });
+
+  it('まだのものは進み具合を出す（N全種 12 / 30）', () => {
+    const status = evaluateAchievements([], [], ctx, owned(ids(itemsOf('aura', 'N')).slice(0, 12)));
+    expect(status.get('collect-n')).toEqual({ achievedAt: null, progress: 12 });
+    expect(status.get('collect-aura')?.progress).toBe(12);
+    expect(status.get('collect-all')?.progress).toBe(12);
+  });
+
+  it('全部そろうと、いちばん最後に手に入れたものの時刻で達成する', () => {
+    const rows = owned(ids(itemsOf('aura', 'N')));
+    const status = evaluateAchievements([], [], ctx, rows);
+    expect(status.get('collect-n')?.achievedAt).toBe(Math.max(...rows.map((r) => r.obtainedAt)));
+    expect(status.get('collect-r')?.achievedAt).toBeNull();
+  });
+
+  it('レア度ごとの実績は、オーラだけを数える（Nの枠は数えない）', () => {
+    const status = evaluateAchievements([], [], ctx, owned(ids(itemsOf('frame', 'N'))));
+    expect(status.get('collect-n')?.progress).toBe(0);
+    expect(status.get('collect-frame')?.progress).toBe(itemsOf('frame', 'N').length);
+  });
+
+  it('オーラ全種・枠全種・シークレット・すべて', () => {
+    const secretAuras = itemsOf('aura', 'SECRET');
+    const secretFrames = itemsOf('frame', 'SECRET');
+    const all = owned(ids(GACHA_ITEMS));
+    const status = evaluateAchievements([], [], ctx, all);
+    const last = (list: ReadonlyArray<{ id: string }>) =>
+      Math.max(...all.filter((row) => list.some((item) => item.id === row.id)).map((row) => row.obtainedAt));
+    expect(status.get('collect-aura')?.achievedAt).toBe(last(normalAuras));
+    expect(status.get('collect-frame')?.achievedAt).toBe(last(normalFrames));
+    expect(status.get('collect-secret-aura')?.achievedAt).toBe(last(secretAuras));
+    expect(status.get('collect-secret-frame')?.achievedAt).toBe(last(secretFrames));
+    expect(status.get('collect-secret')?.achievedAt).toBe(last([...secretAuras, ...secretFrames]));
+    expect(status.get('collect-all')?.achievedAt).toBe(last(GACHA_ITEMS));
+
+    const withoutOne = evaluateAchievements([], [], ctx, all.slice(1));
+    expect(withoutOne.get('collect-all')?.achievedAt).toBeNull();
+  });
+
+  it('一覧にないもの（消えたオーラなど）を持っていても数えない', () => {
+    const status = evaluateAchievements([], [], ctx, owned(['no-such-aura']));
+    expect(status.get('collect-all')?.progress).toBe(0);
+  });
+
+  it('ガチャ・交換で新しく達成したコレクションの実績', () => {
+    const allN = ids(itemsOf('aura', 'N'));
+    const before = new Set(allN.slice(1));
+    const after = new Set(allN);
+    expect(collectionsCompletedBy(before, after).map((d) => d.title)).toEqual(['Nの収集家']);
+    expect(collectionsCompletedBy(after, after)).toEqual([]);
+  });
+});
+
+describe('シークレットの実績を隠す（DESIGN-UPDATE-3 §3.2）', () => {
+  const defs = achievementDefs(ctx);
+  const def = (id: string) => defs.find((d) => d.id === id)!;
+
+  it('シークレットを1つも持っていなければ、シークレットに関わる実績は隠す', () => {
+    const none = new Set<string>();
+    expect(isHiddenAchievement(def('collect-secret-aura'), none)).toBe(true);
+    expect(isHiddenAchievement(def('collect-secret-frame'), none)).toBe(true);
+    expect(isHiddenAchievement(def('collect-secret'), none)).toBe(true);
+    expect(isHiddenAchievement(def('set-ofuda'), none)).toBe(true);
+    expect(isHiddenAchievement(def('collect-all'), none)).toBe(false);
+    expect(isHiddenAchievement(def('set-spring'), none)).toBe(false);
+  });
+
+  it('シークレット（オーラか枠）を1つ持てば、出す', () => {
+    expect(isHiddenAchievement(def('collect-secret'), new Set(['frame-shimenawa']))).toBe(false);
+    expect(isHiddenAchievement(def('set-ofuda'), new Set(['kitsunebi']))).toBe(false);
   });
 });

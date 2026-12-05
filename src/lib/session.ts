@@ -65,6 +65,18 @@ export interface SessionRecord extends StartOptions {
   arrivals?: SessionArrival[];
   /** 旅を進めたルートのID（フェーズ9から）。これより前の記録にはなく、アジアのルート（asia-1）で進んだ */
   routeId?: string;
+  /** 作業を終えたときの装備（DESIGN-UPDATE-3 §2.4。おそろいの実績に使う）。これより前の記録にはない */
+  equipSnapshot?: EquipSnapshot;
+}
+
+/** 作業を終えたときの装備（DESIGN-UPDATE-3 §2.4） */
+export interface EquipSnapshot {
+  /** 装備していたオーラ。なければ null */
+  auraId: string | null;
+  /** 装備していたアイコン枠。なければ null */
+  frameId: string | null;
+  /** 使っていたキャラ。null はそらまめ */
+  characterId: number | null;
 }
 
 /** セッションを始める */

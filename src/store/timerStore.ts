@@ -9,6 +9,7 @@
  */
 import { create } from 'zustand';
 import { GAME_CONFIG } from '../config/gameConfig';
+import { getEquippedAuraId, getEquippedFrameId } from '../db/auraRepo';
 import { getCurrentCharacterId } from '../db/characterRepo';
 import { ACTIVE_SESSION_KEY, db } from '../db/db';
 import { setLastCountdownMinutes, setLastStart } from '../db/settings';
@@ -176,7 +177,11 @@ export const useTimerStore = create<TimerState>()((set, get) => {
             return visitNumber(stamps, arrival.capitalId, earlier);
           });
 
-          record = { ...finished, distanceKm, arrivals, routeId: advanced.state.routeId };
+          // 作業を終えたときの装備（おそろいの実績に使う。DESIGN-UPDATE-3 §2.4）
+          const currentCharacterId = await getCurrentCharacterId();
+          const currentFrameId = await getEquippedFrameId();
+          const equipSnapshot = { auraId: await getEquippedAuraId(), frameId: currentFrameId, characterId: currentCharacterId };
+          record = { ...finished, distanceKm, arrivals, routeId: advanced.state.routeId, equipSnapshot };
           completedLaps = advanced.completedLaps;
           await db.sessions.add(record);
           await saveTravelState(advanced.state);
@@ -191,12 +196,12 @@ export const useTimerStore = create<TimerState>()((set, get) => {
           await saveWallet({ ...wallet, beans: wallet.beans + beans.total });
 
           // 着いた首都のハガキ。作業中に着いた瞬間に取った天気があれば、それを使う。
-          // キャラは、着いた瞬間に覚えたキャラ（覚えていなければ、いま使っているキャラ）
-          const currentCharacterId = await getCurrentCharacterId();
+          // キャラと枠は、着いた瞬間に覚えたもの（覚えていなければ、いま使っているキャラ・装備している枠）
           const postcards = arrivals.map((arrival, index) => {
             const pendingRow = pendingOf[index];
             const characterId = pendingRow?.characterId !== undefined ? pendingRow.characterId : currentCharacterId;
-            return postcardFromArrival(arrival, pendingRow, characterId);
+            const frameId = pendingRow?.frameId !== undefined ? pendingRow.frameId : currentFrameId;
+            return postcardFromArrival(arrival, pendingRow, characterId, frameId);
           });
           if (postcards.length > 0) await db.postcards.bulkAdd(postcards);
 

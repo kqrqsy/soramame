@@ -11,6 +11,7 @@ import type { LatLon } from '../lib/geo';
 import { postcardWeatherAt } from '../lib/postcard';
 import { fetchWeather, type WeatherFetcher } from '../lib/weatherApi';
 import type { WeatherSnapshot } from '../lib/weather';
+import { getEquippedFrameId } from './auraRepo';
 import { getCurrentCharacterId } from './characterRepo';
 import { db, type PendingArrivalRow } from './db';
 import { drawArrivalSouvenir } from './souvenirRepo';
@@ -65,6 +66,7 @@ function capitalPoint(capitalId: string): LatLon | null {
  * 作業中に着いた首都を覚え、その首都の天気を取る（首都到着時。SPEC §12.1）。
  * 覚えるときに、その国のおみやげも引いておく（着いた瞬間に出すため。持ち物に入れるのは作業を終えたとき）。
  * そのとき使っているキャラも覚える（ハガキに、着いたときに飛んでいたキャラを描くため。SPEC §9.3）。
+ * そのとき装備している枠も覚える（ハガキの差出人の印に描くため。DESIGN-UPDATE-3 §4.2）。
  * すでに覚えている到着は飛ばす（天気は1回しか取らず、おみやげも引き直さない）。何か所かあるときは、まとめて1回で取る。
  * 最後に着いた首都の天気は、いまの天気にもする。
  */
@@ -77,6 +79,7 @@ export async function recordArrivals(
   // まだ覚えていない到着だけを、「天気を取っている途中」として覚える
   const added = await db.transaction('rw', db.pendingArrivals, db.settings, db.characters, async () => {
     const characterId = await getCurrentCharacterId();
+    const frameId = await getEquippedFrameId();
     const fresh: PendingArrivalRow[] = [];
     for (const arrival of arrivals) {
       const key = arrivalKey(sessionStartAt, arrival.index);
@@ -90,6 +93,7 @@ export async function recordArrivals(
         shown: false,
         souvenir: drawArrivalSouvenir(arrival.capitalId, rng),
         characterId,
+        frameId,
       };
       await db.pendingArrivals.add(row);
       fresh.push(row);

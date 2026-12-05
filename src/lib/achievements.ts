@@ -1,22 +1,26 @@
 /**
  * 実績・称号（SPEC §17）。
- * 実績は保存せず、記録（sessions）とハガキ（postcards）から毎回計算する（スタンプと同じ考え方）。
+ * 実績は保存せず、記録（sessions）とハガキ（postcards）と持ち物（auras・frames）から毎回計算する（スタンプと同じ考え方）。
  * 記録を終えた順にたどり直し、条件に届いた時刻を「達成した時刻」とする。
- * 達成に必要な数は gameConfig.ts の achievements。
+ * 達成に必要な数は gameConfig.ts の achievements。コレクションの実績の数は、ガチャのアイテムのデータから数える。
  */
 import { GAME_CONFIG } from '../config/gameConfig';
+import { GACHA_ITEMS, itemsOf, type GachaItem } from '../data/gachaItems';
+import { ITEM_SETS } from '../data/sets';
 import type { RouteFile } from '../data/types';
 import { crossingsDuring, type CrossingPoint } from './crossings';
+import { ownsSecret } from './gacha';
 import { isLoginDay, type DayActivity } from './login';
 import type { PostcardRecord } from './postcard';
 import { activeMsByDay, timeAtActiveMs, type SessionRecord } from './session';
+import { activeSet, isSecretSet, NORMAL_SETS } from './sets';
 import { addDays, dayKeyOf, weekKeyOfDay } from './time';
 import { activeMsForDistanceKm, advanceTravel, initialTravelState } from './travel';
 
 const HOUR_MS = 60 * 60 * 1000;
 const CONFIG = GAME_CONFIG.achievements;
 
-export type AchievementCategory = 'travel' | 'streak' | 'work' | 'weather' | 'rank';
+export type AchievementCategory = 'travel' | 'streak' | 'work' | 'weather' | 'rank' | 'set' | 'collection';
 
 /** 分類の表示名（実績の画面の見出し） */
 export const ACHIEVEMENT_CATEGORIES: ReadonlyArray<{ id: AchievementCategory; label: string }> = [
@@ -25,6 +29,8 @@ export const ACHIEVEMENT_CATEGORIES: ReadonlyArray<{ id: AchievementCategory; la
   { id: 'work', label: '作業量' },
   { id: 'weather', label: '天気' },
   { id: 'rank', label: '段位' },
+  { id: 'set', label: 'おそろい' },
+  { id: 'collection', label: 'コレクション' },
 ];
 
 /** 実績1つ分の決まり */
@@ -43,6 +49,8 @@ export interface AchievementDef {
   unit: string;
   /** false なら「準備中」（いまのルートでは達成できない） */
   available: boolean;
+  /** シークレットに関わる実績。シークレットを1つ持つまで「？？？」と出す（DESIGN-UPDATE-3 §3.2） */
+  secret?: boolean;
 }
 
 /** 以前のルート（記録をたどり直すときに使う） */
@@ -74,8 +82,14 @@ export interface AchievementContext {
 /** 実績の計算に使う、記録の項目 */
 export type AchievementRecord = Pick<
   SessionRecord,
-  'startAt' | 'endAt' | 'pauses' | 'activeSec' | 'distanceKm' | 'arrivals' | 'routeId'
+  'startAt' | 'endAt' | 'pauses' | 'activeSec' | 'distanceKm' | 'arrivals' | 'routeId' | 'equipSnapshot'
 >;
+/** 実績の計算に使う、持ち物（auras・frames の行）の項目 */
+export interface AchievementOwnedItem {
+  id: string;
+  /** 初めて手に入れた時刻 */
+  obtainedAt: number;
+}
 /** 実績の計算に使う、ハガキの項目 */
 export type AchievementPostcard = Pick<PostcardRecord, 'at' | 'weatherStatus' | 'weather'>;
 
@@ -111,7 +125,154 @@ const TITLES: Readonly<Record<string, string>> = {
   'weather-rain-10': '雨の日の常連',
   'rank-diamond': 'ダイヤの翼',
   'rank-gold-4': '黄金の4週間',
+  // おそろいの数（DESIGN-UPDATE-3 §2.4。組ごとの称号は組の名前）
+  'sets-5': 'おそろい上手',
+  'sets-all': 'おそろい名人',
 };
+
+/** コレクションの実績1つ分：条件のアイテム（DESIGN-UPDATE-3 §3.1） */
+interface CollectionGoal {
+  id: string;
+  name: string;
+  /** 条件の説明（{n} は種類の数） */
+  description: string;
+  title: string;
+  items: ReadonlyArray<GachaItem>;
+  secret?: boolean;
+}
+
+const isSecret = (item: GachaItem) => item.rarity === 'SECRET';
+
+/** コレクションの実績（画面に出す順）。数は書かずにデータから数える */
+const COLLECTION_GOALS: ReadonlyArray<CollectionGoal> = [
+  { id: 'collect-n', name: 'N全種', description: '通常オーラのNを{n}種すべて持つ', title: 'Nの収集家', items: itemsOf('aura', 'N') },
+  { id: 'collect-r', name: 'R全種', description: '通常オーラのRを{n}種すべて持つ', title: 'Rの収集家', items: itemsOf('aura', 'R') },
+  { id: 'collect-sr', name: 'SR全種', description: '通常オーラのSRを{n}種すべて持つ', title: 'SRの収集家', items: itemsOf('aura', 'SR') },
+  { id: 'collect-ssr', name: 'SSR全種', description: '通常オーラのSSRを{n}種すべて持つ', title: 'SSRの収集家', items: itemsOf('aura', 'SSR') },
+  {
+    id: 'collect-aura',
+    name: 'オーラ全種',
+    description: '通常オーラを{n}種すべて持つ',
+    title: 'オーラ博士',
+    items: itemsOf('aura').filter((item) => !isSecret(item)),
+  },
+  {
+    id: 'collect-frame',
+    name: '枠全種',
+    description: '通常の枠を{n}種すべて持つ',
+    title: '額縁職人',
+    items: itemsOf('frame').filter((item) => !isSecret(item)),
+  },
+  {
+    id: 'collect-secret-aura',
+    name: 'シークレットのオーラ全種',
+    description: 'シークレットのオーラを{n}種すべて持つ',
+    title: '幻想の旅人',
+    items: itemsOf('aura', 'SECRET'),
+    secret: true,
+  },
+  {
+    id: 'collect-secret-frame',
+    name: 'シークレットの枠全種',
+    description: 'シークレットの枠を{n}種すべて持つ',
+    title: '結界の番人',
+    items: itemsOf('frame', 'SECRET'),
+    secret: true,
+  },
+  {
+    id: 'collect-secret',
+    name: 'シークレット全種',
+    description: 'シークレットを{n}種すべて持つ',
+    title: '幻想の住人',
+    items: GACHA_ITEMS.filter(isSecret),
+    secret: true,
+  },
+  { id: 'collect-all', name: 'すべて', description: 'ガチャのアイテム{n}種すべて持つ', title: 'そらまめ大図鑑', items: GACHA_ITEMS },
+];
+
+/** おそろいの実績（組ごと・組の数） */
+function setDefs(): Array<Omit<AchievementDef, 'title'> & { title?: string }> {
+  const nameOf = (id: string) => GACHA_ITEMS.find((item) => item.id === id)?.name ?? '';
+  return [
+    ...ITEM_SETS.map((set) => ({
+      id: `set-${set.id}`,
+      category: 'set' as const,
+      name: set.name,
+      description: `「${nameOf(set.auraId)}」と「${nameOf(set.frameId)}」を両方とも装備して、作業を終える（そらまめでは数えない）`,
+      title: set.name,
+      goal: 1,
+      unit: '回',
+      available: true,
+      secret: isSecretSet(set),
+    })),
+    ...CONFIG.normalSets.map((n) => ({
+      id: `sets-${n}`,
+      category: 'set' as const,
+      name: `おそろい${n}組`,
+      description: `通常のおそろいのうち${n}組で、称号をもらう`,
+      goal: n,
+      unit: '組',
+      available: true,
+    })),
+    {
+      id: 'sets-all',
+      category: 'set' as const,
+      name: `おそろい${NORMAL_SETS.length}組すべて`,
+      description: `通常のおそろい${NORMAL_SETS.length}組すべてで、称号をもらう`,
+      goal: NORMAL_SETS.length,
+      unit: '組',
+      available: true,
+    },
+  ];
+}
+
+/** コレクションの実績の決まり */
+function collectionDefs(): AchievementDef[] {
+  return COLLECTION_GOALS.map((goal) => ({
+    id: goal.id,
+    category: 'collection',
+    name: goal.name,
+    description: goal.description.replace('{n}', String(goal.items.length)),
+    title: goal.title,
+    goal: goal.items.length,
+    unit: '種',
+    available: goal.items.length > 0,
+    ...(goal.secret ? { secret: true } : {}),
+  }));
+}
+
+/**
+ * シークレットに関わる実績を、まだ隠すか（DESIGN-UPDATE-3 §3.2）。
+ * シークレット（オーラか枠）を1つ持つまでは、名前・条件・進み具合を出さず「？？？」にする
+ */
+export function isHiddenAchievement(def: AchievementDef, ownedIds: ReadonlySet<string>): boolean {
+  return def.secret === true && !ownsSecret(ownedIds);
+}
+
+/**
+ * コレクションの実績の状態（持ち物から求める）。
+ * 達成した時刻は、条件のアイテムのうち、いちばん最後に手に入れたものの時刻
+ */
+function evaluateCollection(owned: ReadonlyArray<AchievementOwnedItem>): Map<string, AchievementStatus> {
+  const obtainedAt = new Map(owned.map((row) => [row.id, row.obtainedAt]));
+  return new Map(
+    COLLECTION_GOALS.map((goal) => {
+      const times = goal.items.flatMap((item) => {
+        const at = obtainedAt.get(item.id);
+        return at === undefined ? [] : [at];
+      });
+      const done = goal.items.length > 0 && times.length === goal.items.length;
+      return [goal.id, { achievedAt: done ? Math.max(...times) : null, progress: times.length }];
+    }),
+  );
+}
+
+/** before では未達成で、after の持ち物で達成したコレクションの実績（ガチャ・交換の結果に出す。DESIGN-UPDATE-3 §3.2） */
+export function collectionsCompletedBy(before: ReadonlySet<string>, after: ReadonlySet<string>): AchievementDef[] {
+  const rows = (ids: ReadonlySet<string>) => [...ids].map((id) => ({ id, obtainedAt: 0 }));
+  const ids = new Set(newlyAchieved(evaluateCollection(rows(before)), evaluateCollection(rows(after))));
+  return collectionDefs().filter((def) => ids.has(def.id));
+}
 
 /** 実績の一覧（画面に出す順） */
 export function achievementDefs(ctx: AchievementContext): AchievementDef[] {
@@ -226,7 +387,8 @@ export function achievementDefs(ctx: AchievementContext): AchievementDef[] {
       available: true,
     })),
   ];
-  return defs.map((def) => ({ ...def, title: TITLES[def.id] ?? def.name }));
+  const sets = setDefs().map((def) => ({ ...def, title: def.title ?? TITLES[def.id] ?? def.name }));
+  return [...defs.map((def) => ({ ...def, title: TITLES[def.id] ?? def.name })), ...sets, ...collectionDefs()];
 }
 
 /** day を含む、連続した日（または週）の長さ。step は1つ前・後へ進む日数 */
@@ -238,11 +400,15 @@ function runLength(set: ReadonlySet<string>, key: string, step: number): number 
   return length;
 }
 
-/** 記録とハガキから、すべての実績の状態を求める */
+/**
+ * 記録とハガキと持ち物から、すべての実績の状態を求める。
+ * owned（持っているオーラ・枠）を渡さなければ、コレクションの実績はどれも未達成になる
+ */
 export function evaluateAchievements(
   records: ReadonlyArray<AchievementRecord>,
   postcards: ReadonlyArray<AchievementPostcard>,
   ctx: AchievementContext,
+  owned: ReadonlyArray<AchievementOwnedItem> = [],
 ): Map<string, AchievementStatus> {
   const defs = achievementDefs(ctx);
   const available = new Map(defs.map((d) => [d.id, d.available]));
@@ -279,6 +445,8 @@ export function evaluateAchievements(
   let totalMs = 0;
   let bestDayMs = 0;
   let bestWeekMs = 0;
+  /** 称号をもらった通常のおそろいの組 */
+  const normalSetsDone = new Set<string>();
 
   const activityOf = (dayKey: string) => {
     let day = activity.get(dayKey);
@@ -369,6 +537,16 @@ export function evaluateAchievements(
       longestStreak = Math.max(longestStreak, runLength(loginDays, dayKey, 1));
     }
     for (const n of CONFIG.loginStreakDays) update(`streak-${n}`, longestStreak, n, when);
+
+    // おそろい：おそろい中のまま作業を終えた（装備を残していない古い記録は数えない）
+    const snap = record.equipSnapshot;
+    const set = snap ? activeSet(snap.auraId, snap.frameId, snap.characterId) : null;
+    if (set) {
+      update(`set-${set.id}`, 1, 1, when);
+      if (!isSecretSet(set)) normalSetsDone.add(set.id);
+      for (const n of CONFIG.normalSets) update(`sets-${n}`, normalSetsDone.size, n, when);
+      update('sets-all', normalSetsDone.size, NORMAL_SETS.length, when);
+    }
   }
 
   // ---- 天気：ハガキを、着いた順にたどる（天気がわからないハガキは数えない） ----
@@ -384,6 +562,11 @@ export function evaluateAchievements(
       rain += 1;
       for (const n of CONFIG.rainArrivals) update(`weather-rain-${n}`, rain, n, card.at);
     }
+  }
+
+  // ---- コレクション：持ち物から ----
+  for (const [id, s] of evaluateCollection(owned)) {
+    if (status.has(id) && available.get(id)) status.set(id, s);
   }
 
   return status;

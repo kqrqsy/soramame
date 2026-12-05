@@ -4,6 +4,7 @@ import { souvenirFor } from '../data/souvenirData';
 import type { LatLon } from '../lib/geo';
 import type { WeatherFetcher } from '../lib/weatherApi';
 import type { WeatherSnapshot } from '../lib/weather';
+import { equipFrame } from './auraRepo';
 import { registerCharacter, setCurrentCharacterId } from './characterRepo';
 import { db } from './db';
 import {
@@ -134,6 +135,21 @@ describe('作業中に首都に着いたとき（首都到着時）', () => {
     await setCurrentCharacterId(null);
     await recordArrivals(T0, [seoul, beijing], fakeFetcher().fetcher);
     expect((await db.pendingArrivals.get(`${T0}:1`))?.characterId).toBe(registered.id);
+  });
+
+  it('着いた首都を覚えるときに、そのとき装備している枠を覚える（差出人の印に描く。DESIGN-UPDATE-3 §4.2）', async () => {
+    await recordArrivals(T0, [seoul], fakeFetcher().fetcher);
+    expect((await db.pendingArrivals.get(`${T0}:0`))?.frameId).toBeNull();
+
+    await db.frames.put({ id: 'frame-compass', obtainedAt: T0, count: 1 });
+    await equipFrame('frame-compass');
+    await recordArrivals(T0, [beijing], fakeFetcher().fetcher);
+    expect((await db.pendingArrivals.get(`${T0}:1`))?.frameId).toBe('frame-compass');
+
+    // あとで枠を外しても、覚えた枠は変わらない
+    await equipFrame(null);
+    await recordArrivals(T0, [seoul, beijing], fakeFetcher().fetcher);
+    expect((await db.pendingArrivals.get(`${T0}:1`))?.frameId).toBe('frame-compass');
   });
 
   it('ハガキを出し終えた印を付けられる', async () => {

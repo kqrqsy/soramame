@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { equipAura, equipFrame } from '../db/auraRepo';
 import { registerCharacter, setCurrentCharacterId } from '../db/characterRepo';
 import { db } from '../db/db';
 import { getLastCountdownMinutes } from '../db/settings';
@@ -355,6 +356,7 @@ describe('到着ポストカード（SPEC §14.2）', () => {
         weatherStatus: 'ok',
         weather: postcardWeatherAt(seoulAt, rain),
         characterId: null,
+        frameId: null,
       },
     ]);
     expect(await db.pendingArrivals.count()).toBe(0);
@@ -380,6 +382,27 @@ describe('到着ポストカード（SPEC §14.2）', () => {
     expect(await db.postcards.toArray()).toMatchObject([{ capitalId: 'kr-seoul', characterId: registered.id }]);
   });
 
+  it('ハガキには、着いたときに装備していた枠を残す（そのあと付け替えても変わらない。DESIGN-UPDATE-3 §4.2）', async () => {
+    await db.frames.bulkPut([
+      { id: 'frame-compass', obtainedAt: T0, count: 1 },
+      { id: 'frame-wood', obtainedAt: T0, count: 1 },
+    ]);
+    await equipFrame('frame-compass');
+    await store().start(stopwatchOptions, T0);
+    await recordArrivals(T0, [{ index: 0, capitalId: 'kr-seoul', lap: 1, at: seoulAt }], async () => [rain]);
+    await equipFrame('frame-wood');
+    await store().finish(T0 + 60 * MIN);
+    expect(await db.postcards.toArray()).toMatchObject([{ capitalId: 'kr-seoul', frameId: 'frame-compass' }]);
+  });
+
+  it('作業中に覚えていない到着は、作業を終えたときの枠を残す', async () => {
+    await db.frames.put({ id: 'frame-wood', obtainedAt: T0, count: 1 });
+    await equipFrame('frame-wood');
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 60 * MIN);
+    expect(await db.postcards.toArray()).toMatchObject([{ capitalId: 'kr-seoul', frameId: 'frame-wood' }]);
+  });
+
   it('作業中に天気を取っていない到着（閉じている間に着いたなど）は、あとで天気を取る印を付ける', async () => {
     await store().start(stopwatchOptions, T0);
     await store().finish(T0 + 60 * MIN);
@@ -394,6 +417,42 @@ describe('到着ポストカード（SPEC §14.2）', () => {
     await store().finish(T0 + 30 * SEC);
     expect(await db.postcards.count()).toBe(0);
     expect(await db.pendingArrivals.count()).toBe(0);
+  });
+});
+
+describe('おそろい（DESIGN-UPDATE-3 §2.4）', () => {
+  async function equipSpring() {
+    await db.auras.put({ id: 'cherry-blossoms', obtainedAt: T0, count: 1 });
+    await db.frames.put({ id: 'frame-sakura', obtainedAt: T0, count: 1 });
+    await equipAura('cherry-blossoms');
+    await equipFrame('frame-sakura');
+  }
+
+  it('作業を終えたときの装備を、記録に残す', async () => {
+    await equipSpring();
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 10 * MIN);
+    const [record] = await db.sessions.toArray();
+    expect(record?.equipSnapshot).toEqual({ auraId: 'cherry-blossoms', frameId: 'frame-sakura', characterId: null });
+  });
+
+  it('おそろい中のまま作業を終えると、組の実績を達成する', async () => {
+    const flying = new Blob(['flying'], { type: 'image/png' });
+    const registered = await registerCharacter({ name: 'まめ', images: { flying, resting: null, arrival: null, icon: null } }, T0);
+    if (!registered.ok) throw new Error('登録できなかった');
+    await equipSpring();
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 10 * MIN);
+    expect(store().result?.achievements).toContain('set-spring');
+    const [record] = await db.sessions.toArray();
+    expect(record?.equipSnapshot?.characterId).toBe(registered.id);
+  });
+
+  it('そらまめで終えたときは、おそろいの実績にならない', async () => {
+    await equipSpring();
+    await store().start(stopwatchOptions, T0);
+    await store().finish(T0 + 10 * MIN);
+    expect(store().result?.achievements).not.toContain('set-spring');
   });
 });
 

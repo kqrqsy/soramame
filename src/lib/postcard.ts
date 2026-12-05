@@ -46,6 +46,11 @@ export interface PostcardRecord {
    * null は仮キャラ。フェーズ8より前のハガキにはない（仮キャラとして描く）。キャラを削除したときも仮キャラで描く
    */
   characterId?: number | null;
+  /**
+   * 差出人の印に描く枠（着いたときに装備していた枠の id。DESIGN-UPDATE-3 §4）。
+   * null は枠なし。DESIGN-UPDATE-3 より前のハガキにはない（差出人の印を出さない）
+   */
+  frameId?: string | null;
 }
 
 /** 作業中に取った、着いた首都の天気の状態 */
@@ -67,13 +72,17 @@ export function postcardWeatherAt(at: number, snap: WeatherSnapshot): PostcardWe
   };
 }
 
-/** 作業を終えたときに、着いた首都1つ分のハガキを作る。pending は作業中に取った天気（なければ undefined） */
+/**
+ * 作業を終えたときに、着いた首都1つ分のハガキを作る。pending は作業中に取った天気（なければ undefined）。
+ * characterId・frameId は、ハガキに描くキャラと、差出人の印に描く枠（null はそらまめ・枠なし）
+ */
 export function postcardFromArrival(
   arrival: SessionArrival,
   pending: ArrivalWeather | undefined,
   characterId: number | null,
+  frameId: string | null,
 ): PostcardRecord {
-  const base = { capitalId: arrival.capitalId, at: arrival.at, lap: arrival.lap, characterId };
+  const base = { capitalId: arrival.capitalId, at: arrival.at, lap: arrival.lap, characterId, frameId };
   if (pending?.status === 'ok' && pending.weather) {
     return { ...base, weatherStatus: 'ok', weather: postcardWeatherAt(arrival.at, pending.weather) };
   }

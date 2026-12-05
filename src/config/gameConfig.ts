@@ -228,6 +228,8 @@ export const GAME_CONFIG = {
     rainArrivals: [10],
     /** ゴールド以上の週が続いた数 */
     goldStreakWeeks: [4],
+    /** おそろいの数の実績：称号をもらった通常のおそろいの組の数（すべての組の実績は、組の数をデータから数える。DESIGN-UPDATE-3 §2.4） */
+    normalSets: [5],
   },
   /** 記録のカレンダー（ヒートマップ）の色の段階の境目（時間）。0分の日は色なし（SPEC §15） */
   heatmapHours: [1, 2, 3, 5],

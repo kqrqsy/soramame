@@ -72,6 +72,8 @@ export interface PendingArrivalRow extends ArrivalWeather {
   souvenir?: SouvenirDraw;
   /** 着いたときに飛んでいたキャラ（ハガキに描く）。null は仮キャラ。フェーズ8より前に覚えたものにはない */
   characterId?: number | null;
+  /** 着いたときに装備していた枠（ハガキの差出人の印に描く。DESIGN-UPDATE-3 §4.2）。null は枠なし。これより前に覚えたものにはない */
+  frameId?: string | null;
 }
 
 /** 登録したキャラ（フェーズ8。SPEC §9・§19 characters）。画像は本人が端末から読み込んだもの */
