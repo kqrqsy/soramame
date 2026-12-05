@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { AURAS } from '../data/auras';
 import { exchangeCost } from '../lib/gacha';
-import { equipAura, exchangeForAura, getEquippedAuraId, loadOwnedAuras, pullGacha } from './auraRepo';
+import { equipAura, exchangeForAura, getEquippedAuraId, loadOwnedAuras, pullGacha, pullGachaMulti } from './auraRepo';
 import { db } from './db';
 import { loadWallet, saveWallet } from './walletRepo';
 
@@ -142,5 +142,73 @@ describe('equipAura（装備を変える・外す）', () => {
     await equipAura(null);
     await pullGacha({ season: null, rng: scripted(0.6, 0), now: NOW });
     expect(await getEquippedAuraId()).toBe(FIRST_R.id);
+  });
+});
+
+describe('pullGachaMulti（まとめて引いて保存する。DESIGN.md §11.1）', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const FIRST_SR = AURAS.find((a) => a.rarity === 'SR')!;
+
+  it('N回分の豆が減り、まとめ引きの中のかぶりはかけらになる', async () => {
+    await saveWallet({ beans: COST * 3 + 7, fragments: 2 });
+    const result = await pullGachaMulti({ count: 3, season: null, rng: scripted(0.5, 0, 0.6, 0, 0.5, 0), now: NOW });
+    expect(result.ok && result.outcomes.map((o) => [o.aura.id, o.isNew, o.fragments])).toEqual([
+      [FIRST_N.id, true, 0],
+      [FIRST_R.id, true, 0],
+      [FIRST_N.id, false, GAME_CONFIG.fragments.onDuplicate.N],
+    ]);
+    expect(await loadWallet()).toEqual({ beans: 7, fragments: 2 + GAME_CONFIG.fragments.onDuplicate.N });
+    // 手に入れた順が引いた順になるよう、1回ごとに1ミリ秒ずらす
+    expect(await loadOwnedAuras()).toEqual([
+      { id: FIRST_N.id, obtainedAt: NOW, count: 2 },
+      { id: FIRST_R.id, obtainedAt: NOW + 1, count: 1 },
+    ]);
+  });
+
+  it('豆が N回分に足りなければ引けず、何も変わらない', async () => {
+    await saveWallet({ beans: COST * 3 - 1, fragments: 0 });
+    const result = await pullGachaMulti({ count: 3, season: null, rng: scripted(0.5, 0, 0.5, 0, 0.5, 0), now: NOW });
+    expect(result).toEqual({ ok: false, reason: 'notEnoughBeans' });
+    expect(await loadWallet()).toEqual({ beans: COST * 3 - 1, fragments: 0 });
+    expect(await loadOwnedAuras()).toEqual([]);
+  });
+
+  it('何も装備していなければ、初めて手に入れた中でいちばんレア度の高いものを装備する', async () => {
+    await saveWallet({ beans: COST * 3, fragments: 0 });
+    // N → SR → R の順に出る
+    const result = await pullGachaMulti({ count: 3, season: null, rng: scripted(0.5, 0, 0.9, 0, 0.6, 0), now: NOW });
+    expect(result.ok && result.equipped?.id).toBe(FIRST_SR.id);
+    expect(await getEquippedAuraId()).toBe(FIRST_SR.id);
+  });
+
+  it('もう装備していれば、装備はそのまま（equipped は null）', async () => {
+    await saveWallet({ beans: COST * 3, fragments: 0 });
+    await pullGacha({ season: null, rng: scripted(0.5, 0), now: NOW });
+    const result = await pullGachaMulti({ count: 2, season: null, rng: scripted(0.9, 0, 0.6, 0), now: NOW + 1000 });
+    expect(result.ok && result.equipped).toBeNull();
+    expect(await getEquippedAuraId()).toBe(FIRST_N.id);
+  });
+
+  it('途中で保存に失敗したら、豆もオーラもかけらも装備も変わらない', async () => {
+    await saveWallet({ beans: COST * 3, fragments: 5 });
+    const realPut = db.auras.put.bind(db.auras);
+    let calls = 0;
+    // 2つ目のオーラを保存するところで失敗させる
+    const failingPut = (...args: Parameters<typeof realPut>) => {
+      calls += 1;
+      if (calls === 2) return Promise.reject(new Error('保存に失敗'));
+      return realPut(...args);
+    };
+    vi.spyOn(db.auras, 'put').mockImplementation(failingPut as unknown as typeof realPut);
+    await expect(
+      pullGachaMulti({ count: 3, season: null, rng: scripted(0.5, 0, 0.6, 0, 0.9, 0), now: NOW }),
+    ).rejects.toThrow('保存に失敗');
+    vi.restoreAllMocks();
+    expect(await loadWallet()).toEqual({ beans: COST * 3, fragments: 5 });
+    expect(await loadOwnedAuras()).toEqual([]);
+    expect(await getEquippedAuraId()).toBeNull();
   });
 });

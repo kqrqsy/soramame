@@ -277,6 +277,9 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
       title: 'ガチャとオーラ',
       blocks: [
         text(`「オーラ」の画面で、豆${c.gacha.cost}粒で1回ガチャを引けます。オーラは、作業中にキャラの通った跡に出る、桜や紅葉などの飾りです。`),
+        text(
+          `豆が${c.gacha.cost * 2}粒以上あれば、まとめて最大${c.gacha.multiMax}回引けます（${c.gacha.multiMax}回分の${(c.gacha.cost * c.gacha.multiMax).toLocaleString()}粒に足りないときは、いまの豆で引ける回数分）。値段と確率は、1回ずつ引くのと同じです（おまけや割引はありません）。`,
+        ),
         table(['レア度', '出る確率'], gachaRateRows(secretOpen)),
         list(
           ...(secretOpen
@@ -292,6 +295,13 @@ export function guideSections({ secretOpen }: { secretOpen: boolean }): GuideSec
           '初めて手に入れたオーラは、何も装備していなければ自動で装備します。「オーラ」の画面で付け替えたり、外したりできます。',
           '図鑑では、まだ持っていないオーラは影だけを出します。',
           `豆が${c.gacha.cost}粒に足りないときは、ガチャのボタンの下に、いまの豆とあと何粒かが出ます。`,
+        ),
+        heading('まとめて引いたとき'),
+        list(
+          '引いた分の搭乗券が、裏向きで並びます。券を押すと1枚ずつめくれます。',
+          '「全部めくる」を押すと、レア度の低い順にめくり、いちばんレア度の高い券が最後になります。上のほうを押すと、すぐに全部めくります。',
+          '同じまとめ引きの中で、同じオーラが2回出たら、2回目はかぶり（かけら）になります。',
+          '何も装備していなければ、そのまとめ引きで初めて手に入れた中で、いちばんレア度の高いオーラを装備します。',
         ),
         heading('季節ピックアップ'),
         list(

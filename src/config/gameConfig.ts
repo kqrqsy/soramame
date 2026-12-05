@@ -220,6 +220,8 @@ export const GAME_CONFIG = {
     tapMoveTolerancePx: 8,
     /** 搭乗券の半券が切れて、オーラが出てくるまでの時間（ミリ秒。DESIGN.md §5.2。動きの「大きい」400ms） */
     ticketTearMs: 400,
+    /** まとめ引きの「全部めくる」で、1枚ずつめくる間隔（ミリ秒。DESIGN.md §11.1）。いちばんレア度の高い最後の1枚の前は2倍待つ */
+    multiRevealStepMs: 220,
     /** 半券を右へなぞって切るときの、なぞる長さ（px。DESIGN.md §5.2） */
     ticketSwipePx: 40,
     /** ポストカード図鑑で、ハガキを傾けるいちばん大きな角度（度。-3〜3度。DESIGN.md §5.3） */

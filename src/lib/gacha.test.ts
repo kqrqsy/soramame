@@ -2,14 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../config/gameConfig';
 import { AURAS, RARITIES, type Rarity } from '../data/auras';
 import {
+  autoEquipChoice,
+  batchSummary,
+  batchSummaryText,
   drawGacha,
+  drawGachaBatch,
   exchangeBlocker,
   exchangeCost,
   exchangeTargets,
+  multiPullConfirmText,
+  multiPullCount,
+  multiPullLabel,
   ownsSecret,
   pickAuraOfRarity,
   pickRarity,
   pickupAura,
+  revealAllOrder,
   resolveDraw,
   seasonAt,
 } from './gacha';
@@ -198,5 +206,126 @@ describe('交換（SPEC §7.3）', () => {
     expect(exchangeBlocker(anN, new Set(), exchangeCost(anN) - 1)).toBe('notEnough');
     expect(exchangeBlocker(anN, new Set(), exchangeCost(anN))).toBeNull();
     expect(exchangeBlocker(secondSecret, new Set([firstSecret.id]), exchangeCost(secondSecret))).toBeNull();
+  });
+});
+
+// ---------------- まとめて引く（DESIGN.md §11.1） ----------------
+
+describe('multiPullCount（いまの豆で、まとめて引ける回数）', () => {
+  it('1回30粒で、最大10回。足りなければ0', () => {
+    const cases: Array<[number, number]> = [
+      [0, 0],
+      [29, 0],
+      [30, 1],
+      [59, 1],
+      [60, 2],
+      [299, 9],
+      [300, 10],
+      [999, 10],
+    ];
+    for (const [beans, n] of cases) expect(multiPullCount(beans), `${beans}粒`).toBe(n);
+  });
+});
+
+describe('drawGachaBatch（N回続けて引く）', () => {
+  /** 決めた順に数を返す、テスト用の乱数 */
+  function scripted(...values: number[]) {
+    let i = 0;
+    return () => values[i++]!;
+  }
+  const firstN = AURAS.find((a) => a.rarity === 'N')!;
+  const firstR = AURAS.find((a) => a.rarity === 'R')!;
+
+  it('引いた順に結果を返す。同じまとめ引きの中で2回目に出たものは、かぶり（かけら）', () => {
+    const outcomes = drawGachaBatch(scripted(0.5, 0, 0.6, 0, 0.5, 0), null, 3, new Set());
+    expect(outcomes).toEqual([
+      { aura: firstN, isNew: true, fragments: 0 },
+      { aura: firstR, isNew: true, fragments: 0 },
+      { aura: firstN, isNew: false, fragments: GAME_CONFIG.fragments.onDuplicate.N },
+    ]);
+  });
+
+  it('もう持っているオーラは、1回目からかぶり', () => {
+    const outcomes = drawGachaBatch(scripted(0.6, 0), null, 1, new Set([firstR.id]));
+    expect(outcomes).toEqual([{ aura: firstR, isNew: false, fragments: GAME_CONFIG.fragments.onDuplicate.R }]);
+  });
+
+  it('季節ピックアップは、N回とも同じ季節で決める', () => {
+    // Rの中で、桜（1番目）の重みが3倍になるので、真ん中より手前は桜になる
+    const outcomes = drawGachaBatch(scripted(0.6, 0.2, 0.6, 0.2), 'spring', 2, new Set());
+    expect(outcomes.map((o) => o.aura.name)).toEqual(['桜', '桜']);
+  });
+});
+
+describe('autoEquipChoice（何も装備していないときに装備するオーラ）', () => {
+  const [n1, n2] = AURAS.filter((a) => a.rarity === 'N');
+  const [sr1, sr2] = AURAS.filter((a) => a.rarity === 'SR');
+  const ssr = AURAS.find((a) => a.rarity === 'SSR')!;
+
+  it('初めて手に入れた中で、いちばんレア度の高いもの', () => {
+    const outcomes = [
+      { aura: n1!, isNew: true, fragments: 0 },
+      { aura: sr1!, isNew: true, fragments: 0 },
+      { aura: ssr, isNew: false, fragments: 30 },
+    ];
+    expect(autoEquipChoice(outcomes)).toBe(sr1);
+  });
+
+  it('同じレア度なら、先に出たもの', () => {
+    const outcomes = [
+      { aura: n2!, isNew: true, fragments: 0 },
+      { aura: sr2!, isNew: true, fragments: 0 },
+      { aura: sr1!, isNew: true, fragments: 0 },
+    ];
+    expect(autoEquipChoice(outcomes)).toBe(sr2);
+  });
+
+  it('初めてのものがなければ null', () => {
+    expect(autoEquipChoice([{ aura: n1!, isNew: false, fragments: 1 }])).toBeNull();
+    expect(autoEquipChoice([])).toBeNull();
+  });
+});
+
+describe('revealAllOrder（「全部めくる」でめくる順）', () => {
+  const pick = (rarity: Rarity) => ({ aura: AURAS.find((a) => a.rarity === rarity)!, isNew: true, fragments: 0 });
+
+  it('まだめくっていない券を、レア度の低い順に。いちばんレア度の高い券が最後', () => {
+    const outcomes = [pick('SR'), pick('N'), pick('SECRET'), pick('R'), pick('N')];
+    expect(revealAllOrder(outcomes, new Set())).toEqual([1, 4, 3, 0, 2]);
+  });
+
+  it('もうめくった券は入れない', () => {
+    const outcomes = [pick('SR'), pick('N'), pick('SSR')];
+    expect(revealAllOrder(outcomes, new Set([1]))).toEqual([0, 2]);
+  });
+});
+
+describe('batchSummary（結果のまとめ）', () => {
+  it('NEW の数・かぶりの数・かぶりでもらったかけらの合計', () => {
+    const [a, b] = AURAS;
+    const outcomes = [
+      { aura: a!, isNew: true, fragments: 0 },
+      { aura: b!, isNew: false, fragments: 3 },
+      { aura: a!, isNew: false, fragments: 1 },
+    ];
+    expect(batchSummary(outcomes)).toEqual({ newCount: 1, duplicateCount: 2, fragments: 4 });
+  });
+});
+
+describe('まとめ引きのボタンと確かめる文（DESIGN.md §11.1）', () => {
+  it('10回は「10連」、それより少ないときは「まとめて N回」。値段は N×30粒', () => {
+    expect(multiPullLabel(10)).toBe('10連（300粒）');
+    expect(multiPullLabel(9)).toBe('まとめて 9回（270粒）');
+    expect(multiPullLabel(2)).toBe('まとめて 2回（60粒）');
+  });
+
+  it('押したら「豆○粒で N回引きます」と確かめる', () => {
+    expect(multiPullConfirmText(10)).toBe('豆300粒で 10回引きます');
+    expect(multiPullConfirmText(4)).toBe('豆120粒で 4回引きます');
+  });
+
+  it('結果のまとめの文', () => {
+    expect(batchSummaryText({ newCount: 3, duplicateCount: 7, fragments: 12 })).toBe('NEW 3個 ・ かぶり 7個（かけら＋12）');
+    expect(batchSummaryText({ newCount: 2, duplicateCount: 0, fragments: 0 })).toBe('NEW 2個 ・ かぶり 0個');
   });
 });

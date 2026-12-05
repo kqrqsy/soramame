@@ -223,3 +223,17 @@ describe('使い方の、ハガキの絵（SPEC §14.4）', () => {
     expect(text).toContain(`到着ポーズの画像は${GAME_CONFIG.character.arrivalImageMaxPx}px`);
   });
 });
+
+describe('使い方の、まとめ引き（DESIGN.md §11.1）', () => {
+  const text = allText(false);
+
+  it('まとめて最大10回引け、値段と確率は1回ずつと同じことを書く', () => {
+    expect(text).toContain(`まとめて最大${GAME_CONFIG.gacha.multiMax}回`);
+    expect(text).toContain('値段と確率は、1回ずつ引くのと同じ');
+  });
+
+  it('結果の券は、押すとめくれ、「全部めくる」ではいちばんレア度の高い券が最後になることを書く', () => {
+    expect(text).toContain('「全部めくる」');
+    expect(text).toContain('いちばんレア度の高い券が最後');
+  });
+});

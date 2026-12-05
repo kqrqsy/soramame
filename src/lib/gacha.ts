@@ -78,6 +78,65 @@ export function resolveDraw(aura: Aura, ownedIds: ReadonlySet<string>): DrawOutc
   return { aura, isNew, fragments: isNew ? 0 : GAME_CONFIG.fragments.onDuplicate[aura.rarity] };
 }
 
+// ---------------- まとめて引く（DESIGN.md §11.1） ----------------
+
+/** いまの豆で、まとめて引ける回数（1回 cost 粒、最大 multiMax 回）。1回も引けなければ0 */
+export function multiPullCount(beans: number): number {
+  const { cost, multiMax } = GAME_CONFIG.gacha;
+  return Math.max(0, Math.min(multiMax, Math.floor(beans / cost)));
+}
+
+/**
+ * count 回続けて引く。1回ごとの決め方は drawGacha と同じで、季節ピックアップは count 回とも同じ季節。
+ * 同じまとめ引きの中で、前に出たオーラがもう一度出たら、かぶり（かけら）にする
+ */
+export function drawGachaBatch(rng: Rng, season: Season | null, count: number, ownedIds: ReadonlySet<string>): DrawOutcome[] {
+  const owned = new Set(ownedIds);
+  const outcomes: DrawOutcome[] = [];
+  for (let i = 0; i < count; i++) {
+    const outcome = resolveDraw(drawGacha(rng, season), owned);
+    owned.add(outcome.aura.id);
+    outcomes.push(outcome);
+  }
+  return outcomes;
+}
+
+/** レア度の高さ（低い順に 0, 1, 2…） */
+function rarityRank(rarity: Rarity): number {
+  return RARITIES.indexOf(rarity);
+}
+
+/**
+ * 何も装備していないときに、自動で装備するオーラ：初めて手に入れた中でいちばんレア度の高いもの（同じなら先に出たもの）。
+ * 初めてのものがなければ null
+ */
+export function autoEquipChoice(outcomes: ReadonlyArray<DrawOutcome>): Aura | null {
+  let best: Aura | null = null;
+  for (const { aura, isNew } of outcomes) {
+    if (isNew && (best === null || rarityRank(aura.rarity) > rarityRank(best.rarity))) best = aura;
+  }
+  return best;
+}
+
+/**
+ * 「全部めくる」でめくる順（券の番号）。まだめくっていない券を、レア度の低い順に並べる。
+ * 同じレア度なら出た順で、いちばんレア度の高い券が最後になる
+ */
+export function revealAllOrder(outcomes: ReadonlyArray<DrawOutcome>, revealed: ReadonlySet<number>): number[] {
+  return outcomes
+    .map((outcome, index) => ({ index, rank: rarityRank(outcome.aura.rarity) }))
+    .filter(({ index }) => !revealed.has(index))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ index }) => index);
+}
+
+/** まとめ引きの結果のまとめ：NEW の数・かぶりの数・かぶりでもらったかけらの合計 */
+export function batchSummary(outcomes: ReadonlyArray<DrawOutcome>): { newCount: number; duplicateCount: number; fragments: number } {
+  const newCount = outcomes.filter((o) => o.isNew).length;
+  const fragments = outcomes.reduce((sum, o) => sum + o.fragments, 0);
+  return { newCount, duplicateCount: outcomes.length - newCount, fragments };
+}
+
 /** 交換に必要なかけら */
 export function exchangeCost(aura: Aura): number {
   return GAME_CONFIG.fragments.exchangeCost[aura.rarity];
@@ -107,4 +166,22 @@ export function exchangeBlocker(aura: Aura, ownedIds: ReadonlySet<string>, fragm
   if (aura.rarity === 'SECRET' && !ownsSecret(ownedIds)) return 'hidden';
   if (fragments < exchangeCost(aura)) return 'notEnough';
   return null;
+}
+
+/** まとめ引きのボタンの文：10回（最大）は「10連（300粒）」、それより少ないときは「まとめて N回（N×30粒）」 */
+export function multiPullLabel(count: number): string {
+  const { cost, multiMax } = GAME_CONFIG.gacha;
+  const price = `${(cost * count).toLocaleString()}粒`;
+  return count >= multiMax ? `${multiMax}連（${price}）` : `まとめて ${count}回（${price}）`;
+}
+
+/** まとめて引く前に確かめる文 */
+export function multiPullConfirmText(count: number): string {
+  return `豆${(GAME_CONFIG.gacha.cost * count).toLocaleString()}粒で ${count}回引きます`;
+}
+
+/** 結果のまとめの文：「NEW ○個 ・ かぶり ○個（かけら＋○）」（かけらがなければ、かっこは出さない） */
+export function batchSummaryText(summary: { newCount: number; duplicateCount: number; fragments: number }): string {
+  const fragments = summary.fragments > 0 ? `（かけら＋${summary.fragments.toLocaleString()}）` : '';
+  return `NEW ${summary.newCount}個 ・ かぶり ${summary.duplicateCount}個${fragments}`;
 }

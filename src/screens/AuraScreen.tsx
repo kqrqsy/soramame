@@ -6,16 +6,26 @@ import { AuraResultDialog } from '../components/AuraResultDialog';
 import { CharacterPanel } from '../components/characters/CharacterPanel';
 import { HelpTip } from '../components/HelpTip';
 import { Icon } from '../components/Icon';
+import { MultiGachaResult } from '../components/MultiGachaResult';
 import { RarityBadge } from '../components/RarityBadge';
 import { AURAS, auraById, RARITIES, RARITY_LABELS, SEASON_LABELS, type Aura, type Rarity, type Season } from '../data/auras';
 import { seasonAtTravel } from '../data/world';
-import { equipAura, exchangeForAura, pullGacha } from '../db/auraRepo';
+import { equipAura, exchangeForAura, pullGacha, pullGachaMulti } from '../db/auraRepo';
 import { useEquippedAura, useOwnedAuras } from '../hooks/useAuras';
 import { useNow } from '../hooks/useNow';
 import { useTravelState } from '../hooks/useTravelState';
 import { useWallet } from '../hooks/useWallet';
 import { formatPercent } from '../lib/format';
-import { exchangeCost, exchangeTargets, ownsSecret, pickupAura } from '../lib/gacha';
+import {
+  exchangeCost,
+  exchangeTargets,
+  multiPullConfirmText,
+  multiPullCount,
+  multiPullLabel,
+  ownsSecret,
+  pickupAura,
+  type DrawOutcome,
+} from '../lib/gacha';
 import { safely } from '../lib/safely';
 import { activeMsAt, type ActiveSession } from '../lib/session';
 import type { TravelState } from '../lib/travel';
@@ -28,6 +38,12 @@ interface ResultState {
   isNew: boolean;
   fragments: number;
   equipped: boolean;
+}
+
+/** まとめ引きの結果の画面に出す内容（DESIGN.md §11.1） */
+interface MultiResultState {
+  outcomes: DrawOutcome[];
+  equipped: Aura | null;
 }
 
 /** まだ持っていないシークレットは、名前を出さない（SPEC §8.4） */
@@ -70,6 +86,7 @@ export function AuraScreen() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ResultState | null>(null);
   const [resultSerial, setResultSerial] = useState(0);
+  const [multiResult, setMultiResult] = useState<MultiResultState | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   const ownedIds = new Set((owned ?? []).map((row) => row.id));
@@ -79,6 +96,9 @@ export function AuraScreen() {
   const fragments = wallet?.fragments ?? 0;
   const cost = GAME_CONFIG.gacha.cost;
   const canPull = wallet !== undefined && beans >= cost && !busy;
+  // いまの豆でまとめて引ける回数（2回以上のときだけ「まとめて」のボタンを出す。DESIGN.md §11.1）
+  const multiCount = multiPullCount(beans);
+  const showMulti = wallet !== undefined && multiCount >= 2;
   // 豆が足りないときに押したら、少しの間「豆があと○粒たりません」と出す
   const [shortNotice, setShortNotice] = useState<string | null>(null);
   const shortTimer = useRef<number | undefined>(undefined);
@@ -103,6 +123,26 @@ export function AuraScreen() {
       }
       setResultSerial((n) => n + 1);
       setResult({ kind: 'gacha', equipped: pulled.equipped, ...pulled.outcome });
+    });
+    setBusy(false);
+  }
+
+  /** まとめて count 回引く（DESIGN.md §11.1）。押したら「豆○粒で N回引きます」と確かめる */
+  async function handleMulti(count: number) {
+    if (busy || count < 2) return;
+    if (!window.confirm(multiPullConfirmText(count))) return;
+    setBusy(true);
+    await safely(async () => {
+      // 季節ピックアップは、押した瞬間の現在地と日付で決め、N回とも同じにする
+      const season = currentSeason(travel, useTimerStore.getState().active, Date.now()) ?? null;
+      const pulled = await pullGachaMulti({ count, season });
+      if (!pulled.ok) {
+        window.alert(`豆が足りません（${count}回で${(cost * count).toLocaleString()}粒）`);
+        return;
+      }
+      setMultiResult(null);
+      setResultSerial((n) => n + 1);
+      setMultiResult({ outcomes: pulled.outcomes, equipped: pulled.equipped });
     });
     setBusy(false);
   }
@@ -176,16 +216,30 @@ export function AuraScreen() {
             <div className="gacha-head">
               <h2 className="section-title">ガチャ</h2>
             </div>
-            {/* 豆が足りないときも、押せないボタンにはしない。押すと「あと○粒たりません」と出す（DESIGN.md §4.5） */}
-            <button
-              type="button"
-              className="btn btn-primary btn-large btn-block"
-              disabled={wallet === undefined || busy}
-              onClick={() => (canPull ? void handlePull() : showShort())}
-            >
-              <Icon name="sparkle" />
-              ガチャを引く（{cost}粒）
-            </button>
+            <div className="gacha-buttons">
+              {/* まとめて引く（2回以上引けるとき。金色のメインのボタン。DESIGN.md §11.1） */}
+              {showMulti && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-large btn-block"
+                  disabled={busy}
+                  onClick={() => void handleMulti(multiCount)}
+                >
+                  <Icon name="sparkle" />
+                  {multiPullLabel(multiCount)}
+                </button>
+              )}
+              {/* 豆が足りないときも、押せないボタンにはしない。押すと「あと○粒たりません」と出す（DESIGN.md §4.5） */}
+              <button
+                type="button"
+                className={showMulti ? 'btn btn-outline-gold btn-block' : 'btn btn-primary btn-large btn-block'}
+                disabled={wallet === undefined || busy}
+                onClick={() => (canPull ? void handlePull() : showShort())}
+              >
+                {!showMulti && <Icon name="sparkle" />}
+                1回引く（{cost}粒）
+              </button>
+            </div>
             {shortNotice && (
               <p className="gacha-short" role="status">
                 {shortNotice}
@@ -311,6 +365,18 @@ export function AuraScreen() {
           {...result}
           onClose={() => setResult(null)}
           onAgain={result.kind === 'gacha' && beans >= cost ? handlePull : undefined}
+        />
+      )}
+
+      {multiResult && (
+        <MultiGachaResult
+          // 「もう一度」のたびに、裏向きから出し直す
+          key={resultSerial}
+          outcomes={multiResult.outcomes}
+          equipped={multiResult.equipped}
+          againCount={multiCount}
+          onAgain={() => void handleMulti(multiCount)}
+          onClose={() => setMultiResult(null)}
         />
       )}
 
